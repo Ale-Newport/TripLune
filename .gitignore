@@ -1,0 +1,27 @@
+# Secrets & local config
+.env
+*.env.local
+backend/.env
+**/secrets/
+*.p8
+*.p12
+*.mobileprovision
+
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+backend/var/
+
+# Xcode / iOS
+ios/build/
+ios/TripLune.xcodeproj/xcuserdata/
+ios/TripLune.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+*.xcresult
+ios/fastlane/report.xml
+
+# OS
+.DS_Store
