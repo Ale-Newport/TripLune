@@ -1,0 +1,1362 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0194C19F7349ED7F718960EC /* MemoriesRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5BD408E68FD81DBBADF3E5 /* MemoriesRecap.swift */; };
+		01BBA1C8C5F71594B33A3986 /* ItineraryComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37057059F21AEDB90E4B6AD6 /* ItineraryComponents.swift */; };
+		02DA3F0D2FC701B8584049D7 /* TravelToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8965514B2B645BAC9432CA /* TravelToolsView.swift */; };
+		0369CEB37ED27A61952FDF11 /* JWT.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90DCBEFA643BDB8C0743E36B /* JWT.swift */; };
+		069B295FCE1B900B55461537 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F02EC13CC14F0DD5589D0A03 /* DemoData.swift */; };
+		090EA7C947A1B4102B78F1D3 /* AssistantFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1504C82754515832D197DC6A /* AssistantFlowTests.swift */; };
+		0AD78DEBEDFFB0A6ED28748F /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5C25884E1B7E76BF4FA340 /* Store.swift */; };
+		0B26EB6082B3BFC2AB510D16 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD62959A01F7E55E1A3346F /* AppState.swift */; };
+		0CDE94B4EA76A8550E2FE569 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58909A0DD80AAB8AF9CB06A /* AssistantView.swift */; };
+		0FB6C4929E7C990C022EE6FF /* TripsShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E76CEEEB39E7EA4011421E05 /* TripsShared.swift */; };
+		10844B33127652641B854C26 /* VoiceDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318B7E414017072BA83AD4A7 /* VoiceDictation.swift */; };
+		113776CC9CE563CDD1918CE1 /* AssistantRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F80C38DF63223694CC3D88B /* AssistantRunner.swift */; };
+		1289EEC826F3319EDB565C84 /* destinations.json in Resources */ = {isa = PBXBuildFile; fileRef = B2E85F60E4B7D8C05E5402D5 /* destinations.json */; };
+		152AA3ACAC61BFDE4CDED20B /* EmergencyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C5F850BD96E5B72FDC691C /* EmergencyInfoView.swift */; };
+		19470A377384B91EF7A1B75F /* MemoriesVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BE657B23F7BE0D959B6255 /* MemoriesVideo.swift */; };
+		1A5FB59C1D2477950A193058 /* BookingEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 271E32BD521B5089ADC5C830 /* BookingEditorView.swift */; };
+		1AFEAB4962CBA748D2791B4E /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AE34B574EEE404A37A05E2 /* Models.swift */; };
+		1DFF861FC9B5F13619E17FA2 /* TripLuneApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93E3653EF5A8C6A3C4F3F1B5 /* TripLuneApp.swift */; };
+		210CA697FDC4EB57C51D92E8 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDE41634BC07F3C56E966D32 /* TodayView.swift */; };
+		23C321E296B2C2C540C217D2 /* TripPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC61EDBC554E93EF1F8C34AC /* TripPlanView.swift */; };
+		273DFFBEA9F7905405D58EBF /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = D758C2FA7C23D5901F1A25B2 /* Components.swift */; };
+		2B22F902D248E09E4C91CC74 /* ResponsesStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 532EF24C1454C368F4407CDA /* ResponsesStream.swift */; };
+		2CA57BB568BF753B980BF4DE /* MoneyLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = B318CA7C374F1A7E1D81BCE5 /* MoneyLogic.swift */; };
+		312B95FD6AA7C79F8FDE7F43 /* TripBookingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D897E64510F0D0C7B5973FF7 /* TripBookingsView.swift */; };
+		39C34E14C69CDA0A56F4012E /* DocumentVaultSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E7280B12B1EBC6396FDFEEC /* DocumentVaultSupport.swift */; };
+		39EB5E98320A493B5AC0447B /* LivePriceFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83A7A673CA71FE3BEBC86B8 /* LivePriceFixtures.swift */; };
+		39F66F46BAF922511AFBF344 /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC7CAE2EC6920CFADA99F9C /* LaunchTests.swift */; };
+		3D426328F830B3E423F5399A /* OfferViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1332CBCEC937C1A0DE3AD565 /* OfferViews.swift */; };
+		3F062AF8418D0FB59B6F8606 /* MemoriesJournal.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACD6E2917D50D3BE55CE41AD /* MemoriesJournal.swift */; };
+		4570CAF39046DA1988D9E130 /* MemoriesMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651830000202FCC86F43B2F3 /* MemoriesMap.swift */; };
+		460C6AABE58F72D6C24D5BBA /* AIPayloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091E3CB9C4072EA7DCB2DBC5 /* AIPayloads.swift */; };
+		4727DC7507DFFA00E8380B52 /* LivePriceScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBD006EF8C8E41662DAF112D /* LivePriceScript.swift */; };
+		4A6666E6CA03AD182345625B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 194CEBC10E98283B04CE0F37 /* PrivacyInfo.xcprivacy */; };
+		4A976E93431AB75BA06C26B8 /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 984C08E0FE2B21496510E10D /* NotificationSettingsView.swift */; };
+		4AD8A9D95A435EFA431FD7B5 /* TripMoneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 273472E5EFBFAECA370CEF89 /* TripMoneyView.swift */; };
+		4B08056F16AABF6D5E941001 /* TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E518EFB82198889C3898B42 /* TripsView.swift */; };
+		4C18F47C1082B7129A054B4C /* DestinationInfoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E03E24A78ABC35223EA16B /* DestinationInfoService.swift */; };
+		5010AF37932D00AF7A7D19B1 /* TripsLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C2058C1F2751C3F51F02F3C /* TripsLogicTests.swift */; };
+		506C627D5D1C0074D387F7CD /* PackingAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47970CC51FB2C53C8E7CB6B9 /* PackingAdvisor.swift */; };
+		5115033127791CF3261C2D21 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C052F373BD183EC4F872777 /* InfoPlist.xcstrings */; };
+		5129D318A19C27706C8C5E5D /* MemoriesPhotos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2282DFF401024629630D47 /* MemoriesPhotos.swift */; };
+		5280699826E64428927C911F /* TripVersions.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16D8346E62797396FEB8AD1 /* TripVersions.swift */; };
+		5581273ABE5AC49338B515DE /* airports.csv in Resources */ = {isa = PBXBuildFile; fileRef = 26CEDEF6F0E195FFA7E55409 /* airports.csv */; };
+		5D8377C30809734A878BD4A4 /* AIComponentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D2B2F54CD27A2C6F81F68E /* AIComponentSupport.swift */; };
+		5E8CB0E39AA60AC4FB3E831E /* Catalogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2A55F8121A2B912D6ECDDF /* Catalogs.swift */; };
+		6054386CE61CF8CF03DA6853 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 91496CDCBE9CEAF492E29837 /* Localizable.xcstrings */; };
+		6102FE2BE859FAD6159A83F4 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC266538B0471D66DBFB7A5 /* Types.swift */; };
+		630E3CA826C347BD3F4B707F /* AssistantAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6D68C4F040784185B52E65 /* AssistantAPI.swift */; };
+		64EF40F0A8515A2E10A50B6E /* NewTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C47AD1CCEC1DAA05A5BA64D /* NewTripView.swift */; };
+		6548AE8B88E9C4649313462B /* TripOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9626E48871B0DFC998208CB /* TripOverviewView.swift */; };
+		674A81AA891AA7892E091C3B /* StayAndPlaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 248D9BF23E01CF76F1C456E4 /* StayAndPlaceViews.swift */; };
+		68C0C3D8E54E6FFC91084A6E /* TripDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75FC6C0D23B4A3C032B3DBEB /* TripDetailView.swift */; };
+		6B4B7DDE280F262251F0C1E2 /* MoneyMemoriesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5203082C5A3B80627D66E53 /* MoneyMemoriesTests.swift */; };
+		6F30C8F3C9F4AD2BA0D71BE5 /* NextUpWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E5DA094A3ADFCCB639094D8 /* NextUpWidget.swift */; };
+		724BD36EABBE73E510846B80 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A3DB7D45FAAA79D95CB0529 /* Theme.swift */; };
+		747E3C22A8538576E5D2B46E /* NextStepLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A5706072C8D4335D8CDFD46 /* NextStepLiveActivity.swift */; };
+		7EE4A441B683D605683FFC04 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F08E87A17DB6C2705CE8358 /* CoreTests.swift */; };
+		7F57A17D0E8AF796B92BA703 /* ImportReservationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDE14936B1D71F9EE03D041E /* ImportReservationsView.swift */; };
+		81921C9D18717997B58F1271 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2360F30050E693C02924315B /* WidgetSnapshot.swift */; };
+		83318EC6314E5B75B1752A71 /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC321C27380FD3276925E4D1 /* EventEditorView.swift */; };
+		85F80A9176D6D9F81FE38F66 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA3EF6C656F9D1A1BB2AB1C /* OnboardingView.swift */; };
+		86557AD2AAB25A54640F8B35 /* TransportWeatherAdviceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF58C8E1AEB18A8F268EDB9F /* TransportWeatherAdviceViews.swift */; };
+		879C875E03316404CD33BF39 /* ProfileWishlist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E90F5CACA8592D7B3A484F2 /* ProfileWishlist.swift */; };
+		88709A9C53289434991AFD04 /* ProfileCountryCentroids.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE437C01DE51A3529C50CAB /* ProfileCountryCentroids.swift */; };
+		8BAB5CE4C1022DB70747D4BE /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA8EA70160DD4FC21EA2737 /* Intents.swift */; };
+		8D27244979689CFF5FA89CCE /* AssistantMessageViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D28AEA63CD1594BE6B488465 /* AssistantMessageViews.swift */; };
+		9423030F96AC261469C1F089 /* TripCalendarViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FFBC964E317E4C63C7E48E6 /* TripCalendarViews.swift */; };
+		9682700149FBA04D866FB043 /* ToolsSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46E2F8B1F198760E10AD9C4A /* ToolsSupport.swift */; };
+		968747B87B1434E1147F7D95 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6196648304E63709790B84AA /* ExploreView.swift */; };
+		96A997C7E0B9815D3FB442A5 /* TripClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7594ABF6710364CEF83710D /* TripClock.swift */; };
+		97B03B5C4B31617A2D13B742 /* PhrasebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82319AB6F9F67CBCC2C97AD7 /* PhrasebookView.swift */; };
+		9A1996CA93F4C12C5133F96E /* AssistantTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42AAA6F4B00C5B46ECEF7761 /* AssistantTests.swift */; };
+		9A343E5CAE08E07C45B87EB8 /* MoneyLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A80D4DCDC464E2A8E35963B /* MoneyLedger.swift */; };
+		9BCCC29D088E7E70FDBA32AF /* ChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB37BCC2AB6E413B98C23BC6 /* ChecklistView.swift */; };
+		A02672E0AFC6C5C7F1B10382 /* TripEditSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE43AF36FFC74F0FBA7F814C /* TripEditSheet.swift */; };
+		A08C37A6D2FA55D4C46C62E6 /* TripPlanComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27AAD921BE3C58124330D9EB /* TripPlanComponent.swift */; };
+		A22CE4F3C58AF002E8396388 /* CoreServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DA4956EC3E9DBEE27013C55 /* CoreServices.swift */; };
+		A2C6F118E58D58D9A46A68D4 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2360F30050E693C02924315B /* WidgetSnapshot.swift */; };
+		A5CB467AD10547A1358FD6F2 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D439A85F4AAA85D04408F0EE /* InfoPlist.xcstrings */; };
+		A999E4959C2881762563D803 /* ImportParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 671290BE935FC0B35390A332 /* ImportParsing.swift */; };
+		AA597E26A63B3CF25A548003 /* DocumentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 063F83D5EA6CABF90F8E2970 /* DocumentsView.swift */; };
+		ABC08D4A56D422899A7EA81F /* ShareCardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 071E883EFADD7851161FA72A /* ShareCardSheet.swift */; };
+		ABD287A5521519EFCE7BF7CE /* LivePriceBrowser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C164848543B73AEA7C710E /* LivePriceBrowser.swift */; };
+		AECC938F38FF7ADE86EE90A6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 41DD9274C05FEE9A7F009AD9 /* Localizable.xcstrings */; };
+		AFFC28B722CB7ACDCCD2BF7F /* TripLuneWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A77020A1A7DDF44F7B5B1FC /* TripLuneWidgets.swift */; };
+		B168666C3BA61E1B18D638CB /* TravelAdviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB61696B7FC0865FD2EE107 /* TravelAdviceView.swift */; };
+		B4624F5B9909DE166F957879 /* TripCollaborationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C24B59A6EBF573D655E1B397 /* TripCollaborationView.swift */; };
+		B628E9301C63EAA4064CFF3C /* CitySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2EFE7582EAE371458B4BB3E /* CitySearch.swift */; };
+		BA29477B5898AE73E5B887C1 /* MemoriesLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CDCF92BBC8AA7EA2CAAC864 /* MemoriesLogic.swift */; };
+		BA5757828306988F0ADAC7CD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 491B2EDAA68F8B7AD34D1AB9 /* Assets.xcassets */; };
+		BE0B1A37E55BE9C05BC49999 /* ProfilePreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16A43B89E3F9D30EFC543ABE /* ProfilePreferences.swift */; };
+		C00BCB47AF69924D806F5EA9 /* AuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F9EBD582F8BE845BD2913E8 /* AuthService.swift */; };
+		C179D8F48680CBDEE769C690 /* TripMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 889B8E9EAEFC8E8EC58B99D9 /* TripMapView.swift */; };
+		C3F1061D42E1BE92FAA7B9E6 /* CountdownWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51CADBBE62A751C80EBE734F /* CountdownWidget.swift */; };
+		C5266882F1B5B261EEED8A6A /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A1D6E8C8428D9353A12438 /* SyncEngine.swift */; };
+		C83D44323D84CB47EF0040D1 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF9A652BD76AB2912A9A970B /* Keychain.swift */; };
+		C983E1551E02FC980813C44E /* TodayLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FA1C49EA0B85BE77C2C793 /* TodayLogic.swift */; };
+		C99F62E678AB021BD1216C0B /* ProfilePrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E8C819B2E73A1812C35770C /* ProfilePrivacyView.swift */; };
+		CC56C0E0BDBE0C32AE34AAEA /* AIRunState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B6FFCB525C0C80C625CA5AE /* AIRunState.swift */; };
+		CF24FE282ECEBA99E847271B /* ChatGPTAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493B7AEF994DFB189F53EEF6 /* ChatGPTAuth.swift */; };
+		D584E88071EDCBB3C17993E6 /* ChangeBudgetTimelineViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D402241034615FDE23F53955 /* ChangeBudgetTimelineViews.swift */; };
+		D90F855EE7AB9040529EAF96 /* ExpenseEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93A7C855105AAE424B5B42C5 /* ExpenseEditorView.swift */; };
+		D91060AF4D7F8366CF734CDA /* PlaceSearchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D2A22A5BAA074878BC14BB7 /* PlaceSearchSheet.swift */; };
+		DAB0BCFB7E5B0D7176E2342C /* TripLuneWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FBA18CCF260DEAF1B75D0763 /* TripLuneWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DB3A29CB3394F87A10101D4E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3BAB43ED9A0CE1F0C3E743C8 /* PrivacyInfo.xcprivacy */; };
+		DD1358489FE9737DCB9BFDF3 /* JSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC79D01F697BC48E325CD7BC /* JSON.swift */; };
+		DD2DC80B73F3A5555D14E54A /* TodayToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB65532843441B4F4B204200 /* TodayToolsTests.swift */; };
+		DDA78D43822711677457B358 /* CollabAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BE55A3FCF9CCCFFD7BF9BA7 /* CollabAPI.swift */; };
+		E181CDDF98B204D4B9AED08F /* CurrencyConverterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B959437450E091A97F579F7 /* CurrencyConverterView.swift */; };
+		E2BD66EF9C67AAEA0EC535D5 /* AccountConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 753005CE3280CC689D3E8D55 /* AccountConnectionView.swift */; };
+		E43C8402D04CFC7C43A8F811 /* LoopbackServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335DB392147B7DD67AF0C356 /* LoopbackServer.swift */; };
+		E51F468474A335328B5D0BE0 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9C833C03866888F41D0C1D08 /* AppShortcuts.xcstrings */; };
+		E6B2A96D1160E8342BA50BF1 /* CheckoutSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 418E856FEC21E806D2B5D8CF /* CheckoutSheet.swift */; };
+		E73A0999B890CE81A6737490 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC8A9E64B797D254C1480C24 /* APIClient.swift */; };
+		E9E3D8A56D56035D5D48F020 /* emergency_numbers.json in Resources */ = {isa = PBXBuildFile; fileRef = 7C6CD907307D3A85E0280676 /* emergency_numbers.json */; };
+		EAABE9E8D3385B9FBB482453 /* AIConnectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14822412B6ADCB4CFF236335 /* AIConnectionView.swift */; };
+		EAF2E433E2D699CFFF27ADCB /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3075D067F49C95D2361D44F3 /* HomeView.swift */; };
+		EC9482886093E5B89D22234B /* ItineraryLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75D2E8B39040A3C7FFB3F751 /* ItineraryLogic.swift */; };
+		ECBF8C0FFF638DAC68C1668B /* TripCalendarExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 254B73F587F09C746B294221 /* TripCalendarExport.swift */; };
+		F73D756452A8E859FF1290E8 /* TripMemoriesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3D74C63B867C393A7985BE5 /* TripMemoriesView.swift */; };
+		F838FA2B392F1B269E5C0653 /* OnDeviceOrchestrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2024FA9208BCE8810F313A25 /* OnDeviceOrchestrator.swift */; };
+		F97D422A69BA73210F9C89B8 /* MemoriesPhotoSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 287218B52FA1359CA5218E63 /* MemoriesPhotoSource.swift */; };
+		FA7975BFBDC0855A07DDFD2F /* BookingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1A19DC44BBD8EA9D1C271AE /* BookingSupport.swift */; };
+		FB428DAC7661A36EB30F4BFB /* AIComponentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0EFE27A984CF607DD92A2C /* AIComponentView.swift */; };
+		FCD0EF506F733D09F35F92C4 /* CollabPolls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 416E287305D2B23309E5C85D /* CollabPolls.swift */; };
+		FE6EC702C0C57B64B37AD407 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A9F4020F42519A4316215DE /* ProfileView.swift */; };
+		FF9E9030223E5F27B44E4625 /* WidgetBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 246D8FC27B49F559147269BA /* WidgetBridge.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7FEE2888BFA28C927D4949C9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A50D0071093627C339FCD8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CBBE3B03708F7A068AB28930;
+			remoteInfo = TripLune;
+		};
+		81BD5F26FE572E62D4BD8A4F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A50D0071093627C339FCD8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CBBE3B03708F7A068AB28930;
+			remoteInfo = TripLune;
+		};
+		A2D7E0AD3EF4A6766E121F17 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2A50D0071093627C339FCD8B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 97667E390BBDC9524DEA0AF6;
+			remoteInfo = TripLuneWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		16AD5B8FEDD8B133F663AD15 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				DAB0BCFB7E5B0D7176E2342C /* TripLuneWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		05967331DFEA00C53D0A5517 /* TripLune.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TripLune.entitlements; sourceTree = "<group>"; };
+		063F83D5EA6CABF90F8E2970 /* DocumentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentsView.swift; sourceTree = "<group>"; };
+		06E03E24A78ABC35223EA16B /* DestinationInfoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DestinationInfoService.swift; sourceTree = "<group>"; };
+		071E883EFADD7851161FA72A /* ShareCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareCardSheet.swift; sourceTree = "<group>"; };
+		091E3CB9C4072EA7DCB2DBC5 /* AIPayloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPayloads.swift; sourceTree = "<group>"; };
+		0B4372698A50AAE7C57C9462 /* TripLuneWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TripLuneWidgets.entitlements; sourceTree = "<group>"; };
+		0F08E87A17DB6C2705CE8358 /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		11C164848543B73AEA7C710E /* LivePriceBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePriceBrowser.swift; sourceTree = "<group>"; };
+		1332CBCEC937C1A0DE3AD565 /* OfferViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfferViews.swift; sourceTree = "<group>"; };
+		14822412B6ADCB4CFF236335 /* AIConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIConnectionView.swift; sourceTree = "<group>"; };
+		1504C82754515832D197DC6A /* AssistantFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantFlowTests.swift; sourceTree = "<group>"; };
+		16A43B89E3F9D30EFC543ABE /* ProfilePreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePreferences.swift; sourceTree = "<group>"; };
+		18D2B2F54CD27A2C6F81F68E /* AIComponentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIComponentSupport.swift; sourceTree = "<group>"; };
+		194CEBC10E98283B04CE0F37 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1A9F4020F42519A4316215DE /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		1AA8EA70160DD4FC21EA2737 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		1E5DA094A3ADFCCB639094D8 /* NextUpWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextUpWidget.swift; sourceTree = "<group>"; };
+		1F9EBD582F8BE845BD2913E8 /* AuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthService.swift; sourceTree = "<group>"; };
+		2024FA9208BCE8810F313A25 /* OnDeviceOrchestrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceOrchestrator.swift; sourceTree = "<group>"; };
+		2360F30050E693C02924315B /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		246D8FC27B49F559147269BA /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
+		248D9BF23E01CF76F1C456E4 /* StayAndPlaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StayAndPlaceViews.swift; sourceTree = "<group>"; };
+		254B73F587F09C746B294221 /* TripCalendarExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCalendarExport.swift; sourceTree = "<group>"; };
+		26CEDEF6F0E195FFA7E55409 /* airports.csv */ = {isa = PBXFileReference; path = airports.csv; sourceTree = "<group>"; };
+		271E32BD521B5089ADC5C830 /* BookingEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingEditorView.swift; sourceTree = "<group>"; };
+		273472E5EFBFAECA370CEF89 /* TripMoneyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMoneyView.swift; sourceTree = "<group>"; };
+		27AAD921BE3C58124330D9EB /* TripPlanComponent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanComponent.swift; sourceTree = "<group>"; };
+		287218B52FA1359CA5218E63 /* MemoriesPhotoSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesPhotoSource.swift; sourceTree = "<group>"; };
+		2BC7CAE2EC6920CFADA99F9C /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		2BE55A3FCF9CCCFFD7BF9BA7 /* CollabAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabAPI.swift; sourceTree = "<group>"; };
+		2C2058C1F2751C3F51F02F3C /* TripsLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsLogicTests.swift; sourceTree = "<group>"; };
+		2E6D68C4F040784185B52E65 /* AssistantAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantAPI.swift; sourceTree = "<group>"; };
+		2E90F5CACA8592D7B3A484F2 /* ProfileWishlist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileWishlist.swift; sourceTree = "<group>"; };
+		2FFBC964E317E4C63C7E48E6 /* TripCalendarViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCalendarViews.swift; sourceTree = "<group>"; };
+		3075D067F49C95D2361D44F3 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		318B7E414017072BA83AD4A7 /* VoiceDictation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceDictation.swift; sourceTree = "<group>"; };
+		335DB392147B7DD67AF0C356 /* LoopbackServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackServer.swift; sourceTree = "<group>"; };
+		37057059F21AEDB90E4B6AD6 /* ItineraryComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryComponents.swift; sourceTree = "<group>"; };
+		3A5706072C8D4335D8CDFD46 /* NextStepLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextStepLiveActivity.swift; sourceTree = "<group>"; };
+		3BAB43ED9A0CE1F0C3E743C8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		3C052F373BD183EC4F872777 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		3C47AD1CCEC1DAA05A5BA64D /* NewTripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewTripView.swift; sourceTree = "<group>"; };
+		3DA4956EC3E9DBEE27013C55 /* CoreServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreServices.swift; sourceTree = "<group>"; };
+		416E287305D2B23309E5C85D /* CollabPolls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollabPolls.swift; sourceTree = "<group>"; };
+		418E856FEC21E806D2B5D8CF /* CheckoutSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutSheet.swift; sourceTree = "<group>"; };
+		41DD9274C05FEE9A7F009AD9 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		42AAA6F4B00C5B46ECEF7761 /* AssistantTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantTests.swift; sourceTree = "<group>"; };
+		46E2F8B1F198760E10AD9C4A /* ToolsSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolsSupport.swift; sourceTree = "<group>"; };
+		47970CC51FB2C53C8E7CB6B9 /* PackingAdvisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackingAdvisor.swift; sourceTree = "<group>"; };
+		491B2EDAA68F8B7AD34D1AB9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		493B7AEF994DFB189F53EEF6 /* ChatGPTAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatGPTAuth.swift; sourceTree = "<group>"; };
+		4A2282DFF401024629630D47 /* MemoriesPhotos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesPhotos.swift; sourceTree = "<group>"; };
+		4C0EFE27A984CF607DD92A2C /* AIComponentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIComponentView.swift; sourceTree = "<group>"; };
+		51CADBBE62A751C80EBE734F /* CountdownWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownWidget.swift; sourceTree = "<group>"; };
+		532EF24C1454C368F4407CDA /* ResponsesStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResponsesStream.swift; sourceTree = "<group>"; };
+		5A77020A1A7DDF44F7B5B1FC /* TripLuneWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLuneWidgets.swift; sourceTree = "<group>"; };
+		5CDCF92BBC8AA7EA2CAAC864 /* MemoriesLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesLogic.swift; sourceTree = "<group>"; };
+		5DB61696B7FC0865FD2EE107 /* TravelAdviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelAdviceView.swift; sourceTree = "<group>"; };
+		5E8965514B2B645BAC9432CA /* TravelToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelToolsView.swift; sourceTree = "<group>"; };
+		5E8C819B2E73A1812C35770C /* ProfilePrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePrivacyView.swift; sourceTree = "<group>"; };
+		6196648304E63709790B84AA /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
+		651830000202FCC86F43B2F3 /* MemoriesMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesMap.swift; sourceTree = "<group>"; };
+		671290BE935FC0B35390A332 /* ImportParsing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportParsing.swift; sourceTree = "<group>"; };
+		6B959437450E091A97F579F7 /* CurrencyConverterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyConverterView.swift; sourceTree = "<group>"; };
+		6E7280B12B1EBC6396FDFEEC /* DocumentVaultSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentVaultSupport.swift; sourceTree = "<group>"; };
+		753005CE3280CC689D3E8D55 /* AccountConnectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountConnectionView.swift; sourceTree = "<group>"; };
+		75D2E8B39040A3C7FFB3F751 /* ItineraryLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItineraryLogic.swift; sourceTree = "<group>"; };
+		75FC6C0D23B4A3C032B3DBEB /* TripDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripDetailView.swift; sourceTree = "<group>"; };
+		7B6FFCB525C0C80C625CA5AE /* AIRunState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIRunState.swift; sourceTree = "<group>"; };
+		7C5C25884E1B7E76BF4FA340 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		7C6CD907307D3A85E0280676 /* emergency_numbers.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = emergency_numbers.json; sourceTree = "<group>"; };
+		7E518EFB82198889C3898B42 /* TripsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsView.swift; sourceTree = "<group>"; };
+		7F80C38DF63223694CC3D88B /* AssistantRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantRunner.swift; sourceTree = "<group>"; };
+		82319AB6F9F67CBCC2C97AD7 /* PhrasebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhrasebookView.swift; sourceTree = "<group>"; };
+		889B8E9EAEFC8E8EC58B99D9 /* TripMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMapView.swift; sourceTree = "<group>"; };
+		8A3DB7D45FAAA79D95CB0529 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8DA3EF6C656F9D1A1BB2AB1C /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		90DCBEFA643BDB8C0743E36B /* JWT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JWT.swift; sourceTree = "<group>"; };
+		91496CDCBE9CEAF492E29837 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		92A1D6E8C8428D9353A12438 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		938750C45A5F0CC1EECEC28B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		93A7C855105AAE424B5B42C5 /* ExpenseEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpenseEditorView.swift; sourceTree = "<group>"; };
+		93E3653EF5A8C6A3C4F3F1B5 /* TripLuneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLuneApp.swift; sourceTree = "<group>"; };
+		9615AD8B8B37D200C1462723 /* TripLune.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TripLune.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		96AE34B574EEE404A37A05E2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		984C08E0FE2B21496510E10D /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
+		9A80D4DCDC464E2A8E35963B /* MoneyLedger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyLedger.swift; sourceTree = "<group>"; };
+		9C833C03866888F41D0C1D08 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		9D2A22A5BAA074878BC14BB7 /* PlaceSearchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearchSheet.swift; sourceTree = "<group>"; };
+		AB65532843441B4F4B204200 /* TodayToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayToolsTests.swift; sourceTree = "<group>"; };
+		ACD6E2917D50D3BE55CE41AD /* MemoriesJournal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesJournal.swift; sourceTree = "<group>"; };
+		B1A19DC44BBD8EA9D1C271AE /* BookingSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingSupport.swift; sourceTree = "<group>"; };
+		B2E85F60E4B7D8C05E5402D5 /* destinations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = destinations.json; sourceTree = "<group>"; };
+		B318CA7C374F1A7E1D81BCE5 /* MoneyLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyLogic.swift; sourceTree = "<group>"; };
+		B58909A0DD80AAB8AF9CB06A /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
+		B7C5F850BD96E5B72FDC691C /* EmergencyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyInfoView.swift; sourceTree = "<group>"; };
+		B83A7A673CA71FE3BEBC86B8 /* LivePriceFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePriceFixtures.swift; sourceTree = "<group>"; };
+		B9626E48871B0DFC998208CB /* TripOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripOverviewView.swift; sourceTree = "<group>"; };
+		BAE437C01DE51A3529C50CAB /* ProfileCountryCentroids.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileCountryCentroids.swift; sourceTree = "<group>"; };
+		BDE14936B1D71F9EE03D041E /* ImportReservationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReservationsView.swift; sourceTree = "<group>"; };
+		BDE41634BC07F3C56E966D32 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		BF2A55F8121A2B912D6ECDDF /* Catalogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalogs.swift; sourceTree = "<group>"; };
+		C24B59A6EBF573D655E1B397 /* TripCollaborationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCollaborationView.swift; sourceTree = "<group>"; };
+		CBD006EF8C8E41662DAF112D /* LivePriceScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePriceScript.swift; sourceTree = "<group>"; };
+		CC79D01F697BC48E325CD7BC /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
+		CD5BD408E68FD81DBBADF3E5 /* MemoriesRecap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesRecap.swift; sourceTree = "<group>"; };
+		CED4E222659E23AD49692057 /* TripLuneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TripLuneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D28AEA63CD1594BE6B488465 /* AssistantMessageViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantMessageViews.swift; sourceTree = "<group>"; };
+		D402241034615FDE23F53955 /* ChangeBudgetTimelineViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeBudgetTimelineViews.swift; sourceTree = "<group>"; };
+		D439A85F4AAA85D04408F0EE /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		D5203082C5A3B80627D66E53 /* MoneyMemoriesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyMemoriesTests.swift; sourceTree = "<group>"; };
+		D758C2FA7C23D5901F1A25B2 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		D7594ABF6710364CEF83710D /* TripClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripClock.swift; sourceTree = "<group>"; };
+		D897E64510F0D0C7B5973FF7 /* TripBookingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripBookingsView.swift; sourceTree = "<group>"; };
+		DAD62959A01F7E55E1A3346F /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		DC61EDBC554E93EF1F8C34AC /* TripPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPlanView.swift; sourceTree = "<group>"; };
+		DC8A9E64B797D254C1480C24 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		DFC266538B0471D66DBFB7A5 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
+		E16D8346E62797396FEB8AD1 /* TripVersions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripVersions.swift; sourceTree = "<group>"; };
+		E2BE657B23F7BE0D959B6255 /* MemoriesVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoriesVideo.swift; sourceTree = "<group>"; };
+		E2EFE7582EAE371458B4BB3E /* CitySearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitySearch.swift; sourceTree = "<group>"; };
+		E3D74C63B867C393A7985BE5 /* TripMemoriesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripMemoriesView.swift; sourceTree = "<group>"; };
+		E5DFA62696B04434AA1BE6A8 /* TripLuneUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TripLuneUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E76CEEEB39E7EA4011421E05 /* TripsShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsShared.swift; sourceTree = "<group>"; };
+		EA29BC2EB1A000A707FDA94B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EE43AF36FFC74F0FBA7F814C /* TripEditSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripEditSheet.swift; sourceTree = "<group>"; };
+		EF58C8E1AEB18A8F268EDB9F /* TransportWeatherAdviceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportWeatherAdviceViews.swift; sourceTree = "<group>"; };
+		EF9A652BD76AB2912A9A970B /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		F02EC13CC14F0DD5589D0A03 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+		F9FA1C49EA0B85BE77C2C793 /* TodayLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayLogic.swift; sourceTree = "<group>"; };
+		FB37BCC2AB6E413B98C23BC6 /* ChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
+		FBA18CCF260DEAF1B75D0763 /* TripLuneWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TripLuneWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC321C27380FD3276925E4D1 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		074ACBD0161EA5EA903B530E /* Social */ = {
+			isa = PBXGroup;
+			children = (
+				2BE55A3FCF9CCCFFD7BF9BA7 /* CollabAPI.swift */,
+				416E287305D2B23309E5C85D /* CollabPolls.swift */,
+				071E883EFADD7851161FA72A /* ShareCardSheet.swift */,
+				C24B59A6EBF573D655E1B397 /* TripCollaborationView.swift */,
+			);
+			path = Social;
+			sourceTree = "<group>";
+		};
+		099D866A951EECC7409E35F5 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				8DA3EF6C656F9D1A1BB2AB1C /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		10E70F39BE3DA97EC6318EE2 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				753005CE3280CC689D3E8D55 /* AccountConnectionView.swift */,
+				BAE437C01DE51A3529C50CAB /* ProfileCountryCentroids.swift */,
+				16A43B89E3F9D30EFC543ABE /* ProfilePreferences.swift */,
+				5E8C819B2E73A1812C35770C /* ProfilePrivacyView.swift */,
+				1A9F4020F42519A4316215DE /* ProfileView.swift */,
+				2E90F5CACA8592D7B3A484F2 /* ProfileWishlist.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		22656C4AA536A46CF8FEF34D /* Explore */ = {
+			isa = PBXGroup;
+			children = (
+				E2EFE7582EAE371458B4BB3E /* CitySearch.swift */,
+				6196648304E63709790B84AA /* ExploreView.swift */,
+			);
+			path = Explore;
+			sourceTree = "<group>";
+		};
+		23A71D2B6A05521C340615FD /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DAD62959A01F7E55E1A3346F /* AppState.swift */,
+				1AA8EA70160DD4FC21EA2737 /* Intents.swift */,
+				93E3653EF5A8C6A3C4F3F1B5 /* TripLuneApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		253DC1BC81CF29F917202AEC /* LivePrices */ = {
+			isa = PBXGroup;
+			children = (
+				11C164848543B73AEA7C710E /* LivePriceBrowser.swift */,
+				B83A7A673CA71FE3BEBC86B8 /* LivePriceFixtures.swift */,
+				CBD006EF8C8E41662DAF112D /* LivePriceScript.swift */,
+			);
+			path = LivePrices;
+			sourceTree = "<group>";
+		};
+		27EF7BBB00DAA78376E1AA55 /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				F9FA1C49EA0B85BE77C2C793 /* TodayLogic.swift */,
+				BDE41634BC07F3C56E966D32 /* TodayView.swift */,
+				D7594ABF6710364CEF83710D /* TripClock.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		2979D6BC28E040188DFBBA47 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				96AE34B574EEE404A37A05E2 /* Models.swift */,
+				DFC266538B0471D66DBFB7A5 /* Types.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		29A4821C44156C5FCA432A97 /* Tools */ = {
+			isa = PBXGroup;
+			children = (
+				FB37BCC2AB6E413B98C23BC6 /* ChecklistView.swift */,
+				6B959437450E091A97F579F7 /* CurrencyConverterView.swift */,
+				B7C5F850BD96E5B72FDC691C /* EmergencyInfoView.swift */,
+				984C08E0FE2B21496510E10D /* NotificationSettingsView.swift */,
+				47970CC51FB2C53C8E7CB6B9 /* PackingAdvisor.swift */,
+				82319AB6F9F67CBCC2C97AD7 /* PhrasebookView.swift */,
+				46E2F8B1F198760E10AD9C4A /* ToolsSupport.swift */,
+				5DB61696B7FC0865FD2EE107 /* TravelAdviceView.swift */,
+				5E8965514B2B645BAC9432CA /* TravelToolsView.swift */,
+			);
+			path = Tools;
+			sourceTree = "<group>";
+		};
+		2AD85F2CE8ADDC87E8B11E17 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9615AD8B8B37D200C1462723 /* TripLune.app */,
+				CED4E222659E23AD49692057 /* TripLuneTests.xctest */,
+				E5DFA62696B04434AA1BE6A8 /* TripLuneUITests.xctest */,
+				FBA18CCF260DEAF1B75D0763 /* TripLuneWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2E7AE0D83E02633E2E1AB80B /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				C399C85A8061162145DFC88E /* Assistant */,
+				4A0D0688A5E9241F99B2DEDB /* Bookings */,
+				6715BC13323DC8E33B564BE4 /* Calendar */,
+				22656C4AA536A46CF8FEF34D /* Explore */,
+				E4F259262C301F0D9D9745C8 /* Home */,
+				253DC1BC81CF29F917202AEC /* LivePrices */,
+				77D4B4A32DD0AA68A89B2EC4 /* Map */,
+				E49CA9AE500C7B82815E2381 /* Memories */,
+				EEC5D84BC65F13CA4CFDF90B /* Money */,
+				099D866A951EECC7409E35F5 /* Onboarding */,
+				10E70F39BE3DA97EC6318EE2 /* Profile */,
+				074ACBD0161EA5EA903B530E /* Social */,
+				27EF7BBB00DAA78376E1AA55 /* Today */,
+				29A4821C44156C5FCA432A97 /* Tools */,
+				B0524869DF9BC899B2F9E75C /* Trips */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		3D8FB89BD2597799AE15B12D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				2360F30050E693C02924315B /* WidgetSnapshot.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		40CAD910E4468452E94A3430 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				1F9EBD582F8BE845BD2913E8 /* AuthService.swift */,
+				BF2A55F8121A2B912D6ECDDF /* Catalogs.swift */,
+				3DA4956EC3E9DBEE27013C55 /* CoreServices.swift */,
+				06E03E24A78ABC35223EA16B /* DestinationInfoService.swift */,
+				246D8FC27B49F559147269BA /* WidgetBridge.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		4A0D0688A5E9241F99B2DEDB /* Bookings */ = {
+			isa = PBXGroup;
+			children = (
+				271E32BD521B5089ADC5C830 /* BookingEditorView.swift */,
+				B1A19DC44BBD8EA9D1C271AE /* BookingSupport.swift */,
+				063F83D5EA6CABF90F8E2970 /* DocumentsView.swift */,
+				6E7280B12B1EBC6396FDFEEC /* DocumentVaultSupport.swift */,
+				671290BE935FC0B35390A332 /* ImportParsing.swift */,
+				BDE14936B1D71F9EE03D041E /* ImportReservationsView.swift */,
+				D897E64510F0D0C7B5973FF7 /* TripBookingsView.swift */,
+			);
+			path = Bookings;
+			sourceTree = "<group>";
+		};
+		51E35DCF890634AA55F8C973 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				DC8A9E64B797D254C1480C24 /* APIClient.swift */,
+				CC79D01F697BC48E325CD7BC /* JSON.swift */,
+				EF9A652BD76AB2912A9A970B /* Keychain.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		65B3432FAC74A2216A929E91 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				26CEDEF6F0E195FFA7E55409 /* airports.csv */,
+				B2E85F60E4B7D8C05E5402D5 /* destinations.json */,
+				7C6CD907307D3A85E0280676 /* emergency_numbers.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		6715BC13323DC8E33B564BE4 /* Calendar */ = {
+			isa = PBXGroup;
+			children = (
+				2FFBC964E317E4C63C7E48E6 /* TripCalendarViews.swift */,
+			);
+			path = Calendar;
+			sourceTree = "<group>";
+		};
+		67E865B2D1A020AB0D31A2C4 = {
+			isa = PBXGroup;
+			children = (
+				3D8FB89BD2597799AE15B12D /* Shared */,
+				7DE7FD68D7CBE420E5819EC5 /* TripLune */,
+				80D1E8FCBDC124E2FC0848FF /* TripLuneTests */,
+				7566AB9BF0E920114771A0EC /* TripLuneUITests */,
+				7C0B6D486B11425358D1B23F /* TripLuneWidgets */,
+				2AD85F2CE8ADDC87E8B11E17 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7566AB9BF0E920114771A0EC /* TripLuneUITests */ = {
+			isa = PBXGroup;
+			children = (
+				1504C82754515832D197DC6A /* AssistantFlowTests.swift */,
+				2BC7CAE2EC6920CFADA99F9C /* LaunchTests.swift */,
+			);
+			path = TripLuneUITests;
+			sourceTree = "<group>";
+		};
+		77D4B4A32DD0AA68A89B2EC4 /* Map */ = {
+			isa = PBXGroup;
+			children = (
+				889B8E9EAEFC8E8EC58B99D9 /* TripMapView.swift */,
+			);
+			path = Map;
+			sourceTree = "<group>";
+		};
+		7C0B6D486B11425358D1B23F /* TripLuneWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				51CADBBE62A751C80EBE734F /* CountdownWidget.swift */,
+				EA29BC2EB1A000A707FDA94B /* Info.plist */,
+				D439A85F4AAA85D04408F0EE /* InfoPlist.xcstrings */,
+				91496CDCBE9CEAF492E29837 /* Localizable.xcstrings */,
+				3A5706072C8D4335D8CDFD46 /* NextStepLiveActivity.swift */,
+				1E5DA094A3ADFCCB639094D8 /* NextUpWidget.swift */,
+				3BAB43ED9A0CE1F0C3E743C8 /* PrivacyInfo.xcprivacy */,
+				0B4372698A50AAE7C57C9462 /* TripLuneWidgets.entitlements */,
+				5A77020A1A7DDF44F7B5B1FC /* TripLuneWidgets.swift */,
+			);
+			path = TripLuneWidgets;
+			sourceTree = "<group>";
+		};
+		7DE7FD68D7CBE420E5819EC5 /* TripLune */ = {
+			isa = PBXGroup;
+			children = (
+				DD106E9A4EA9B37A8207979F /* AI */,
+				23A71D2B6A05521C340615FD /* App */,
+				F55A1CAC3D6261A4C7B69D60 /* DesignSystem */,
+				2E7AE0D83E02633E2E1AB80B /* Features */,
+				2979D6BC28E040188DFBBA47 /* Models */,
+				51E35DCF890634AA55F8C973 /* Networking */,
+				AC12D75F06F1C08E9F4955C3 /* Persistence */,
+				65B3432FAC74A2216A929E91 /* Resources */,
+				40CAD910E4468452E94A3430 /* Services */,
+				9C833C03866888F41D0C1D08 /* AppShortcuts.xcstrings */,
+				491B2EDAA68F8B7AD34D1AB9 /* Assets.xcassets */,
+				938750C45A5F0CC1EECEC28B /* Info.plist */,
+				3C052F373BD183EC4F872777 /* InfoPlist.xcstrings */,
+				41DD9274C05FEE9A7F009AD9 /* Localizable.xcstrings */,
+				194CEBC10E98283B04CE0F37 /* PrivacyInfo.xcprivacy */,
+				05967331DFEA00C53D0A5517 /* TripLune.entitlements */,
+			);
+			path = TripLune;
+			sourceTree = "<group>";
+		};
+		80D1E8FCBDC124E2FC0848FF /* TripLuneTests */ = {
+			isa = PBXGroup;
+			children = (
+				42AAA6F4B00C5B46ECEF7761 /* AssistantTests.swift */,
+				0F08E87A17DB6C2705CE8358 /* CoreTests.swift */,
+				D5203082C5A3B80627D66E53 /* MoneyMemoriesTests.swift */,
+				AB65532843441B4F4B204200 /* TodayToolsTests.swift */,
+				2C2058C1F2751C3F51F02F3C /* TripsLogicTests.swift */,
+			);
+			path = TripLuneTests;
+			sourceTree = "<group>";
+		};
+		947C05D31F7B16E30DC7AF85 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				18D2B2F54CD27A2C6F81F68E /* AIComponentSupport.swift */,
+				4C0EFE27A984CF607DD92A2C /* AIComponentView.swift */,
+				D402241034615FDE23F53955 /* ChangeBudgetTimelineViews.swift */,
+				1332CBCEC937C1A0DE3AD565 /* OfferViews.swift */,
+				248D9BF23E01CF76F1C456E4 /* StayAndPlaceViews.swift */,
+				EF58C8E1AEB18A8F268EDB9F /* TransportWeatherAdviceViews.swift */,
+				27AAD921BE3C58124330D9EB /* TripPlanComponent.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		AC12D75F06F1C08E9F4955C3 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				F02EC13CC14F0DD5589D0A03 /* DemoData.swift */,
+				7C5C25884E1B7E76BF4FA340 /* Store.swift */,
+				92A1D6E8C8428D9353A12438 /* SyncEngine.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		B0524869DF9BC899B2F9E75C /* Trips */ = {
+			isa = PBXGroup;
+			children = (
+				FC321C27380FD3276925E4D1 /* EventEditorView.swift */,
+				37057059F21AEDB90E4B6AD6 /* ItineraryComponents.swift */,
+				75D2E8B39040A3C7FFB3F751 /* ItineraryLogic.swift */,
+				3C47AD1CCEC1DAA05A5BA64D /* NewTripView.swift */,
+				9D2A22A5BAA074878BC14BB7 /* PlaceSearchSheet.swift */,
+				254B73F587F09C746B294221 /* TripCalendarExport.swift */,
+				75FC6C0D23B4A3C032B3DBEB /* TripDetailView.swift */,
+				EE43AF36FFC74F0FBA7F814C /* TripEditSheet.swift */,
+				B9626E48871B0DFC998208CB /* TripOverviewView.swift */,
+				DC61EDBC554E93EF1F8C34AC /* TripPlanView.swift */,
+				E76CEEEB39E7EA4011421E05 /* TripsShared.swift */,
+				7E518EFB82198889C3898B42 /* TripsView.swift */,
+				E16D8346E62797396FEB8AD1 /* TripVersions.swift */,
+			);
+			path = Trips;
+			sourceTree = "<group>";
+		};
+		C399C85A8061162145DFC88E /* Assistant */ = {
+			isa = PBXGroup;
+			children = (
+				947C05D31F7B16E30DC7AF85 /* Components */,
+				14822412B6ADCB4CFF236335 /* AIConnectionView.swift */,
+				D28AEA63CD1594BE6B488465 /* AssistantMessageViews.swift */,
+				B58909A0DD80AAB8AF9CB06A /* AssistantView.swift */,
+				418E856FEC21E806D2B5D8CF /* CheckoutSheet.swift */,
+				318B7E414017072BA83AD4A7 /* VoiceDictation.swift */,
+			);
+			path = Assistant;
+			sourceTree = "<group>";
+		};
+		DD106E9A4EA9B37A8207979F /* AI */ = {
+			isa = PBXGroup;
+			children = (
+				091E3CB9C4072EA7DCB2DBC5 /* AIPayloads.swift */,
+				7B6FFCB525C0C80C625CA5AE /* AIRunState.swift */,
+				2E6D68C4F040784185B52E65 /* AssistantAPI.swift */,
+				7F80C38DF63223694CC3D88B /* AssistantRunner.swift */,
+				493B7AEF994DFB189F53EEF6 /* ChatGPTAuth.swift */,
+				90DCBEFA643BDB8C0743E36B /* JWT.swift */,
+				335DB392147B7DD67AF0C356 /* LoopbackServer.swift */,
+				2024FA9208BCE8810F313A25 /* OnDeviceOrchestrator.swift */,
+				532EF24C1454C368F4407CDA /* ResponsesStream.swift */,
+			);
+			path = AI;
+			sourceTree = "<group>";
+		};
+		E49CA9AE500C7B82815E2381 /* Memories */ = {
+			isa = PBXGroup;
+			children = (
+				ACD6E2917D50D3BE55CE41AD /* MemoriesJournal.swift */,
+				5CDCF92BBC8AA7EA2CAAC864 /* MemoriesLogic.swift */,
+				651830000202FCC86F43B2F3 /* MemoriesMap.swift */,
+				4A2282DFF401024629630D47 /* MemoriesPhotos.swift */,
+				287218B52FA1359CA5218E63 /* MemoriesPhotoSource.swift */,
+				CD5BD408E68FD81DBBADF3E5 /* MemoriesRecap.swift */,
+				E2BE657B23F7BE0D959B6255 /* MemoriesVideo.swift */,
+				E3D74C63B867C393A7985BE5 /* TripMemoriesView.swift */,
+			);
+			path = Memories;
+			sourceTree = "<group>";
+		};
+		E4F259262C301F0D9D9745C8 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				3075D067F49C95D2361D44F3 /* HomeView.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		EEC5D84BC65F13CA4CFDF90B /* Money */ = {
+			isa = PBXGroup;
+			children = (
+				93A7C855105AAE424B5B42C5 /* ExpenseEditorView.swift */,
+				9A80D4DCDC464E2A8E35963B /* MoneyLedger.swift */,
+				B318CA7C374F1A7E1D81BCE5 /* MoneyLogic.swift */,
+				273472E5EFBFAECA370CEF89 /* TripMoneyView.swift */,
+			);
+			path = Money;
+			sourceTree = "<group>";
+		};
+		F55A1CAC3D6261A4C7B69D60 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				D758C2FA7C23D5901F1A25B2 /* Components.swift */,
+				8A3DB7D45FAAA79D95CB0529 /* Theme.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		08BB9F142DF3BBA3E2A6BB7D /* TripLuneUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E01679A4CAADE2964A96EF4 /* Build configuration list for PBXNativeTarget "TripLuneUITests" */;
+			buildPhases = (
+				C85B13B58FF43847F684B099 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0E55234F6A2A906706438A44 /* PBXTargetDependency */,
+			);
+			name = TripLuneUITests;
+			packageProductDependencies = (
+			);
+			productName = TripLuneUITests;
+			productReference = E5DFA62696B04434AA1BE6A8 /* TripLuneUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		28955A58DF63A4C13D7D12C3 /* TripLuneTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 442BB8F4EF8FD285DEB0C814 /* Build configuration list for PBXNativeTarget "TripLuneTests" */;
+			buildPhases = (
+				FCCA308D4F0252E1619D60C8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A4029662B049B4C2BF30C308 /* PBXTargetDependency */,
+			);
+			name = TripLuneTests;
+			packageProductDependencies = (
+			);
+			productName = TripLuneTests;
+			productReference = CED4E222659E23AD49692057 /* TripLuneTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		97667E390BBDC9524DEA0AF6 /* TripLuneWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2CED99AFA92DE0FACB1027E4 /* Build configuration list for PBXNativeTarget "TripLuneWidgets" */;
+			buildPhases = (
+				4A59D2024EA851EABD963E46 /* Sources */,
+				BD771F4D4FC42994132F6B67 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TripLuneWidgets;
+			packageProductDependencies = (
+			);
+			productName = TripLuneWidgets;
+			productReference = FBA18CCF260DEAF1B75D0763 /* TripLuneWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		CBBE3B03708F7A068AB28930 /* TripLune */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3EE02A3A03FFC72C1C140FC9 /* Build configuration list for PBXNativeTarget "TripLune" */;
+			buildPhases = (
+				EFFB5D177DAA0FF5D040D937 /* Sources */,
+				006DCF552969676985BCE98B /* Resources */,
+				16AD5B8FEDD8B133F663AD15 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5B0298162BB52BDD8632298D /* PBXTargetDependency */,
+			);
+			name = TripLune;
+			packageProductDependencies = (
+			);
+			productName = TripLune;
+			productReference = 9615AD8B8B37D200C1462723 /* TripLune.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2A50D0071093627C339FCD8B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					08BB9F142DF3BBA3E2A6BB7D = {
+						DevelopmentTeam = SM3MGV3PY8;
+						ProvisioningStyle = Automatic;
+						TestTargetID = CBBE3B03708F7A068AB28930;
+					};
+					28955A58DF63A4C13D7D12C3 = {
+						DevelopmentTeam = SM3MGV3PY8;
+						ProvisioningStyle = Automatic;
+					};
+					97667E390BBDC9524DEA0AF6 = {
+						DevelopmentTeam = SM3MGV3PY8;
+						ProvisioningStyle = Automatic;
+					};
+					CBBE3B03708F7A068AB28930 = {
+						DevelopmentTeam = SM3MGV3PY8;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = BB229DB23BE886B6DA560A6B /* Build configuration list for PBXProject "TripLune" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				es,
+			);
+			mainGroup = 67E865B2D1A020AB0D31A2C4;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2AD85F2CE8ADDC87E8B11E17 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CBBE3B03708F7A068AB28930 /* TripLune */,
+				28955A58DF63A4C13D7D12C3 /* TripLuneTests */,
+				08BB9F142DF3BBA3E2A6BB7D /* TripLuneUITests */,
+				97667E390BBDC9524DEA0AF6 /* TripLuneWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		006DCF552969676985BCE98B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E51F468474A335328B5D0BE0 /* AppShortcuts.xcstrings in Resources */,
+				BA5757828306988F0ADAC7CD /* Assets.xcassets in Resources */,
+				5115033127791CF3261C2D21 /* InfoPlist.xcstrings in Resources */,
+				AECC938F38FF7ADE86EE90A6 /* Localizable.xcstrings in Resources */,
+				4A6666E6CA03AD182345625B /* PrivacyInfo.xcprivacy in Resources */,
+				5581273ABE5AC49338B515DE /* airports.csv in Resources */,
+				1289EEC826F3319EDB565C84 /* destinations.json in Resources */,
+				E9E3D8A56D56035D5D48F020 /* emergency_numbers.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BD771F4D4FC42994132F6B67 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5CB467AD10547A1358FD6F2 /* InfoPlist.xcstrings in Resources */,
+				6054386CE61CF8CF03DA6853 /* Localizable.xcstrings in Resources */,
+				DB3A29CB3394F87A10101D4E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4A59D2024EA851EABD963E46 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3F1061D42E1BE92FAA7B9E6 /* CountdownWidget.swift in Sources */,
+				747E3C22A8538576E5D2B46E /* NextStepLiveActivity.swift in Sources */,
+				6F30C8F3C9F4AD2BA0D71BE5 /* NextUpWidget.swift in Sources */,
+				AFFC28B722CB7ACDCCD2BF7F /* TripLuneWidgets.swift in Sources */,
+				81921C9D18717997B58F1271 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C85B13B58FF43847F684B099 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				090EA7C947A1B4102B78F1D3 /* AssistantFlowTests.swift in Sources */,
+				39F66F46BAF922511AFBF344 /* LaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EFFB5D177DAA0FF5D040D937 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D8377C30809734A878BD4A4 /* AIComponentSupport.swift in Sources */,
+				FB428DAC7661A36EB30F4BFB /* AIComponentView.swift in Sources */,
+				EAABE9E8D3385B9FBB482453 /* AIConnectionView.swift in Sources */,
+				460C6AABE58F72D6C24D5BBA /* AIPayloads.swift in Sources */,
+				CC56C0E0BDBE0C32AE34AAEA /* AIRunState.swift in Sources */,
+				E73A0999B890CE81A6737490 /* APIClient.swift in Sources */,
+				E2BD66EF9C67AAEA0EC535D5 /* AccountConnectionView.swift in Sources */,
+				0B26EB6082B3BFC2AB510D16 /* AppState.swift in Sources */,
+				630E3CA826C347BD3F4B707F /* AssistantAPI.swift in Sources */,
+				8D27244979689CFF5FA89CCE /* AssistantMessageViews.swift in Sources */,
+				113776CC9CE563CDD1918CE1 /* AssistantRunner.swift in Sources */,
+				0CDE94B4EA76A8550E2FE569 /* AssistantView.swift in Sources */,
+				C00BCB47AF69924D806F5EA9 /* AuthService.swift in Sources */,
+				1A5FB59C1D2477950A193058 /* BookingEditorView.swift in Sources */,
+				FA7975BFBDC0855A07DDFD2F /* BookingSupport.swift in Sources */,
+				5E8CB0E39AA60AC4FB3E831E /* Catalogs.swift in Sources */,
+				D584E88071EDCBB3C17993E6 /* ChangeBudgetTimelineViews.swift in Sources */,
+				CF24FE282ECEBA99E847271B /* ChatGPTAuth.swift in Sources */,
+				9BCCC29D088E7E70FDBA32AF /* ChecklistView.swift in Sources */,
+				E6B2A96D1160E8342BA50BF1 /* CheckoutSheet.swift in Sources */,
+				B628E9301C63EAA4064CFF3C /* CitySearch.swift in Sources */,
+				DDA78D43822711677457B358 /* CollabAPI.swift in Sources */,
+				FCD0EF506F733D09F35F92C4 /* CollabPolls.swift in Sources */,
+				273DFFBEA9F7905405D58EBF /* Components.swift in Sources */,
+				A22CE4F3C58AF002E8396388 /* CoreServices.swift in Sources */,
+				E181CDDF98B204D4B9AED08F /* CurrencyConverterView.swift in Sources */,
+				069B295FCE1B900B55461537 /* DemoData.swift in Sources */,
+				4C18F47C1082B7129A054B4C /* DestinationInfoService.swift in Sources */,
+				39C34E14C69CDA0A56F4012E /* DocumentVaultSupport.swift in Sources */,
+				AA597E26A63B3CF25A548003 /* DocumentsView.swift in Sources */,
+				152AA3ACAC61BFDE4CDED20B /* EmergencyInfoView.swift in Sources */,
+				83318EC6314E5B75B1752A71 /* EventEditorView.swift in Sources */,
+				D90F855EE7AB9040529EAF96 /* ExpenseEditorView.swift in Sources */,
+				968747B87B1434E1147F7D95 /* ExploreView.swift in Sources */,
+				EAF2E433E2D699CFFF27ADCB /* HomeView.swift in Sources */,
+				A999E4959C2881762563D803 /* ImportParsing.swift in Sources */,
+				7F57A17D0E8AF796B92BA703 /* ImportReservationsView.swift in Sources */,
+				8BAB5CE4C1022DB70747D4BE /* Intents.swift in Sources */,
+				01BBA1C8C5F71594B33A3986 /* ItineraryComponents.swift in Sources */,
+				EC9482886093E5B89D22234B /* ItineraryLogic.swift in Sources */,
+				DD1358489FE9737DCB9BFDF3 /* JSON.swift in Sources */,
+				0369CEB37ED27A61952FDF11 /* JWT.swift in Sources */,
+				C83D44323D84CB47EF0040D1 /* Keychain.swift in Sources */,
+				ABD287A5521519EFCE7BF7CE /* LivePriceBrowser.swift in Sources */,
+				39EB5E98320A493B5AC0447B /* LivePriceFixtures.swift in Sources */,
+				4727DC7507DFFA00E8380B52 /* LivePriceScript.swift in Sources */,
+				E43C8402D04CFC7C43A8F811 /* LoopbackServer.swift in Sources */,
+				3F062AF8418D0FB59B6F8606 /* MemoriesJournal.swift in Sources */,
+				BA29477B5898AE73E5B887C1 /* MemoriesLogic.swift in Sources */,
+				4570CAF39046DA1988D9E130 /* MemoriesMap.swift in Sources */,
+				F97D422A69BA73210F9C89B8 /* MemoriesPhotoSource.swift in Sources */,
+				5129D318A19C27706C8C5E5D /* MemoriesPhotos.swift in Sources */,
+				0194C19F7349ED7F718960EC /* MemoriesRecap.swift in Sources */,
+				19470A377384B91EF7A1B75F /* MemoriesVideo.swift in Sources */,
+				1AFEAB4962CBA748D2791B4E /* Models.swift in Sources */,
+				9A343E5CAE08E07C45B87EB8 /* MoneyLedger.swift in Sources */,
+				2CA57BB568BF753B980BF4DE /* MoneyLogic.swift in Sources */,
+				64EF40F0A8515A2E10A50B6E /* NewTripView.swift in Sources */,
+				4A976E93431AB75BA06C26B8 /* NotificationSettingsView.swift in Sources */,
+				3D426328F830B3E423F5399A /* OfferViews.swift in Sources */,
+				F838FA2B392F1B269E5C0653 /* OnDeviceOrchestrator.swift in Sources */,
+				85F80A9176D6D9F81FE38F66 /* OnboardingView.swift in Sources */,
+				506C627D5D1C0074D387F7CD /* PackingAdvisor.swift in Sources */,
+				97B03B5C4B31617A2D13B742 /* PhrasebookView.swift in Sources */,
+				D91060AF4D7F8366CF734CDA /* PlaceSearchSheet.swift in Sources */,
+				88709A9C53289434991AFD04 /* ProfileCountryCentroids.swift in Sources */,
+				BE0B1A37E55BE9C05BC49999 /* ProfilePreferences.swift in Sources */,
+				C99F62E678AB021BD1216C0B /* ProfilePrivacyView.swift in Sources */,
+				FE6EC702C0C57B64B37AD407 /* ProfileView.swift in Sources */,
+				879C875E03316404CD33BF39 /* ProfileWishlist.swift in Sources */,
+				2B22F902D248E09E4C91CC74 /* ResponsesStream.swift in Sources */,
+				ABC08D4A56D422899A7EA81F /* ShareCardSheet.swift in Sources */,
+				674A81AA891AA7892E091C3B /* StayAndPlaceViews.swift in Sources */,
+				0AD78DEBEDFFB0A6ED28748F /* Store.swift in Sources */,
+				C5266882F1B5B261EEED8A6A /* SyncEngine.swift in Sources */,
+				724BD36EABBE73E510846B80 /* Theme.swift in Sources */,
+				C983E1551E02FC980813C44E /* TodayLogic.swift in Sources */,
+				210CA697FDC4EB57C51D92E8 /* TodayView.swift in Sources */,
+				9682700149FBA04D866FB043 /* ToolsSupport.swift in Sources */,
+				86557AD2AAB25A54640F8B35 /* TransportWeatherAdviceViews.swift in Sources */,
+				B168666C3BA61E1B18D638CB /* TravelAdviceView.swift in Sources */,
+				02DA3F0D2FC701B8584049D7 /* TravelToolsView.swift in Sources */,
+				312B95FD6AA7C79F8FDE7F43 /* TripBookingsView.swift in Sources */,
+				ECBF8C0FFF638DAC68C1668B /* TripCalendarExport.swift in Sources */,
+				9423030F96AC261469C1F089 /* TripCalendarViews.swift in Sources */,
+				96A997C7E0B9815D3FB442A5 /* TripClock.swift in Sources */,
+				B4624F5B9909DE166F957879 /* TripCollaborationView.swift in Sources */,
+				68C0C3D8E54E6FFC91084A6E /* TripDetailView.swift in Sources */,
+				A02672E0AFC6C5C7F1B10382 /* TripEditSheet.swift in Sources */,
+				1DFF861FC9B5F13619E17FA2 /* TripLuneApp.swift in Sources */,
+				C179D8F48680CBDEE769C690 /* TripMapView.swift in Sources */,
+				F73D756452A8E859FF1290E8 /* TripMemoriesView.swift in Sources */,
+				4AD8A9D95A435EFA431FD7B5 /* TripMoneyView.swift in Sources */,
+				6548AE8B88E9C4649313462B /* TripOverviewView.swift in Sources */,
+				A08C37A6D2FA55D4C46C62E6 /* TripPlanComponent.swift in Sources */,
+				23C321E296B2C2C540C217D2 /* TripPlanView.swift in Sources */,
+				5280699826E64428927C911F /* TripVersions.swift in Sources */,
+				0FB6C4929E7C990C022EE6FF /* TripsShared.swift in Sources */,
+				4B08056F16AABF6D5E941001 /* TripsView.swift in Sources */,
+				6102FE2BE859FAD6159A83F4 /* Types.swift in Sources */,
+				10844B33127652641B854C26 /* VoiceDictation.swift in Sources */,
+				FF9E9030223E5F27B44E4625 /* WidgetBridge.swift in Sources */,
+				A2C6F118E58D58D9A46A68D4 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FCCA308D4F0252E1619D60C8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A1996CA93F4C12C5133F96E /* AssistantTests.swift in Sources */,
+				7EE4A441B683D605683FFC04 /* CoreTests.swift in Sources */,
+				6B4B7DDE280F262251F0C1E2 /* MoneyMemoriesTests.swift in Sources */,
+				DD2DC80B73F3A5555D14E54A /* TodayToolsTests.swift in Sources */,
+				5010AF37932D00AF7A7D19B1 /* TripsLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0E55234F6A2A906706438A44 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CBBE3B03708F7A068AB28930 /* TripLune */;
+			targetProxy = 7FEE2888BFA28C927D4949C9 /* PBXContainerItemProxy */;
+		};
+		5B0298162BB52BDD8632298D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 97667E390BBDC9524DEA0AF6 /* TripLuneWidgets */;
+			targetProxy = A2D7E0AD3EF4A6766E121F17 /* PBXContainerItemProxy */;
+		};
+		A4029662B049B4C2BF30C308 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CBBE3B03708F7A068AB28930 /* TripLune */;
+			targetProxy = 81BD5F26FE572E62D4BD8A4F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		09C772D34D8C63A67C2CA12F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = SM3MGV3PY8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		14CF5F3D0CDEDC8CFA47667A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TripLune;
+			};
+			name = Release;
+		};
+		14D77078630F8C113F242B30 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TripLuneWidgets/TripLuneWidgets.entitlements;
+				INFOPLIST_FILE = TripLuneWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		221DA40236B4A4128CA641B4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TripLune/TripLune.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = TripLune/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune;
+				PRODUCT_NAME = TripLune;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TRIPLUNE_API_BASE_URL = "http:/$()/127.0.0.1:8000";
+			};
+			name = Release;
+		};
+		5DD895DF7595E4F6E00C81ED /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TripLune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TripLune";
+			};
+			name = Debug;
+		};
+		5E7BEB5EFDFA5116C0BC1FAA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TripLune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TripLune";
+			};
+			name = Release;
+		};
+		D619B97733A4B94E62144BC3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TripLune/TripLune.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = TripLune/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune;
+				PRODUCT_NAME = TripLune;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TRIPLUNE_API_BASE_URL = "http:/$()/127.0.0.1:8000";
+			};
+			name = Debug;
+		};
+		E583095D144B08EE6AF74634 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TripLuneWidgets/TripLuneWidgets.entitlements;
+				INFOPLIST_FILE = TripLuneWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		FCE3514F4D98CF1B3526BCFA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = SM3MGV3PY8;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		FF0297E05B54A86B5D0B52BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alejandronewport.triplune.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TripLune;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2CED99AFA92DE0FACB1027E4 /* Build configuration list for PBXNativeTarget "TripLuneWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				14D77078630F8C113F242B30 /* Debug */,
+				E583095D144B08EE6AF74634 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3EE02A3A03FFC72C1C140FC9 /* Build configuration list for PBXNativeTarget "TripLune" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D619B97733A4B94E62144BC3 /* Debug */,
+				221DA40236B4A4128CA641B4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		442BB8F4EF8FD285DEB0C814 /* Build configuration list for PBXNativeTarget "TripLuneTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5DD895DF7595E4F6E00C81ED /* Debug */,
+				5E7BEB5EFDFA5116C0BC1FAA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7E01679A4CAADE2964A96EF4 /* Build configuration list for PBXNativeTarget "TripLuneUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF0297E05B54A86B5D0B52BB /* Debug */,
+				14CF5F3D0CDEDC8CFA47667A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB229DB23BE886B6DA560A6B /* Build configuration list for PBXProject "TripLune" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FCE3514F4D98CF1B3526BCFA /* Debug */,
+				09C772D34D8C63A67C2CA12F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2A50D0071093627C339FCD8B /* Project object */;
+}
