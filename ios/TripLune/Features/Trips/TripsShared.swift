@@ -283,7 +283,7 @@ enum TripsUI {
     }
 
     static func timeZone(for day: DayKey?, in trip: Trip) -> TimeZone {
-        let stop = day.flatMap { stop(for: $0, in: trip) } ?? trip.liveStops.first
+        let stop = day.flatMap { Self.stop(for: $0, in: trip) } ?? trip.liveStops.first
         return stop?.timezone.flatMap(TimeZone.init(identifier:)) ?? .current
     }
 
