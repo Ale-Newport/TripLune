@@ -454,22 +454,26 @@ struct WeekCalendarView: View {
                                 ForEach(Array(week.enumerated()), id: \.element) { col, d in
                                     let items = all.filter { $0.dayKey == d && selection.matches($0) && !$0.allDay && $0.kind != .stay }
                                     ForEach(CalendarLayout.place(items, on: d)) { p in
-                                        let w = colWidth / CGFloat(p.columns)
+                                        // Typed constants keep this cheap to type-check on older compilers (Xcode 26).
+                                        let w: CGFloat = colWidth / CGFloat(p.columns)
+                                        let blockWidth: CGFloat = max(8, w - 2)
+                                        let hours = CGFloat((p.endMinute - p.startMinute) / 60)
+                                        let blockHeight: CGFloat = max(14, hours * hourHeight - 1)
+                                        let x: CGFloat = labelWidth + 4 + CGFloat(col) * colWidth + CGFloat(p.column) * w
+                                        let y: CGFloat = CGFloat(p.startMinute / 60) * hourHeight
+                                        let color: Color = p.event.kind.color
                                         Button { onEdit(p.event) } label: {
                                             Text(p.event.title)
                                                 .font(.system(size: 9, weight: .semibold))
-                                                .foregroundStyle(p.event.kind.color)
+                                                .foregroundStyle(color)
                                                 .lineLimit(3)
                                                 .padding(2)
-                                                .frame(width: max(8, w - 2),
-                                                       height: max(14, CGFloat((p.endMinute - p.startMinute) / 60) * hourHeight - 1),
-                                                       alignment: .topLeading)
-                                                .background(p.event.kind.color.opacity(0.18), in: .rect(cornerRadius: 4))
-                                                .overlay(alignment: .leading) { Rectangle().fill(p.event.kind.color).frame(width: 2) }
+                                                .frame(width: blockWidth, height: blockHeight, alignment: .topLeading)
+                                                .background(color.opacity(0.18), in: .rect(cornerRadius: 4))
+                                                .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 2) }
                                         }
                                         .buttonStyle(.plain)
-                                        .offset(x: labelWidth + 4 + CGFloat(col) * colWidth + CGFloat(p.column) * w,
-                                                y: CGFloat(p.startMinute / 60) * hourHeight)
+                                        .offset(x: x, y: y)
                                         .accessibilityLabel(Text("\(p.event.title), \(TripsUI.dayTitle(d)), \(TripsUI.timeText(p.event) ?? "")"))
                                     }
                                 }

@@ -89,8 +89,13 @@ nonisolated struct ResponsesAccumulator {
 
     /// Final assistant text (`output_text` parts of message items).
     var outputText: String {
-        let parts = output.filter { $0["type"]?.string == "message" }.flatMap { $0["content"]?.array ?? [] }
-            .filter { $0["type"]?.string == "output_text" }.compactMap { $0["text"]?.string }
+        var parts: [String] = []
+        for item in output where item["type"]?.string == "message" {
+            let content: [JSON] = item["content"]?.array ?? []
+            for part in content where part["type"]?.string == "output_text" {
+                if let text = part["text"]?.string { parts.append(text) }
+            }
+        }
         return parts.isEmpty ? textDelta : parts.joined()
     }
 

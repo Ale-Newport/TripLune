@@ -238,11 +238,22 @@ struct ShareCardData {
         return (start..<end).formatted(.interval.day().month(.abbreviated).year())
     }
 
+    /// Flag emoji for each distinct two-letter country code. Kept as a plain loop: the chained version was too
+    /// complex for older Swift compilers (Xcode 26) to type-check.
     var flags: String {
         var seen = Set<String>()
-        return countryCodes.map { $0.uppercased() }.filter { $0.count == 2 && seen.insert($0).inserted }
-            .map { code in code.unicodeScalars.compactMap { UnicodeScalar(127_397 + $0.value) }.map(String.init).joined() }
-            .joined(separator: " ")
+        var result: [String] = []
+        for raw in countryCodes {
+            let code = raw.uppercased()
+            guard code.count == 2, seen.insert(code).inserted else { continue }
+            var flag = ""
+            for letter in code.unicodeScalars {
+                let value: UInt32 = 127_397 + letter.value  // regional indicator symbol for the letter
+                if let scalar = Unicode.Scalar(value) { flag.unicodeScalars.append(scalar) }
+            }
+            result.append(flag)
+        }
+        return result.joined(separator: " ")
     }
 }
 
