@@ -1,0 +1,87 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, migrations, unit + API tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: triplune_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TRIPLUNE_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/triplune_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Apply migrations
+        run: uv run alembic upgrade head
+      # Providers are faked (respx); tests marked `live` hit real APIs and are excluded by default.
+      - name: Unit and API tests
+        run: uv run pytest -q
+
+  ios:
+    name: iOS (unit + UI tests)
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # Newest Xcode on GitHub's macOS runners; local development uses 27.2. Bump when runners get Xcode 27.
+      XCODE_VERSION: "26.6"
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
+          xcodebuild -version
+      # UI tests that need a running backend (AssistantFlowTests) skip themselves.
+      - name: Unit and UI tests
+        run: |
+          xcodebuild test \
+            -project TripLune.xcodeproj \
+            -scheme TripLune \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -derivedDataPath build/dd \
+            -resultBundlePath build/TestResults.xcresult
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-results
+          path: ios/build/TestResults.xcresult
+          retention-days: 7
