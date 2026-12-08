@@ -69,13 +69,27 @@ jobs:
         run: |
           sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
           xcodebuild -version
+      # Simulator runtimes are sometimes still mounting when the job starts ("Unable to find a device"),
+      # so wait for an iPhone 17 on the newest iOS runtime and boot it before testing.
+      - name: Boot simulator
+        run: |
+          for i in $(seq 1 12); do
+            UDID=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key)[]
+              | select(.key | contains("SimRuntime.iOS")) | .value[] | select(.name == "iPhone 17")] | last | .udid // empty')
+            [ -n "$UDID" ] && break
+            echo "Waiting for the iOS simulator runtime ($i/12)…"
+            sleep 10
+          done
+          if [ -z "$UDID" ]; then xcrun simctl list; exit 1; fi
+          xcrun simctl bootstatus "$UDID" -b
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
       # UI tests that need a running backend (AssistantFlowTests) skip themselves.
       - name: Unit and UI tests
         run: |
           xcodebuild test \
             -project TripLune.xcodeproj \
             -scheme TripLune \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -destination "id=$SIM_UDID" \
             -derivedDataPath build/dd \
             -resultBundlePath build/TestResults.xcresult
       - name: Upload test results
