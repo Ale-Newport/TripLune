@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from app.agents.context import JobContext
 from app.i18n import t
 from app.models import Offer
-from app.providers import airports, pois, registry, weather, wiki
+from app.providers import airports, control, pois, registry, weather, wiki
 from app.providers.base import OfferData, ProviderError
 from app.providers.geo import City, haversine_m, search_cities
 from app.services import evidence, itinerary, scoring
@@ -329,17 +329,11 @@ async def research_leg(
     want_ground = req.transport in {"any", "train", "drive"} and km < 1500
     tasks: dict[str, Any] = {}
     if want_fly:
-        o_air = airports.nearest(origin["lat"], origin["lon"], limit=1, large_only=True) or airports.nearest(origin["lat"], origin["lon"], limit=1)
-        d_air = airports.nearest(dest["lat"], dest["lon"], limit=1, large_only=True) or airports.nearest(dest["lat"], dest["lon"], limit=1)
-        if o_air and d_air and o_air[0].iata != d_air[0].iata:
-            origin_code = origin.get("iata") or _metro(o_air[0].iata)
-            dest_code = _metro(d_air[0].iata)
-            leg["airports"] = [origin_code, dest_code]
-            tasks["flights"] = registry.search_flights(
-                origin=origin_code, destination=dest_code, depart=when, return_date=return_date,
-                adults=req.adults, children_ages=req.children_ages, max_connections=0 if req.direct_only else None,
-                currency=req.currency, lang=ctx.language,
-            )
+        pairs = airport_pairs(origin, dest)
+        if pairs:
+            leg["airports"] = list(pairs[0])
+            leg["airport_pairs"] = [list(p) for p in pairs]
+            tasks["flights"] = _search_pairs(pairs, when=when, return_date=return_date, req=req, lang=ctx.language)
     if want_ground:
         tasks["ground"] = registry.search_transport(
             from_name=origin["name"], from_lat=origin["lat"], from_lon=origin["lon"], to_name=dest["name"],
@@ -379,11 +373,145 @@ async def research_leg(
     return leg
 
 
+def short_haul_ideas(lat: float, lon: float, month: int | None = None, limit: int = 6,
+                     max_km: float = 2600) -> list[dict[str, Any]]:
+    """Catalogue destinations reachable on a short flight from a point (no network): for "anywhere cheap" searches.
+
+    Uses the bundled airport database (matched on city *and* country) for distances and the catalogue's best months;
+    nearest-first so the query budget goes to realistic weekend trips.
+    """
+    ideas = []
+    for d in CATALOGUE:
+        if month and d.get("best_months") and month not in d["best_months"]:
+            continue
+        ap = next((a for a in airports.search(d["name"], limit=6) if a.large and a.country == d["country_code"]), None)
+        if ap is None:
+            continue
+        km = haversine_m(lat, lon, ap.lat, ap.lon) / 1000
+        if 300 < km <= max_km:
+            ideas.append({"name": d["name"], "iata": airports.metro_of(ap.iata), "km": round(km)})
+    ideas.sort(key=lambda i: i["km"])
+    seen: set[str] = set()
+    out = []
+    for i in ideas:
+        if i["iata"] not in seen:
+            seen.add(i["iata"])
+            out.append(i)
+    return out[:limit]
+
+
 def _metro(iata: str) -> str:
-    for metro, codes in airports.METRO_CODES.items():
-        if iata in codes and len(codes) > 1:
-            return metro
-    return iata
+    return airports.metro_of(iata)
+
+
+def airport_pairs(origin: dict[str, Any], dest: dict[str, Any], max_searches: int = 3) -> list[tuple[str, str]]:
+    """Origin × destination airports to search, nearest first, within the job's flight-query budget.
+
+    Rome → [FCO+CIA as ROM]; Laax → [ZRH, …]; a resort between two airports gets both. Each pair costs one request
+    per flight provider, so the number of pairs is capped by ``max_searches`` and by what is left of the job budget.
+    """
+    o = [(origin["iata"], None)] if origin.get("iata") else airports.candidates(origin["lat"], origin["lon"])
+    d = airports.candidates(dest["lat"], dest["lon"])
+    left = control.remaining_job_budget("ignav")
+    cap = max(1, min(max_searches, left if left is not None else max_searches)) if ignav_configured() else 1
+    pairs: list[tuple[str, str]] = []
+    for i in range(max(len(o), len(d))):  # (o1,d1), (o1,d2), (o2,d1), (o2,d2)…
+        for oc, _ in o[: i + 1]:
+            for dc, _ in d[: i + 1]:
+                if oc != dc and (oc, dc) not in pairs:
+                    pairs.append((oc, dc))
+    return pairs[:cap]
+
+
+def ignav_configured() -> bool:
+    from app.providers import ignav
+
+    return ignav.configured()
+
+
+async def _search_pairs(pairs: list[tuple[str, str]], *, when: date, return_date: date | None, req: TripRequest,
+                        lang: str) -> registry.CategoryResult:
+    """Search every airport pair and merge the results (links only for the first pair, to avoid duplicates)."""
+    results = await asyncio.gather(*(
+        registry.search_flights(origin=o, destination=d, depart=when, return_date=return_date, adults=req.adults,
+                                children_ages=req.children_ages, max_connections=0 if req.direct_only else None,
+                                currency=req.currency, lang=lang)
+        for o, d in pairs), return_exceptions=True)
+    merged = registry.CategoryResult("flight")
+    for i, r in enumerate(results):
+        if isinstance(r, BaseException):
+            merged.errors.append({"provider": "flights", "kind": "internal", "message": repr(r)[:200]})
+            continue
+        merged.offers.extend(o for o in r.offers if i == 0 or not o.data.get("link_only"))
+        merged.errors.extend(r.errors)
+        merged.sources.extend(s for s in r.sources if s not in merged.sources)
+        if i == 0:
+            merged.notes.extend(r.notes)
+    return merged
+
+
+def airport_matrix(ctx: JobContext, leg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Cheapest priced fare and access time per arrival airport for a leg — the comparison a travel agent would make."""
+    rows: dict[str, dict[str, Any]] = {}
+    for ref in leg.get("flight_refs", []):
+        art = ctx.artifacts[ref]
+        ev = _evidence(art)
+        slices = art.get("data", {}).get("slices") or []
+        if not slices or not ev.is_priced():
+            continue
+        key = f"{slices[0]['origin']}→{slices[0]['destination']}"
+        acc = (art.get("access") or {}).get("transfers") or [{}]
+        row = rows.get(key)
+        if row is None or float(ev.total_price or 0) < row["cheapest"]:
+            rows[key] = {"route": key, "from": slices[0]["origin"], "to": slices[0]["destination"],
+                         "cheapest": float(ev.total_price or 0), "currency": ev.currency, "ref": ref,
+                         "access_minutes": acc[0].get("minutes"), "access_km": acc[0].get("km"),
+                         "verification_level": ev.effective_level().value}
+    return sorted(rows.values(), key=lambda r: r["cheapest"])
+
+
+async def attach_transfers(ctx: JobContext, plan: TripPlan, req: TripRequest) -> None:
+    """For each chosen flight, look up real public transport from the arrival airport to the stop (timetables only).
+
+    The fare stays unknown unless a provider returns it; the budget lists the transfer as unpriced with its duration.
+    """
+    async def one(leg: dict[str, Any], stop: StopPlan) -> None:
+        art = ctx.artifacts.get(leg.get("choice") or "")
+        if not art or art.get("kind") != "offer" or art.get("category") != "flight":
+            return
+        slices = art.get("data", {}).get("slices") or []
+        if not slices:
+            return
+        ap = airports.get(slices[0]["destination"])
+        arrive = _parse_dt(slices[0].get("arriving_at_offset") or slices[0].get("arriving_at"))
+        if ap is None or arrive is None:
+            return
+        if haversine_m(ap.lat, ap.lon, stop.lat, stop.lon) < 3000:
+            return
+        try:
+            res = await registry.search_transport(from_name=ap.name, from_lat=ap.lat, from_lon=ap.lon, to_name=stop.name,
+                                                  to_lat=stop.lat, to_lon=stop.lon, when=arrive + timedelta(minutes=40))
+        except ProviderError:
+            return
+        real = [it for it in res.itineraries if it.get("source") == "transitous"]
+        if real:
+            best = min(real, key=lambda it: it.get("duration_minutes") or 10**6)
+            leg["transfer_ref"] = ctx.put("transport", {**best, "from": ap.name, "to": stop.name, "role": "airport_transfer",
+                                                        "airport": ap.iata})
+
+    stops = {s.name: s for s in plan.stops}
+    await asyncio.gather(*(one(leg, stops[leg["to"]]) for leg in plan.legs if leg.get("to") in stops),
+                         return_exceptions=True)
+
+
+def _parse_dt(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def _evidence(art: dict[str, Any]) -> evidence.Evidence:
@@ -457,9 +585,15 @@ def optimise_budget(ctx: JobContext, plan: TripPlan, budget: float | None, curre
                     else f"{_mode_label(choice)} {leg['from']} → {leg['to']} (timetable found; fare not available)")
             unpriced.append({"slot": f"leg:{i}", "label": what, "kind": "transport"})
         elif choice and choice.get("access"):
-            for acc in choice["access"]["transfers"]:
-                unpriced.append({"slot": f"transfer:{i}:{acc['airport']}", "kind": "transfer",
-                                 "label": f"Airport transfer {acc['airport']} ↔ {leg['to']} (≈{acc['minutes']} min, fare not checked)"})
+            transfer = ctx.artifacts.get(leg.get("transfer_ref") or "")
+            for n, acc in enumerate(choice["access"]["transfers"]):
+                if n == 0 and transfer:
+                    label = (f"{_mode_label(transfer)} {acc['airport']} → {leg['to']}, {transfer['duration_minutes']} min "
+                             "(timetable from Transitous; fare not available)")
+                else:
+                    label = f"Airport transfer {acc['airport']} ↔ {leg['to']} (≈{acc['minutes']} min, fare not checked)"
+                unpriced.append({"slot": f"transfer:{i}:{n}", "kind": "transfer", "label": label,
+                                 "ref": leg.get("transfer_ref") if n == 0 else None})
             if include_estimates and (est := offer_svc.planning_transfer_estimate(choice["access"], plan.request.get("adults", 1)
                                                                                 + len(plan.request.get("children_ages") or []))):
                 estimates.append({"label": f"Airport transfers for {leg['to']}", **est})
@@ -632,6 +766,11 @@ async def run(ctx: JobContext, req: TripRequest) -> TripPlan:
             errors.append({"provider": "pipeline", "kind": "internal", "message": repr(r)[:200]})
     await ctx.emit("progress", {"step": "compare", "label": "Comparing options", "progress": 0.8})
 
+    plan.budget = optimise_budget(ctx, plan, req.budget_total, req.currency, req.include_estimates)
+    await ctx.emit("progress", {"step": "transfers", "label": "Checking airport transfers", "progress": 0.85})
+    await attach_transfers(ctx, plan, req)
+    for leg in plan.legs:
+        leg["airport_matrix"] = airport_matrix(ctx, leg)
     plan.budget = optimise_budget(ctx, plan, req.budget_total, req.currency, req.include_estimates)
     plan.budget["note"] = t(ctx.language, "budget_note")
     draft_days(ctx, plan, req)

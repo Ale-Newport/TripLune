@@ -204,6 +204,13 @@ def ignav_segment(carrier: str, number: str, dep: str, arr: str, day: str, dep_t
             "arrival_time_utc": None, "duration_minutes": minutes, "aircraft": "Airbus A320"}
 
 
+def _recent() -> str:
+    """Ignav reports when it observed each fare; fakes use 'two minutes ago' so evidence is still valid."""
+    from datetime import UTC, datetime
+
+    return (datetime.now(UTC) - timedelta(minutes=2)).isoformat().replace("+00:00", "Z")
+
+
 def ignav(request: httpx.Request) -> httpx.Response:
     import json as _json
 
@@ -219,6 +226,23 @@ def ignav(request: httpx.Request) -> httpx.Response:
                 {"provider_name": "eDreams", "provider_type": "agency", "specificity": "itinerary", "fare_name": None,
                  "price": {"amount": 91.5, "currency": "EUR", "status": "verified"}, "url": "https://www.edreams.com/x"},
             ]}]})
+    if path.endswith("/cheapest-dates"):
+        from datetime import date as _date
+        from datetime import timedelta as _td
+
+        rng = body["departure_date_range"]
+        start, end = _date.fromisoformat(rng["start"]), _date.fromisoformat(rng["end"])
+        base = {"LIS": 70.0, "BCN": 55.0, "FCO": 120.0, "ROM": 110.0}.get(body["destination"], 150.0)
+        dates = []
+        d = start
+        while d <= end:
+            amount = base + (d.day % 7) * 9 + (25 if d.weekday() in (4, 5) else 0)
+            dates.append({"departure_date": d.isoformat(), "return_date": (d + _td(days=body.get("stay_days") or 2)).isoformat(),
+                          "price": {"amount": round(amount * body["adults"], 2), "currency": "GBP"},
+                          "status": "verified" if d.day % 3 else "unverified"})
+            d += _td(days=1)
+        return httpx.Response(200, json={"origin": body["origin"], "destination": body["destination"], "dates": dates,
+                                         "observed_at": _recent()})
     day = body["departure_date"]
     its = [
         {"price": {"amount": 182.4, "currency": "EUR", "status": "verified"},
@@ -234,7 +258,7 @@ def ignav(request: httpx.Request) -> httpx.Response:
     ]
     return httpx.Response(200, json={"origin": body["origin"], "destination": body["destination"], "departure_date": day,
                                      "return_date": body.get("return_date"), "itineraries": its,
-                                     "observed_at": "2026-12-08T10:00:00Z"})
+                                     "observed_at": _recent()})
 
 
 def install(mock: respx.MockRouter, *, overpass_ok: bool = False, duffel: bool = False) -> None:

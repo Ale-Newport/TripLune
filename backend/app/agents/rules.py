@@ -229,6 +229,10 @@ def classify(text: str, *, has_trip: bool) -> str:
         return "check_trip"
     if re.search(r"(visa|visado|pasaporte|passport|entry requirement|requisitos de entrada|travel advice)", t):
         return "advice"
+    if re.search(r"(any weekend|cualquier fin de semana|algun fin de semana|flexible dates?|fechas flexibles|cheapest "
+                 r"(dates?|weekend|week|day)|(fin de semana|semana|dia|fechas?) mas barat[oa]s?|cuando es mas barato|"
+                 r"when is (it )?cheapest|any time in|en cualquier momento de)", t):
+        return "flexible_flights"
     if re.search(r"(convert|convierte|cambio de moneda|how much is|cuanto es)\b", t) and re.search(r"\d", t):
         return "convert"
     if re.search(r"\b(weather|tiempo|clima|forecast|prevision|llover|lluvia)\b", t):
@@ -253,6 +257,24 @@ def classify(text: str, *, has_trip: bool) -> str:
     return "plan_trip"
 
 
+def flexible_window(req: TripRequest, text: str, today: date | None = None) -> dict[str, Any]:
+    """Window, length and weekday filter for a flexible-dates request ("any weekend in March", "cheapest week")."""
+    today = today or date.today()
+    t = fold(text)
+    if req.month:
+        year = req.year or (today.year if req.month >= today.month else today.year + 1)
+        start = date(year, req.month, 1)
+        end = (date(year + (req.month == 12), req.month % 12 + 1, 1) - timedelta(days=1))
+    else:
+        start, end = today + timedelta(days=14), today + timedelta(days=14 + 60)
+    start = max(start, today + timedelta(days=1))
+    weekend = bool(re.search(r"\b(weekend|fin de semana|finde)\b", t))
+    week = bool(re.search(r"\b(week|semana)\b", t)) and not weekend
+    nights = req.nights or (2 if weekend else 7 if week else 3)
+    return {"window_start": start.isoformat(), "window_end": end.isoformat(), "nights": nights,
+            "depart_weekdays": [4, 5] if weekend else [], "max_price": req.budget_total}
+
+
 def parse_conversion(text: str) -> dict[str, Any] | None:
     t = fold(text)
     m = re.search(r"(\d[\d.,]*)\s*([€£$¥]|[a-z]{3}|euros?|libras|pounds|dolares|dollars|yen)\b.*?\b(?:to|a|en|in)\s+([€£$¥]|[a-z]{3}|euros?|libras|pounds|dolares|dollars|yen)\b", t)
@@ -268,7 +290,10 @@ MESSAGES = {
     "en": {
         "plan": "Here's a researched plan for {title}. Prices marked live were checked just now; everything else is labelled.",
         "plan_empty": "I couldn't identify a destination. Try “3 days in Lisbon from London in March for two”.",
-        "flights": "Flight options {route}, ranked by value with total cost including estimated airport transfers.",
+        "flights": "Flight options {route}, ranked by value. Time to reach each airport is shown apart and never added to the fare.",
+        "flexible": "I compared fares from {origin} to {count} destination(s) across your dates. Cheapest: {place} from "
+                    "{amount:.0f} {currency} for everyone, leaving {date}. Re-check a date before booking.",
+        "flexible_none": "No fares matched those dates and that price cap. Try a wider window or a higher cap.",
         "stays": "Places to stay in {place}.",
         "experiences": "Things to do in {place}.",
         "food": "Places to eat near {place} (from OpenStreetMap; check opening hours).",
@@ -287,7 +312,10 @@ MESSAGES = {
     "es": {
         "plan": "Este es un plan investigado para {title}. Los precios «en directo» se acaban de comprobar; el resto va etiquetado.",
         "plan_empty": "No he podido identificar un destino. Prueba con «3 días en Lisboa desde Londres en marzo para dos».",
-        "flights": "Opciones de vuelo {route}, ordenadas por relación calidad-precio con el coste total incluyendo traslados estimados.",
+        "flights": "Opciones de vuelo {route}, ordenadas por relación calidad-precio. El tiempo hasta cada aeropuerto se muestra aparte y nunca se suma a la tarifa.",
+        "flexible": "He comparado tarifas desde {origin} a {count} destino(s) en esas fechas. La más barata: {place} desde "
+                    "{amount:.0f} {currency} para todos, saliendo el {date}. Vuelve a comprobar la fecha antes de reservar.",
+        "flexible_none": "Ninguna tarifa encaja con esas fechas y ese precio máximo. Prueba un periodo más amplio o un tope mayor.",
         "stays": "Alojamientos en {place}.",
         "experiences": "Qué hacer en {place}.",
         "food": "Sitios para comer cerca de {place} (OpenStreetMap; revisa los horarios).",
