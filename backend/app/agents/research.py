@@ -57,6 +57,7 @@ class TripRequest(BaseModel):
     rank_by: str = "best_value"
     return_to: str | None = None
     include_estimates: bool = False  # orientative figures (e.g. transfers), listed apart and never added to totals
+    stop_nights: dict[str, int] = {}  # nights the traveller asked for at a stop ("ski two days in Laax")
     raw_text: str | None = None
 
     @property
@@ -129,13 +130,34 @@ def resolve_dates(req: TripRequest, today: date | None = None) -> tuple[date, da
     return start, end
 
 
-def split_nights(total: int, n: int) -> list[int]:
+def rules_fold(text: str) -> str:
+    """Case- and accent-insensitive key, matching rules.fold (kept here to avoid a circular import)."""
+    import unicodedata
+
+    text = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in text if not unicodedata.combining(c)).strip()
+
+
+def split_nights(total: int, n: int, requested: list[int | None] | None = None) -> list[int]:
+    """Spread the trip's nights over n stops. Stops with requested nights get them (capped so every other stop
+    keeps at least one night); the rest share what is left, earlier stops first."""
     if n <= 0:
         return []
-    base = [total // n] * n
-    for i in range(total % n):
-        base[i] += 1
-    return [max(1, x) for x in base]
+    requested = list(requested or [None] * n)
+    free = [i for i, r in enumerate(requested) if not r]
+    out = [0] * n
+    available = max(0, total - len(free))
+    for i, r in enumerate(requested):
+        if r:
+            out[i] = max(1, min(r, available))
+            available = max(0, available - out[i])
+    rest = total - sum(out)
+    if free:
+        for k, i in enumerate(free):
+            out[i] = rest // len(free) + (1 if k < rest % len(free) else 0)
+    elif rest:
+        out[-1] = max(1, out[-1] + rest)
+    return [max(1, x) for x in out]
 
 
 async def expand_country(country: City, nights: int, language: str = "en") -> list[City]:
@@ -826,7 +848,8 @@ async def run(ctx: JobContext, req: TripRequest) -> TripPlan:
         return TripPlan(title="Trip", request=req.model_dump(mode="json"), origin=origin, stops=[], notes=notes,
                         errors=errors)
 
-    per_stop = split_nights(nights_total, len(resolved))
+    asked = {rules_fold(k): v for k, v in req.stop_nights.items()}
+    per_stop = split_nights(nights_total, len(resolved), [asked.get(rules_fold(n)) for n, _ in resolved])
     stops: list[StopPlan] = []
     cursor = start
     for (_, city), n in zip(resolved, per_stop, strict=True):

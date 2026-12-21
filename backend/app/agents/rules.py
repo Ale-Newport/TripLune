@@ -48,6 +48,21 @@ INTEREST_WORDS = {
 CURRENCY = {"€": "EUR", "eur": "EUR", "euro": "EUR", "euros": "EUR", "£": "GBP", "gbp": "GBP", "libras": "GBP",
             "pounds": "GBP", "$": "USD", "usd": "USD", "dolares": "USD", "dollars": "USD", "¥": "JPY", "yen": "JPY"}
 STOP_WORDS = {"the", "a", "an", "el", "la", "los", "las", "un", "una"}
+# A fragment starting with one of these is an activity ("esquiar dos días"), not a place name.
+ACTIVITY_VERBS = {
+    "esquiar", "esquiando", "ski", "skiing", "snowboard", "snowboarding", "surf", "surfear", "surfing", "bucear",
+    "diving", "dive", "hiking", "hike", "senderismo", "caminar", "andar", "ver", "see", "comer", "eat", "hacer", "do",
+    "alojarnos", "alojarme", "dormir", "stay", "staying", "quedarnos", "descansar", "relax", "relajarnos", "disfrutar",
+    "enjoy", "probar", "try", "conocer", "explore", "explorar", "pasear", "walk",
+}
+_PLACE = r"((?:[A-ZÁÉÍÓÚÑ][\w\u00c0-\u024f'\-]+)(?:\s+(?:de\s+|del\s+)?[A-ZÁÉÍÓÚÑ][\w\u00c0-\u024f'\-]+)*)"
+_ACTIVITY = r"(?:esquiar|esquiando|ski|skiing|snowboard(?:ing)?|surf(?:ear|ing)?|bucear|diving|hiking|hacer senderismo)"
+_COUNT = r"(\d+|[a-záéíóúñ]+)"
+# "esquiar dos días en Laax", "ski 3 days in St Anton", "two days skiing in Laax" (place keeps its capitals)
+ACTIVITY_AT = [
+    re.compile(rf"(?i:\b{_ACTIVITY}\s+(?:{_COUNT}\s+(?:d[ií]as?|days?|noches?|nights?)\s+)?(?:en|in|at)\s+){_PLACE}"),
+    re.compile(rf"(?i:\b{_COUNT}\s+(?:d[ií]as?|days?)\s+(?:of\s+|de\s+)?{_ACTIVITY}\s+(?:en|in|at)\s+){_PLACE}"),
+]
 STOP_AT = re.compile(
     r"\s+(?:in|en|for|para|durante|during|from|desde|with|con|under|por menos|menos|gastando|spending|on|el|this|next|"
     r"este|esta|proximo|the|de|del|and|y|avoiding|evitando|without|sin|organi[sz]ing|organizando|visiting|visitando|"
@@ -105,6 +120,8 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
         for match in re.finditer(pattern, t):
             chunk = match.group(1)
             for part in re.split(r",|\s+and\s+|\s+y\s+", chunk):
+                if (part.split() or [""])[0] in ACTIVITY_VERBS:
+                    continue
                 place = _clean_place(_restore(text, part))
                 if place and fold(place) not in MONTHS and not re.fullmatch(r"(march|marzo|weekend|fin de semana|summer|verano|winter|invierno|coche|car|tren|train)", fold(place)):
                     if fold(place) not in {fold(d) for d in dests} and fold(place) != fold(req.origin or ""):
@@ -120,6 +137,15 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
     colon = re.search(r":\s*([^.]+)$", text)
     if colon and "," in colon.group(1):
         dests = [p for p in (_clean_place(x) for x in re.split(r",|\s+and\s+|\s+y\s+", colon.group(1))) if p]
+    for pattern in ACTIVITY_AT:
+        for match in pattern.finditer(text):
+            place = _clean_place(match.group(2))
+            if not place or fold(place) == fold(req.origin or ""):
+                continue
+            if fold(place) not in {fold(d) for d in dests}:
+                dests.append(place)
+            if match.group(1) and (n := _num(match.group(1))):
+                req.stop_nights[place] = n
     req.destinations = dests[:8]
 
     # Duration
@@ -142,7 +168,30 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
         if re.search(rf"\b{name}\b", t):
             req.month = number
             break
-    if m := re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", t):
+    months = "|".join(MONTHS)
+    day = r"(\d{1,2})(?:st|nd|rd|th)?"
+    sep = r"\s*(?:-|–|al|a|to|until|till|hasta(?:\s+el)?|and|y)\s*(?:el\s+)?"
+    day_first = re.search(rf"\b(?:del?\s+|from\s+|between\s+|entre\s+(?:el\s+)?)?{day}\s*(?:(?:de\s+|of\s+)?({months})\s*)?"
+                          rf"{sep}{day}\s+(?:de\s+|of\s+)?({months})\b", t)
+    month_first = re.search(rf"\b({months})\s+{day}{sep}{day}\b", t)
+    if day_first or month_first:
+        if day_first:
+            d1, m1, d2, m2 = day_first.group(1), day_first.group(2) or day_first.group(4), day_first.group(3), day_first.group(4)
+        else:
+            m1 = m2 = month_first.group(1)
+            d1, d2 = month_first.group(2), month_first.group(3)
+        try:
+            sm, em = MONTHS[m1], MONTHS[m2]
+            year = today.year if (sm, int(d1)) >= (today.month, today.day) else today.year + 1
+            start = date(year, sm, int(d1))
+            end = date(year if (em, int(d2)) >= (sm, int(d1)) else year + 1, em, int(d2))
+        except ValueError:
+            start = end = None
+        if start and end and end > start:
+            req.start_date, req.end_date, req.nights, req.month = start, end, (end - start).days, sm
+    if req.start_date:
+        pass  # an explicit range wins over single dates and durations
+    elif m := re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", t):
         req.start_date = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     elif m := re.search(r"\b(\d{1,2})\s+(?:de\s+)?(" + "|".join(MONTHS) + r")\b", t):
         month = MONTHS[m.group(2)]

@@ -237,6 +237,45 @@ def test_parse_app_example_prompts():
     assert rules.parse_trip_request("3 days in Porto by car").destinations == ["Porto"]
 
 
+def test_parse_phase2_swiss_ski_example():
+    """The Phase 2 brief's own example: a date range, a city visit and ski days at a named resort."""
+    req = rules.parse_trip_request(
+        "Organízame un viaje a Suiza del 18 al 21 de febrero para dos personas, saliendo desde Barcelona. Queremos "
+        "visitar Zúrich, esquiar dos días en Laax, alojarnos en un hotel bonito cerca de las pistas y gastar menos de "
+        "1.500 € entre los dos.", today=date(2026, 12, 21))
+    assert req.origin == "Barcelona"
+    assert req.destinations == ["Zúrich", "Laax"]
+    assert req.start_date == date(2027, 2, 18) and req.end_date == date(2027, 2, 21) and req.nights == 3
+    assert req.adults == 2 and req.budget_total == 1500 and req.currency == "EUR" and req.style == "ski"
+    assert req.stop_nights == {"Laax": 2}
+
+
+def test_parse_date_ranges():
+    today = date(2026, 12, 21)
+    for text, start, end in [
+        ("Paris del 28 de febrero al 3 de marzo", date(2027, 2, 28), date(2027, 3, 3)),
+        ("Rome from 5 to 8 March", date(2027, 3, 5), date(2027, 3, 8)),
+        ("Lisbon 10-14 January", date(2027, 1, 10), date(2027, 1, 14)),
+        ("Vienna March 12-15", date(2027, 3, 12), date(2027, 3, 15)),
+        ("Oslo del 30 de diciembre al 2 de enero", date(2026, 12, 30), date(2027, 1, 2)),
+    ]:
+        req = rules.parse_trip_request(text, today=today)
+        assert (req.start_date, req.end_date, req.nights) == (start, end, (end - start).days), text
+
+
+def test_parse_activity_at_place_adds_stop():
+    req = rules.parse_trip_request("Visit Innsbruck and ski 3 days in St Anton from Munich", today=date(2026, 12, 21))
+    assert req.destinations == ["Innsbruck", "St Anton"] and req.stop_nights == {"St Anton": 3}
+
+
+def test_split_nights_honours_requested_stops():
+    from app.agents.research import split_nights
+    assert split_nights(3, 2, [None, 2]) == [1, 2]
+    assert split_nights(7, 3, [None, 4, None]) == [2, 4, 1]
+    assert split_nights(3, 2, [None, 5]) == [1, 2]  # a request longer than the trip leaves the other stop one night
+    assert split_nights(4, 2) == [2, 2]
+
+
 def test_classify_intents():
     assert rules.classify("Cambia la actividad del martes por algo interior porque va a llover", has_trip=True) == "replan_weather"
     assert rules.classify("Organiza lo que nos queda del día sin caminar demasiado", has_trip=True) == "optimize_day"
