@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.v1 import assistant, auth, bookings, captures, collab, data, me, trips
+from app.api.v1 import assistant, auth, bookings, captures, collab, data, me, studio, trips
 from app.config import get_settings
 from app.db import engine, reset_engine
 from app.providers.http import cache
@@ -46,7 +46,7 @@ def create_app() -> FastAPI:
         return response
 
     v1 = APIRouter(prefix="/v1")
-    for module in (auth, me, assistant, collab, bookings, captures, data):
+    for module in (auth, me, assistant, collab, bookings, captures, data, studio):
         v1.include_router(module.router)
     v1.include_router(trips.router)
     v1.include_router(trips.child_router)  # generic /trips/{id}/{entity} last

@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://127.0.0.1:6379/0"
     # "inline": jobs run in the API process (tests, single-node dev). "arq": jobs go to Redis and a worker runs them.
     job_runner: Literal["inline", "arq"] = "inline"
+    worker_poll_seconds: float = 5.0  # arq queue poll; jobs are also woken on enqueue, so this only bounds latency
+    database_ssl: bool = False  # hosted Postgres (Neon): TLS required
+    database_pooled: bool = False  # connecting through a transaction pooler (Neon "-pooler" host, PgBouncer)
 
     # Auth
     jwt_secret: SecretStr = SecretStr("dev-only-change-me-0123456789abcdef0123456789abcdef")  # noqa: S105 - rejected in production
@@ -60,6 +63,7 @@ class Settings(BaseSettings):
     ignav_job_limit: int = 12  # max Ignav requests one research job may spend
     # Comma-separated provider ids switched off without a deploy (e.g. "xotelo,overpass").
     disabled_providers: str = ""
+    studio_handles: str = ""  # Developer Studio access in production (comma-separated dev handles)
     # Keyless hotel rates from booking sites via Tripadvisor meta-search (no SLA on the free endpoints)
     xotelo_enabled: bool = True
     xotelo_base_url: str = "https://data.xotelo.com/api"
@@ -100,6 +104,12 @@ class Settings(BaseSettings):
 
     # Storage for uploaded documents
     storage_dir: str = "./var/storage"
+    # S3-compatible object storage (Cloudflare R2 in production). Empty bucket = local disk under storage_dir.
+    storage_bucket: str = ""
+    storage_endpoint: str = ""  # e.g. https://<account>.r2.cloudflarestorage.com
+    storage_region: str = "auto"
+    storage_access_key_id: SecretStr | None = None
+    storage_secret_access_key: SecretStr | None = None
     max_upload_mb: int = 20
 
     # Push notifications (APNs token auth). Missing values => notifications are queued but not delivered.
@@ -123,6 +133,10 @@ class Settings(BaseSettings):
             problems.append("TRIPLUNE_JWT_SECRET is the development default")
         if not self.encryption_keys.get_secret_value():
             problems.append("TRIPLUNE_ENCRYPTION_KEYS is empty")
+        if not self.storage_bucket:
+            problems.append("TRIPLUNE_STORAGE_BUCKET is empty (documents on local disk are lost on redeploy)")
+        if "localhost" in self.database_url or "127.0.0.1" in self.database_url:
+            problems.append("TRIPLUNE_DATABASE_URL points at localhost")
         if problems:
             raise RuntimeError("Unsafe production configuration: " + "; ".join(problems))
 
