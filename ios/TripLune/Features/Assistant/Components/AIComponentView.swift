@@ -27,6 +27,8 @@ struct AIComponentView: View {
                 case .conflicts: ConflictsComponent(component: component)
                 case .budgetChart: BudgetChartComponent(component: component)
                 case .dayTimeline: DayTimelineComponent(component: component)
+                case .priceCalendar: PriceCalendarComponent(component: component)
+                case .airportComparison: AirportComparisonComponent(component: component)
                 case nil: EmptyView()
                 }
             }
