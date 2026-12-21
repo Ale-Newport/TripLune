@@ -870,6 +870,8 @@ nonisolated struct AIPlan: Identifiable, Hashable, Sendable {
     var stops: [AIPlanStop] { (json["stops"]?.array ?? []).enumerated().map { AIPlanStop(index: $0.offset, json: $0.element) } }
     var legs: [AIPlanLeg] { (json["legs"]?.array ?? []).enumerated().map { AIPlanLeg(index: $0.offset, json: $0.element) } }
     var budget: AIPlanBudget { AIPlanBudget(json: json["budget"] ?? .null) }
+    /// Other priced combinations (cheapest, most comfortable, least travel time…), each with its own subtotal.
+    var alternatives: [AIPlanAlternative] { json["alternatives"]?.array.compactMap(AIPlanAlternative.init) ?? [] }
     var conflicts: [AIConflict] { AIConflict.list(json["conflicts"]) }
     var notes: [String] { json["notes"]?.strings ?? [] }
     var sources: [String] { json["sources"]?.strings ?? [] }
@@ -901,4 +903,35 @@ nonisolated struct AIPlan: Identifiable, Hashable, Sendable {
         let n = stops.compactMap(\.nights)
         return n.count == stops.count && !n.isEmpty ? n.reduce(0, +) : nil
     }
+}
+
+
+nonisolated struct AIPlanAlternative: Identifiable, Hashable, Sendable {
+    let id: String
+    let label: String
+    let profiles: [String]
+    let subtotal: Double
+    let verifiedSubtotal: Double
+    let currency: String?
+    let fitsBudget: Bool?
+    let overBudget: Bool
+    let taxesPending: [String]
+    let titles: [String]
+    let travelMinutes: Int?
+
+    init?(_ j: JSON) {
+        guard let id = j["id"]?.string, let subtotal = j["subtotal"]?.number else { return nil }
+        self.id = id
+        label = j["label"]?.string ?? id
+        profiles = j["profiles"]?.strings ?? [id]
+        self.subtotal = subtotal
+        verifiedSubtotal = j["verified_subtotal"]?.number ?? 0
+        currency = j["currency"]?.string
+        fitsBudget = j["fits_budget"]?.bool
+        overBudget = j["over_budget"]?.bool == true
+        taxesPending = j["taxes_pending"]?.strings ?? []
+        titles = (j["titles"]?.object ?? [:]).sorted { $0.key < $1.key }.compactMap { $0.value.string }
+        travelMinutes = j["travel_minutes"]?.int
+    }
+    var isBestValue: Bool { profiles.contains("best_value") }
 }

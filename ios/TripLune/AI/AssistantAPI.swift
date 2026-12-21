@@ -40,9 +40,11 @@ enum AssistantAPI {
     }
 
     /// Create a real trip from a researched plan; returns the trip bundle.
-    static func acceptPlan(jobID: String, ref: String) async throws -> JSON {
+    /// `alternative`: accept one of the plan's other proposals ("cheapest", "comfort"…) instead of the main one.
+    static func acceptPlan(jobID: String, ref: String, alternative: String? = nil) async throws -> JSON {
         let escaped = ref.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? ref
-        return try await client.perform("POST", "/v1/jobs/\(jobID)/plans/\(escaped)/accept")
+        let query = alternative.map { "?alternative=\($0)" } ?? ""
+        return try await client.perform("POST", "/v1/jobs/\(jobID)/plans/\(escaped)/accept\(query)")
     }
 
     static func applyChange(_ id: String) async throws -> JSON {
@@ -94,12 +96,14 @@ enum AssistantAPI {
         return try await client.perform("POST", "/v1/offers/\(offerID)/checkout/prepare", body: JSON.object(body).data)
     }
 
+    /// `idempotencyKey`: reuse the same key when retrying the same confirmation, so it is never booked twice.
     static func confirmCheckout(quoteID: String, tripID: UUID, eventID: UUID?, expectedTotal: String, currency: String,
-                                passengers: [JSON]) async throws -> JSON {
+                                passengers: [JSON], idempotencyKey: String? = nil) async throws -> JSON {
         var body: [String: JSON] = [
             "trip_id": .string(tripID.uuidString.lowercased()), "confirm": .bool(true),
             "expected_total": .string(expectedTotal), "expected_currency": .string(currency), "passengers": .array(passengers),
         ]
+        if let idempotencyKey { body["idempotency_key"] = .string(idempotencyKey) }
         if let eventID { body["event_id"] = .string(eventID.uuidString.lowercased()) }
         return try await client.perform("POST", "/v1/offers/\(quoteID)/checkout/confirm", body: JSON.object(body).data)
     }

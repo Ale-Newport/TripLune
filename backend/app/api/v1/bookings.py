@@ -18,6 +18,7 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Response, UploadFile, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -25,6 +26,7 @@ from app.config import get_settings
 from app.models import (
     Booking,
     BookingStatus,
+    CheckoutSession,
     Document,
     MemberRole,
     Offer,
@@ -37,7 +39,7 @@ from app.providers import control, duffel, ignav, viator, xotelo
 from app.providers.base import ProviderError
 from app.security import ratelimit
 from app.security.auth import CurrentUser, DBSession
-from app.services import evidence, importer, notify, storage
+from app.services import booking_engine, evidence, importer, notify, storage
 from app.services.access import require_trip
 from app.services.serialize import jsonable, row_to_dict
 from app.services.sync import audit, create_entity
@@ -136,6 +138,8 @@ class ConfirmBody(BaseModel):
     expected_total: Decimal
     expected_currency: str
     passengers: list[PassengerBody] = []
+    # Client-generated, reused on retries of the same confirmation. Without one, one attempt per quote and user.
+    idempotency_key: str | None = Field(default=None, min_length=8, max_length=80)
 
 
 @router.post("/offers/{offer_id}/checkout/prepare")
@@ -170,13 +174,25 @@ async def prepare_checkout(offer_id: uuid.UUID, body: PrepareBody, user: Current
 
 
 @router.post("/offers/{quote_id}/checkout/confirm")
-async def confirm_checkout(quote_id: uuid.UUID, body: ConfirmBody, user: CurrentUser, session: DBSession) -> dict[str, Any]:
+async def confirm_checkout(quote_id: uuid.UUID, body: ConfirmBody, user: CurrentUser, session: DBSession,
+                           idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")) -> dict[str, Any]:
+    return await confirm_quote(session, user, quote_id, body, key=body.idempotency_key or idempotency_key)
+
+
+async def confirm_quote(session: DBSession, user: User, quote_id: uuid.UUID, body: ConfirmBody, *, key: str | None,
+                        checkout_id: uuid.UUID | None = None) -> dict[str, Any]:
+    """Book one re-checked quote after explicit confirmation of its exact price (see docs/BOOKING_ENGINE.md)."""
     await require_trip(session, body.trip_id, user, MemberRole.editor)
     if not body.confirm:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Explicit confirmation is required")
     quote = await session.get(Offer, quote_id)
     if quote is None or quote.trip_id != body.trip_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Quote not found")
+    direct = quote.provider == "duffel" and duffel.is_test_mode()
+    if direct:
+        replay = await booking_engine.existing_outcome(session, user, quote, body, key)
+        if replay is not None:
+            return replay
     if quote.valid_until and quote.valid_until < datetime.now(UTC):
         raise HTTPException(status.HTTP_409_CONFLICT, "This price has expired; check it again")
     if datetime.now(UTC) - quote.checked_at > timedelta(minutes=20):
@@ -188,14 +204,15 @@ async def confirm_checkout(quote_id: uuid.UUID, body: ConfirmBody, user: Current
     if event is not None and event.trip_id != body.trip_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
 
-    if quote.provider == "duffel" and duffel.is_test_mode():
+    if direct:
         if not body.passengers:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Passenger details are required")
+        attempt = await booking_engine.start(session, user, quote, body, key, checkout_id=checkout_id)
         try:
             order = await duffel.create_order(quote.external_id or "", [p.model_dump(mode="json") for p in body.passengers],
                                               quote.price_total or Decimal(0), quote.currency or "")
         except ProviderError as exc:
-            raise HTTPException(status.HTTP_502_BAD_GATEWAY, exc.as_dict()) from exc
+            return await booking_engine.fail(session, attempt, exc)
         slices = (quote.data or {}).get("slices") or [{}]
         booking = create_entity(Booking, {
             "category": "flight", "provider": "Duffel (test mode)" if not order.get("live_mode") else "Duffel",
@@ -214,8 +231,10 @@ async def confirm_checkout(quote_id: uuid.UUID, body: ConfirmBody, user: Current
             event.booking_id = booking.id
             event.version += 1
         audit(session, body.trip_id, user.id, "booking", booking.id, "create", {"provider": "duffel", "order": order["order_id"]})
-        await session.commit()
-        return {"status": "confirmed", "booking": row_to_dict(booking), "test_mode": not order.get("live_mode")}
+        result = {"status": "confirmed", "booking": row_to_dict(booking), "test_mode": not order.get("live_mode"),
+                  "attempt_id": str(attempt.id)}
+        await booking_engine.succeed(session, attempt, booking, order["order_id"], result)
+        return result
 
     # Link-out checkout: the purchase happens on the provider's site; we only track that it's in progress.
     if event:
@@ -226,6 +245,155 @@ async def confirm_checkout(quote_id: uuid.UUID, body: ConfirmBody, user: Current
     await session.commit()
     return {"status": "in_progress", "url": quote.url,
             "message": "Complete the purchase on the provider's site, then import the confirmation email to mark it confirmed."}
+
+
+# --- Multi-item checkout -------------------------------------------------------------------------------------------------
+
+# Booked first: items whose price or seats move fastest, so a failure there costs nothing already paid.
+CHECKOUT_ORDER = {"flight": 0, "train": 1, "bus": 2, "ferry": 2, "car": 3, "stay": 4, "activity": 5}
+
+
+class CheckoutItem(BaseModel):
+    offer_id: uuid.UUID
+    event_id: uuid.UUID | None = None
+
+
+class CheckoutSessionBody(BaseModel):
+    trip_id: uuid.UUID
+    items: list[CheckoutItem] = Field(min_length=1, max_length=12)
+
+
+class CheckoutItemConfirm(BaseModel):
+    confirm: bool
+    expected_total: Decimal
+    expected_currency: str
+    passengers: list[PassengerBody] = []
+    idempotency_key: str | None = Field(default=None, min_length=8, max_length=80)
+
+
+def _session_view(cs: CheckoutSession) -> dict[str, Any]:
+    states = [i["state"] for i in cs.items]
+    confirmed = [i for i in cs.items if i["state"] == "confirmed"]
+    failed = [i for i in cs.items if i["state"] in {"failed", "uncertain", "unavailable"}]
+    totals: dict[str, float] = {}
+    for i in cs.items:
+        if i.get("price_total") is not None and i["state"] not in {"unavailable"}:
+            totals[i.get("currency") or "?"] = round(totals.get(i.get("currency") or "?", 0) + i["price_total"], 2)
+    view = {"id": str(cs.id), "trip_id": str(cs.trip_id), "status": cs.status, "items": cs.items, "totals": totals,
+            "next": next((n for n, st in enumerate(states) if st in {"quoted", "price_changed"}), None),
+            "atomic": False}
+    if confirmed and failed:
+        view["partial_failure"] = {
+            "confirmed": [i["title"] for i in confirmed], "failed": [i["title"] for i in failed],
+            "options": ["check_again", "choose_alternative", "keep_confirmed", "cancel_confirmed_with_provider"],
+            "message": "Some items are booked and some aren't. Booked items stay booked: TripLune never cancels them "
+                       "for you. Check the failed item again, pick an alternative, or cancel the booked ones under "
+                       "each provider's terms.",
+        }
+    return view
+
+
+@router.post("/checkout-sessions", status_code=201)
+async def create_checkout_session(body: CheckoutSessionBody, user: CurrentUser, session: DBSession) -> dict[str, Any]:
+    """Re-check every item now, order them riskiest first and return one review with per-item prices and modes.
+    Nothing is booked here; each item is then confirmed on its own (``/checkout-sessions/{id}/items/{n}/confirm``)."""
+    await require_trip(session, body.trip_id, user, MemberRole.editor)
+    items: list[dict[str, Any]] = []
+    for it in body.items:
+        offer = await session.get(Offer, it.offer_id)
+        if offer is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, f"Offer {it.offer_id} not found")
+        item: dict[str, Any] = {"offer_id": str(offer.id), "event_id": str(it.event_id) if it.event_id else None,
+                                "title": offer.title, "category": offer.category, "provider": offer.provider,
+                                "old_price": float(offer.price_total) if offer.price_total is not None else None}
+        if offer.verification == Verification.unverified:
+            item.update(state="quoted", mode="provider_link", quote_id=str(offer.id), url=offer.url, price_total=None,
+                        currency=offer.currency)
+        else:
+            try:
+                new, mode = await refresh(session, offer)
+            except ProviderError as exc:
+                item.update(state="unavailable", error=exc.message, mode=None, quote_id=None, price_total=None,
+                            currency=offer.currency)
+            else:
+                new.trip_id = body.trip_id
+                session.add(new)
+                await session.flush()
+                changed = offer.price_total is not None and new.price_total is not None and new.price_total != offer.price_total
+                item.update(state="price_changed" if changed else "quoted", mode=mode, quote_id=str(new.id), url=new.url,
+                            price_total=float(new.price_total) if new.price_total is not None else None,
+                            currency=new.currency, valid_until=new.valid_until.isoformat() if new.valid_until else None,
+                            requires_passengers=mode == "in_app" and new.category == "flight",
+                            passenger_ids=[p.get("id") for p in (new.data or {}).get("passengers", [])])
+        items.append(item)
+    items.sort(key=lambda i: (CHECKOUT_ORDER.get(i["category"], 6), i.get("mode") != "in_app"))
+    cs = CheckoutSession(trip_id=body.trip_id, user_id=user.id, items=items, status="open")
+    session.add(cs)
+    await session.commit()
+    return _session_view(cs)
+
+
+@router.get("/checkout-sessions/{session_id}")
+async def get_checkout_session(session_id: uuid.UUID, user: CurrentUser, session: DBSession) -> dict[str, Any]:
+    cs = await session.get(CheckoutSession, session_id)
+    if cs is None or cs.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Checkout not found")
+    return _session_view(cs)
+
+
+@router.post("/checkout-sessions/{session_id}/items/{index}/confirm")
+async def confirm_checkout_item(session_id: uuid.UUID, index: int, body: CheckoutItemConfirm, user: CurrentUser,
+                                session: DBSession) -> dict[str, Any]:
+    """Confirm one item of a checkout at the exact price shown. Failures are recorded on the item; confirmed items
+    are never rolled back automatically."""
+    cs = await session.get(CheckoutSession, session_id)
+    if cs is None or cs.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Checkout not found")
+    if not 0 <= index < len(cs.items):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such item")
+    item = dict(cs.items[index])
+    if item["state"] == "confirmed":
+        return {"item": item, "checkout": _session_view(cs), "replayed": True}
+    if not item.get("quote_id"):
+        raise HTTPException(status.HTTP_409_CONFLICT, "This item is unavailable; check it again or choose an alternative")
+    confirm = ConfirmBody(trip_id=cs.trip_id, event_id=item.get("event_id"), confirm=body.confirm,
+                          expected_total=body.expected_total, expected_currency=body.expected_currency,
+                          passengers=body.passengers, idempotency_key=body.idempotency_key)
+    try:
+        result = await confirm_quote(session, user, uuid.UUID(item["quote_id"]), confirm,
+                                     key=body.idempotency_key or f"cs:{session_id}:{index}", checkout_id=session_id)
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, dict) else {"message": exc.detail}
+        if exc.status_code in {400, 422}:
+            raise
+        await session.rollback()
+        cs = await session.get(CheckoutSession, session_id)
+        state = detail.get("status") if detail.get("status") in {"uncertain", "processing"} else "failed"
+        if exc.status_code == 409 and "price" in str(detail.get("message", "")).lower():
+            state = "price_changed"
+        item = {**cs.items[index], "state": state, "error": detail.get("message")}
+        _store_item(cs, index, item)
+        await session.commit()
+        return JSONResponse(status_code=exc.status_code, content={"item": item, "checkout": _session_view(cs)})
+    cs = await session.get(CheckoutSession, session_id)
+    item = {**cs.items[index], "state": "confirmed" if result["status"] == "confirmed" else "in_progress",
+            "booking_id": (result.get("booking") or {}).get("id"), "url": result.get("url") or item.get("url")}
+    _store_item(cs, index, item)
+    await session.commit()
+    return {"item": item, "result": result, "checkout": _session_view(cs)}
+
+
+def _store_item(cs: CheckoutSession, index: int, item: dict[str, Any]) -> None:
+    items = list(cs.items)
+    items[index] = jsonable(item)
+    cs.items = items
+    states = {i["state"] for i in items}
+    if states <= {"confirmed", "in_progress"}:
+        cs.status = "completed"
+    elif "confirmed" in states and states & {"failed", "uncertain", "unavailable"}:
+        cs.status = "partial"
+    else:
+        cs.status = "open"
 
 
 # --- Import ----------------------------------------------------------------------------------------------------------------

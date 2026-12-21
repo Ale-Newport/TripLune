@@ -21,8 +21,10 @@ struct CheckoutSheet: View {
     @State private var working = false
     @State private var safari: IdentifiedURL?
     @State private var showPassengerErrors = false
+    /// One key per confirmation attempt: a repeated tap or network retry reuses it, so the server books once.
+    @State private var attemptKey = UUID().uuidString
 
-    enum Phase: Equatable { case loading, ready, needsSignIn, notSynced, failed, booked(String?), inProgress }
+    enum Phase: Equatable { case loading, ready, needsSignIn, notSynced, failed, booked(String?), inProgress, unresolved(String) }
 
     struct Quote: Equatable {
         let json: JSON
@@ -122,6 +124,9 @@ struct CheckoutSheet: View {
             }
         case .booked(let code):
             bookedView(code: code)
+        case .unresolved(let message):
+            EmptyStateView(symbol: "questionmark.circle", title: "Booking not confirmed yet",
+                           message: LocalizedStringKey(message), actionTitle: "Done") { dismiss() }
         case .inProgress:
             inProgressView
         case .ready:
@@ -414,16 +419,21 @@ struct CheckoutSheet: View {
         do {
             let res = try await AssistantAPI.confirmCheckout(quoteID: q.quoteID, tripID: trip.id, eventID: syncedEventID,
                                                              expectedTotal: q.expectedTotal, currency: q.currency ?? "",
-                                                             passengers: passengers.map(\.json))
+                                                             passengers: passengers.map(\.json), idempotencyKey: attemptKey)
             let code = res["booking"]?["confirmation_code"]?.string
             await SyncEngine.shared.sync(context)
             phase = .booked(code)
             appState.show(code.map { String(localized: "Booked · \($0)") } ?? String(localized: "Booked"), symbol: "checkmark.seal.fill")
+        } catch APIError.bookingUnresolved(let message) {
+            // The provider may have booked it: never retry automatically.
+            phase = .unresolved(message)
         } catch APIError.conflict(let message) {
-            // Price changed or the check expired: fetch the new price and ask again.
+            // Price changed or the check expired: fetch the new price and ask again (a new attempt).
             notice = message
+            attemptKey = UUID().uuidString
             await prepare(keepPassengers: true)
         } catch {
+            attemptKey = UUID().uuidString  // refused by the provider: a later confirmation is a new attempt
             self.error = AssistantRunner.describe(error)
         }
     }
