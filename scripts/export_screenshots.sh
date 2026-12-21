@@ -4,12 +4,18 @@
 set -euo pipefail
 SET="${1:?set name, e.g. before or after}"
 UDID="${2:?simulator UDID}"
+APPEARANCE="${3:-light}"   # light | dark (sets the simulator's appearance for the run, then restores light)
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/docs/screenshots/$SET"
 RESULT="$(mktemp -d)/screens.xcresult"
 cd "$ROOT/ios"
+xcrun simctl bootstatus "$UDID" -b >/dev/null   # appearance can only change on a booted device
+xcrun simctl ui "$UDID" appearance "$APPEARANCE"
+trap 'xcrun simctl ui "$UDID" appearance light' EXIT
+ONLY="ScreenshotTests"
+[ "$APPEARANCE" = dark ] && ONLY="ScreenshotTests/testMainTabs"
 TRIPLUNE_SCREENSHOTS=1 TEST_RUNNER_TRIPLUNE_SCREENSHOTS=1 xcodebuild test -project TripLune.xcodeproj -scheme TripLune \
-  -destination "id=$UDID" -derivedDataPath build/dd -only-testing:TripLuneUITests/ScreenshotTests \
+  -destination "id=$UDID" -derivedDataPath build/dd -only-testing:"TripLuneUITests/$ONLY" \
   -resultBundlePath "$RESULT" -quiet || true
 rm -rf "$OUT" && mkdir -p "$OUT"
 TMP="$(mktemp -d)"
@@ -22,7 +28,9 @@ manifest = json.loads((src / "manifest.json").read_text())
 for test in manifest:
     for a in test.get("attachments", []):
         name = a.get("suggestedHumanReadableName") or a["exportedFileName"]
-        stem = name.split("_")[0] if name[:2].isdigit() else name
+        if not name[:2].isdigit():
+            continue  # XCTest's automatic snapshots; keep only the named screenshots
+        stem = name.split("_")[0]
         shutil.copy(src / a["exportedFileName"], out / f"{stem.rsplit('.', 1)[0]}.png")
 print("\n".join(sorted(p.name for p in out.iterdir())))
 PY

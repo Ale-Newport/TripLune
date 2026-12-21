@@ -5,12 +5,11 @@ import XCTest
 /// the screenshots are reviewed by eye. Skipped unless TRIPLUNE_SCREENSHOTS=1 so CI stays fast.
 @MainActor
 final class ScreenshotTests: XCTestCase {
-    private func launch(_ args: [String], dark: Bool = false) throws -> XCUIApplication {
+    private func launch(_ args: [String]) throws -> XCUIApplication {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["TRIPLUNE_SCREENSHOTS"] == "1", "Screenshots run on demand")
         continueAfterFailure = true
         let app = XCUIApplication()
         app.launchArguments = ["-uiTesting", "-AppleLanguages", "(en)", "-AppleLocale", "en_GB"] + args
-        if dark { app.launchArguments += ["-UIUserInterfaceStyle", "dark"] }
         app.launch()
         return app
     }
@@ -71,10 +70,108 @@ final class ScreenshotTests: XCTestCase {
         shot("12-today-home", app)
     }
 
-    func testDarkMode() throws {
-        let app = try launch(["-seedDemo"], dark: true)
+    func testCalendar() throws {
+        let app = try launch(["-seedDemo"])
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
-        settle(2)
-        shot("17-home-dark", app)
+        app.tabBars.firstMatch.buttons["Trips"].tap()
+        let trip = app.staticTexts["Demo · Lisbon long weekend"].firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: 10))
+        trip.tap()
+        let plan = app.buttons["Plan"].firstMatch
+        XCTAssertTrue(plan.waitForExistence(timeout: 5))
+        plan.tap()
+        for (mode, file) in [("Week", "19-calendar-week"), ("Month", "20-calendar-month"), ("Timeline", "21-timeline")] {
+            let button = app.buttons[mode].firstMatch
+            guard button.waitForExistence(timeout: 5) else { continue }
+            button.tap()
+            settle(1.5)
+            shot(file, app)
+        }
+    }
+
+    // MARK: Against a local backend (`make api`): real providers, so this spends a few provider requests.
+
+    private func serverUp() -> Bool {
+        let sem = DispatchSemaphore(value: 0)
+        nonisolated(unsafe) var ok = false
+        URLSession.shared.dataTask(with: URL(string: "http://127.0.0.1:8000/health")!) { _, resp, _ in
+            ok = (resp as? HTTPURLResponse)?.statusCode == 200
+            sem.signal()
+        }.resume()
+        _ = sem.wait(timeout: .now() + 3)
+        return ok
+    }
+
+    func testAgentResearchAndPlan() throws {
+        let app = try launch(["-skipOnboarding", "-devSignIn", "shots\(Int.random(in: 1000...9999))"])
+        try XCTSkipUnless(serverUp(), "Needs the local backend")
+        app.tabBars.firstMatch.buttons["Assistant"].tap()
+        let input = app.textFields["assistant.input"].exists ? app.textFields["assistant.input"] : app.textViews["assistant.input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 15))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: input)
+        waitForExpectations(timeout: 15)
+        input.tap()
+        input.typeText(ProcessInfo.processInfo.environment["TRIPLUNE_SHOT_PROMPT"]
+            ?? "3 days in Rome from London in March for two under 900 euros")
+        app.buttons["assistant.send"].tap()
+        settle(4)
+        shot("13-research-active", app)
+        let create = app.buttons["Create this trip"]
+        XCTAssertTrue(create.waitForExistence(timeout: 240))
+        settle(1.5)
+        shot("14-plan-end", app)
+        // Put the keyboard away first (a swipe over it would type), then scroll back up through the plan.
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        settle(1)
+        for i in 1...8 {
+            top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)))
+            settle(0.8)
+            shot(String(format: "15-plan-%02d", i), app)
+        }
+        // Checkout review: create the trip, then "Book…" on an offer. Only the review screen is captured; nothing is
+        // confirmed (the sheet re-checks the price with the provider, which is a read).
+        let down = { top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02))) }
+        for _ in 0..<14 where !create.isHittable { down() }
+        if create.isHittable {
+            create.tap()
+            settle(3)
+            app.tabBars.firstMatch.buttons["Assistant"].tap()
+            settle(1.5)
+            let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Book'")).firstMatch
+            for _ in 0..<16 where !book.isHittable { top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))) }
+            if book.isHittable {
+                book.tap()
+                let tripRow = app.cells.firstMatch
+                if tripRow.waitForExistence(timeout: 5) {
+                    tripRow.tap()
+                    settle(8)
+                    shot("22-checkout-review", app)
+                    if app.buttons["Cancel"].firstMatch.exists { app.buttons["Cancel"].firstMatch.tap() }
+                }
+            }
+        }
+
+        app.tabBars.firstMatch.buttons["Profile"].tap()
+        let studio = app.buttons["Developer Studio"].firstMatch
+        for _ in 0..<6 where !studio.isHittable { app.swipeUp(velocity: .slow) }
+        if studio.isHittable {
+            studio.tap()
+            settle(3)
+            shot("18-developer-studio", app)
+        }
+    }
+
+    func testDeveloperStudio() throws {
+        let app = try launch(["-skipOnboarding", "-devSignIn", "studio\(Int.random(in: 1000...9999))"])
+        try XCTSkipUnless(serverUp(), "Needs the local backend")
+        app.tabBars.firstMatch.buttons["Profile"].tap()
+        let studio = app.buttons["Developer Studio"].firstMatch
+        XCTAssertTrue(studio.waitForExistence(timeout: 10))
+        for _ in 0..<8 where !studio.isHittable { app.swipeUp(velocity: .slow) }
+        studio.tap()
+        XCTAssertTrue(app.staticTexts["Ignav live fares"].waitForExistence(timeout: 15))
+        settle(1)
+        shot("18-developer-studio", app)
     }
 }

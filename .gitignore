@@ -25,3 +25,7 @@ ios/fastlane/report.xml
 
 # OS
 .DS_Store
+
+# XCTest's automatic UI snapshots exported next to the named screenshots
+docs/screenshots/**/UI Snapshot*
+docs/screenshots/**/Synthesized Event*
