@@ -88,3 +88,24 @@ async def test_plan_searches_nearby_airports_and_real_airport_transfer(client, l
     assert any("Transitous" in label and "fare not available" in label for label in labels)
     assert plan["budget"]["within_budget"] is None  # transfers and hotel taxes are still pending
     assert any(c["type"] == "airport_comparison" for c in res["components"])
+
+
+async def test_plan_offers_alternatives_and_accepting_one_uses_its_choices(client, login, uid, monkeypatch):
+    monkeypatch.setattr(get_settings(), "ignav_api_key", SecretStr("ign_test_fake"))
+    h = await login(f"alt{uid()}")
+    with respx.mock(assert_all_called=False) as mock:
+        fakes.install(mock)
+        r = await client.post("/v1/assistant/messages", json={
+            "text": "3 days in Rome from London in March for two under 900 €", "language": "en"}, headers=h)
+        job = await _job_result(client, h, r.json()["job_id"])
+        plan = next(c for c in job["result"]["components"] if c["type"] == "trip_plan")["items"][0]
+        alts = {p: a for a in plan["alternatives"] for p in a["profiles"]}
+        assert set(alts) == {"best_value", "cheapest", "comfort", "fastest"}
+        cheapest = alts["cheapest"]
+        assert cheapest["subtotal"] == min(a["subtotal"] for a in plan["alternatives"])
+        assert all(a["fits_budget"] is not True or not a["taxes_pending"] for a in plan["alternatives"])
+        trip = (await client.post(f"/v1/jobs/{job['id']}/plans/{plan['ref']}/accept?alternative=cheapest", headers=h)).json()
+        missing = await client.post(f"/v1/jobs/{job['id']}/plans/{plan['ref']}/accept?alternative=nope", headers=h)
+    offer_ids = {e.get("offer_id") for e in trip["events"]}
+    chosen = {job["result"]["artifacts"][ref]["offer_id"] for ref in cheapest["choices"].values()}
+    assert chosen <= offer_ids and missing.status_code == 404

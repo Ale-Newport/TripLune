@@ -156,13 +156,15 @@ async def retry_job(job_id: uuid.UUID, user: CurrentUser, session: DBSession) ->
 
 
 @router.post("/jobs/{job_id}/plans/{ref}/accept", status_code=201, summary="Create a trip from a researched plan")
-async def accept_plan(job_id: uuid.UUID, ref: str, user: CurrentUser, session: DBSession) -> dict[str, Any]:
+async def accept_plan(job_id: uuid.UUID, ref: str, user: CurrentUser, session: DBSession,
+                      alternative: str | None = None) -> dict[str, Any]:
+    """Create the trip from the plan, or from one of its alternative proposals (``?alternative=cheapest``)."""
     job = await _own_job(session, job_id, user.id)
     artifacts = (job.result or {}).get("_artifacts") or {}
     art = artifacts.get(ref)
     if not art or art.get("kind") != "plan":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Plan not found in this job")
-    return await _create_trip_from_plan(session, user, art, artifacts, source=str(job_id))
+    return await _create_trip_from_plan(session, user, art, artifacts, source=str(job_id), alternative=alternative)
 
 
 class PlanBody(BaseModel):
@@ -177,11 +179,17 @@ async def accept_device_plan(body: PlanBody, user: CurrentUser, session: DBSessi
     return await _create_trip_from_plan(session, user, sanitize(body.plan), artifacts, source="device")
 
 
-async def _create_trip_from_plan(session: DBSession, user: Any, art: dict[str, Any], artifacts: dict[str, Any], *, source: str) -> dict[str, Any]:
+async def _create_trip_from_plan(session: DBSession, user: Any, art: dict[str, Any], artifacts: dict[str, Any], *, source: str,
+                                alternative: str | None = None) -> dict[str, Any]:
     try:
         plan = research.TripPlan(**{k: v for k, v in art.items() if k not in {"kind", "ref"}})
     except Exception as exc:  # noqa: BLE001 - malformed client payload
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Invalid plan: {type(exc).__name__}") from exc
+    if alternative:
+        try:
+            plan = research.apply_alternative(plan, alternative)
+        except ValueError as exc:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     payload = research.plan_to_trip_payload(plan, artifacts)
     trip = create_entity(Trip, {k: v for k, v in payload["trip"].items() if v is not None}, owner_id=user.id, updated_by=user.id)
     session.add(trip)

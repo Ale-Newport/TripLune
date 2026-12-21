@@ -94,6 +94,7 @@ class TripPlan(BaseModel):
     legs: list[dict[str, Any]] = []
     days: dict[str, list[dict[str, Any]]] = {}
     budget: dict[str, Any] = {}
+    alternatives: list[dict[str, Any]] = []  # other priced combinations (cheapest, most comfortable, least travel time…)
     conflicts: list[dict[str, Any]] = []
     notes: list[str] = []
     sources: list[str] = []
@@ -645,6 +646,103 @@ def optimise_budget(ctx: JobContext, plan: TripPlan, budget: float | None, curre
     }
 
 
+ALTERNATIVE_PROFILES = {
+    "best_value": "Best value",
+    "cheapest": "Cheapest",
+    "comfort": "Most comfortable",
+    "fastest": "Least travel time",
+}
+
+
+def _comfort(art: dict[str, Any]) -> float:
+    c = art.get("criteria") or {}
+    keys = ("stops", "schedule", "duration", "baggage") if art.get("category") == "flight" else ("rating", "stars", "location")
+    vals = [c[k] for k in keys if isinstance(c.get(k), int | float)]
+    return sum(vals) / len(vals) if vals else 0.5
+
+
+def _travel_minutes(art: dict[str, Any]) -> float:
+    if art.get("category") == "flight":
+        flying = sum(sl.get("duration_minutes") or 0 for sl in (art.get("data") or {}).get("slices", []))
+        return flying + float((art.get("access") or {}).get("minutes") or 0)
+    km = (art.get("data") or {}).get("distance_to_center_km")
+    return float(km) * 12 if isinstance(km, int | float) else 30.0  # a central stay saves local travel time
+
+
+def plan_alternatives(ctx: JobContext, plan: TripPlan, budget: float | None, currency: str) -> list[dict[str, Any]]:
+    """Distinct priced combinations, one per profile, each with its own money summary (no estimates).
+
+    The main plan keeps the best-value choice; alternatives can be accepted instead (``accept?alternative=cheapest``).
+    Identical combinations are merged ("Cheapest · Best value").
+    """
+    slots: list[tuple[str, list[str]]] = []
+    for i, leg in enumerate(plan.legs):
+        if priced := _priced(ctx, leg.get("flight_refs", []))[:5]:
+            slots.append((f"leg:{i}", priced))
+    for i, stop in enumerate(plan.stops):
+        if priced := _priced(ctx, stop.stay_refs)[:5]:
+            slots.append((f"stay:{i}", priced))
+    if not slots:
+        return []
+
+    def amount(ref: str) -> float:
+        return float(_evidence(ctx.artifacts[ref]).total_price or 0)
+
+    keys = {
+        "best_value": lambda combo: sum(ctx.artifacts[r].get("score") or 0 for r in combo),
+        "cheapest": lambda combo: -sum(amount(r) for r in combo),
+        "comfort": lambda combo: sum(_comfort(ctx.artifacts[r]) for r in combo),
+        "fastest": lambda combo: -sum(_travel_minutes(ctx.artifacts[r]) for r in combo),
+    }
+    best: dict[str, tuple[tuple[bool, float], tuple[str, ...]]] = {}
+    for count, combo in enumerate(product(*[refs for _, refs in slots])):
+        if count > 5000:
+            break
+        fits = budget is None or sum(amount(r) for r in combo) <= budget
+        for name, key in keys.items():
+            k = (fits, key(combo))
+            if name not in best or k > best[name][0]:
+                best[name] = (k, combo)
+    merged: dict[tuple[str, ...], dict[str, Any]] = {}
+    for name in ALTERNATIVE_PROFILES:
+        combo = best[name][1]
+        if combo in merged:
+            merged[combo]["profiles"].append(name)
+            continue
+        evs = [_evidence(ctx.artifacts[r]) for r in combo]
+        subtotal = round(sum(amount(r) for r in combo), 2)
+        verified = round(sum(float(e.total_price or 0) for e in evs if e.is_verified()), 2)
+        merged[combo] = {
+            "id": name, "profiles": [name], "choices": {slot: ref for (slot, _), ref in zip(slots, combo, strict=True)},
+            "titles": {slot: ctx.artifacts[ref]["title"] for (slot, _), ref in zip(slots, combo, strict=True)},
+            "subtotal": subtotal, "verified_subtotal": verified, "currency": evs[0].currency if evs else currency,
+            "fits_budget": None if budget is None else (subtotal <= budget if all(e.is_verified() for e in evs) else None),
+            "over_budget": budget is not None and verified > budget,
+            "taxes_pending": [ctx.artifacts[r]["title"] for r, e in zip(combo, evs, strict=True)
+                              if e.price_completeness.value != "complete"],
+            "travel_minutes": round(sum(_travel_minutes(ctx.artifacts[r]) for r in combo if ctx.artifacts[r].get("category") == "flight")),
+        }
+    out = list(merged.values())
+    for alt in out:
+        alt["label"] = " · ".join(ALTERNATIVE_PROFILES[p] for p in alt["profiles"])
+    return out
+
+
+def apply_alternative(plan: TripPlan, alternative_id: str) -> TripPlan:
+    """A copy of the plan using one alternative's choices (used when the user accepts that proposal)."""
+    alt = next((a for a in plan.alternatives if a["id"] == alternative_id or alternative_id in a.get("profiles", [])), None)
+    if alt is None:
+        raise ValueError(f"Unknown alternative {alternative_id}")
+    copy = plan.model_copy(deep=True)
+    for slot, ref in alt["choices"].items():
+        kind, idx = slot.split(":")
+        if kind == "leg":
+            copy.legs[int(idx)]["choice"] = ref
+        else:
+            copy.stops[int(idx)].stay_choice = ref
+    return copy
+
+
 def _mode_label(itinerary: dict[str, Any]) -> str:
     modes = [leg.get("mode", "") for leg in itinerary.get("legs", [])]
     if any("RAIL" in m or "TRAIN" in m for m in modes):
@@ -773,6 +871,7 @@ async def run(ctx: JobContext, req: TripRequest) -> TripPlan:
         leg["airport_matrix"] = airport_matrix(ctx, leg)
     plan.budget = optimise_budget(ctx, plan, req.budget_total, req.currency, req.include_estimates)
     plan.budget["note"] = t(ctx.language, "budget_note")
+    plan.alternatives = plan_alternatives(ctx, plan, req.budget_total, req.currency)
     draft_days(ctx, plan, req)
     all_events = [dict(e, id=f"draft-{d}-{i}", status="proposal") for d, evs in plan.days.items() for i, e in enumerate(evs)]
     plan.conflicts = itinerary.detect_conflicts(all_events, pace=req.pace)
