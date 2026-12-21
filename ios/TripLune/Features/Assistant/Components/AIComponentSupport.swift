@@ -237,7 +237,7 @@ struct AITripPickerSheet: View {
                             dismiss()
                         } label: {
                             HStack(spacing: 12) {
-                                Circle().fill(Lune.tripColor(hue: trip.themeHue).gradient).frame(width: 34, height: 34)
+                                Circle().fill(trip.theme.accentFill.gradient).frame(width: 34, height: 34)
                                     .overlay(Image(systemName: "suitcase.fill").font(.caption).foregroundStyle(.white))
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {

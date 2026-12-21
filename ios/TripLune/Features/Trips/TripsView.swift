@@ -274,7 +274,7 @@ struct TripCard: View {
             if trip.coverImageData == nil { ImageCredit(image: TripsUI.cover(for: trip)).padding(Lune.Space.m) }
         }
         .clipShape(.rect(cornerRadius: Lune.Radius.xl, style: .continuous))
-        .shadow(color: Lune.tripColor(hue: trip.themeHue).opacity(0.25), radius: 16, y: 8)
+        .shadow(color: trip.theme.accentFill.opacity(0.25), radius: 16, y: 8)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -290,7 +290,7 @@ struct TripCountdownChip: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10).padding(.vertical, 6)
-                    .glassEffect(.regular.tint(Lune.tripColor(hue: trip.themeHue).opacity(0.35)), in: .capsule)
+                    .glassEffect(.regular.tint(trip.theme.accentFill.opacity(0.35)), in: .capsule)
             }
         }
     }

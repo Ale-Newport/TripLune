@@ -23,6 +23,16 @@ final class ScreenshotTests: XCTestCase {
 
     private func settle(_ seconds: TimeInterval = 1.2) { Thread.sleep(forTimeInterval: seconds) }
 
+    /// Tab buttons can take a moment to become available after launch or a sheet closing; wait instead of failing.
+    private func openTab(_ name: String, _ app: XCUIApplication) {
+        let button = app.tabBars.firstMatch.buttons[name]
+        if !button.waitForExistence(timeout: 8) {
+            app.swipeDown(velocity: .slow)  // a minimised tab bar comes back on scroll
+            _ = button.waitForExistence(timeout: 4)
+        }
+        button.tap()
+    }
+
     func testOnboarding() throws {
         let app = try launch([])
         XCTAssertTrue(app.buttons["onboarding.start"].waitForExistence(timeout: 10))
@@ -37,7 +47,7 @@ final class ScreenshotTests: XCTestCase {
         settle(2)
         shot("02-home", app)
         for (name, file) in [("Explore", "03-explore"), ("Trips", "04-trips"), ("Assistant", "05-assistant"), ("Profile", "16-profile")] {
-            tabs.buttons[name].tap()
+            openTab(name, app)
             settle()
             shot(file, app)
         }
@@ -73,7 +83,7 @@ final class ScreenshotTests: XCTestCase {
     func testCalendar() throws {
         let app = try launch(["-seedDemo"])
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10))
-        app.tabBars.firstMatch.buttons["Trips"].tap()
+        openTab("Trips", app)
         let trip = app.staticTexts["Demo · Lisbon long weekend"].firstMatch
         XCTAssertTrue(trip.waitForExistence(timeout: 10))
         trip.tap()
@@ -105,7 +115,7 @@ final class ScreenshotTests: XCTestCase {
     func testAgentResearchAndPlan() throws {
         let app = try launch(["-skipOnboarding", "-devSignIn", "shots\(Int.random(in: 1000...9999))"])
         try XCTSkipUnless(serverUp(), "Needs the local backend")
-        app.tabBars.firstMatch.buttons["Assistant"].tap()
+        openTab("Assistant", app)
         let input = app.textFields["assistant.input"].exists ? app.textFields["assistant.input"] : app.textViews["assistant.input"]
         XCTAssertTrue(input.waitForExistence(timeout: 15))
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: input)
@@ -136,7 +146,7 @@ final class ScreenshotTests: XCTestCase {
         if create.isHittable {
             create.tap()
             settle(3)
-            app.tabBars.firstMatch.buttons["Assistant"].tap()
+            openTab("Assistant", app)
             settle(1.5)
             let book = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Book'")).firstMatch
             for _ in 0..<16 where !book.isHittable { top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))) }
@@ -152,7 +162,7 @@ final class ScreenshotTests: XCTestCase {
             }
         }
 
-        app.tabBars.firstMatch.buttons["Profile"].tap()
+        openTab("Profile", app)
         let studio = app.buttons["Developer Studio"].firstMatch
         for _ in 0..<6 where !studio.isHittable { app.swipeUp(velocity: .slow) }
         if studio.isHittable {
@@ -165,7 +175,7 @@ final class ScreenshotTests: XCTestCase {
     func testDeveloperStudio() throws {
         let app = try launch(["-skipOnboarding", "-devSignIn", "studio\(Int.random(in: 1000...9999))"])
         try XCTSkipUnless(serverUp(), "Needs the local backend")
-        app.tabBars.firstMatch.buttons["Profile"].tap()
+        openTab("Profile", app)
         let studio = app.buttons["Developer Studio"].firstMatch
         XCTAssertTrue(studio.waitForExistence(timeout: 10))
         for _ in 0..<8 where !studio.isHittable { app.swipeUp(velocity: .slow) }

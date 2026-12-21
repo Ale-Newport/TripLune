@@ -23,7 +23,7 @@ struct MemoryMapSection: View {
                     .accessibilityLabel(Text("Full-screen map"))
                 }
             HStack(spacing: Lune.Space.l) {
-                legend(color: Lune.tripColor(hue: trip.themeHue), text: "Route between stops")
+                legend(color: trip.theme.accentFill, text: "Route between stops")
                 legend(color: Lune.coral, text: "Your day-to-day path", dashed: true)
             }
             .font(.caption)
@@ -71,7 +71,7 @@ struct MemoryRouteMap: View {
         Map(position: $position) {
             if stopCoords.count >= 2 {
                 MapPolyline(coordinates: stopCoords)
-                    .stroke(Lune.tripColor(hue: trip.themeHue), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    .stroke(trip.theme.accentFill, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             }
             if path.count >= 2 {
                 MapPolyline(coordinates: path)
@@ -81,7 +81,7 @@ struct MemoryRouteMap: View {
                 Annotation(s.name, coordinate: CLLocationCoordinate2D(latitude: s.lat!, longitude: s.lon!), anchor: .center) {
                     Text("\(i + 1)").font(.caption.weight(.bold)).foregroundStyle(.white)
                         .frame(width: 26, height: 26)
-                        .background(Lune.tripColor(hue: trip.themeHue).gradient, in: .circle)
+                        .background(trip.theme.accentFill.gradient, in: .circle)
                         .overlay(Circle().stroke(.white, lineWidth: 2))
                         .shadow(radius: 3)
                         .accessibilityLabel(Text("Stop \(i + 1): \(s.name)"))

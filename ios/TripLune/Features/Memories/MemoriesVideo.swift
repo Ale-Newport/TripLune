@@ -407,7 +407,7 @@ enum RecapPlanner {
         }
         let header = cgImage(RecapRouteHeader(title: trip.title, stops: named.count), size: CGSize(width: 360, height: 150))
         return RecapPlan.Route(base: base, header: header, points: points, labels: labels,
-                               color: UIColor(Lune.tripColor(hue: trip.themeHue)).cgColor)
+                               color: UIColor(trip.theme.accentFill).cgColor)
     }
 }
 

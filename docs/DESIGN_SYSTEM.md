@@ -68,9 +68,10 @@ All ≥ 4.5:1 with white (tested).
 the route colour.
 
 - Curated: Switzerland (alpine green, glacier blue), Italy (terracotta, olive), Japan (soft red, indigo), Greece
-  (Aegean blue), Morocco (clay, saffron, zellige).
-- Any other destination: a colour from the trip's hue, darkened or lightened until every pair passes. The test walks
-  all 360 hues.
+  (Aegean blue), Morocco (clay, saffron, zellige), Portugal (azulejo blue, terracotta route), Spain (saffron, brick),
+  France (wine, slate).
+- Any other destination: a colour from the trip's hue at moderate saturation (dusty, like printed pigment), darkened
+  or lightened until every pair passes. The test walks all 360 hues.
 - Used for the trip's section switcher, map tint, trip cards and share cards.
 
 ## Typography

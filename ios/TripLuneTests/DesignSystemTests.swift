@@ -29,7 +29,7 @@ struct DesignSystemTests {
         }
     }
 
-    @Test(arguments: ["CH", "IT", "JP", "GR", "MA"])
+    @Test(arguments: ["CH", "IT", "JP", "GR", "MA", "PT", "ES", "FR"])
     func curatedThemesPass(code: String) throws {
         let theme = try #require(DestinationTheme.curated[code])
         check(theme)

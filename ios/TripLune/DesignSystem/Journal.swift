@@ -128,6 +128,12 @@ nonisolated struct DestinationTheme: Equatable, Sendable {
                     supportDark: RGB(0x22354A), routeLight: RGB(0x155A93), routeDark: RGB(0x8DBDEB)),
         "MA": .init(name: "Clay", accentLight: RGB(0xA3401E), accentDark: RGB(0xEE9466), supportLight: RGB(0xE3B061),
                     supportDark: RGB(0x4A3A20), routeLight: RGB(0x1D625D), routeDark: RGB(0x7CC4BB)),
+        "PT": .init(name: "Azulejo", accentLight: RGB(0x1E4F8A), accentDark: RGB(0x93B8E8), supportLight: RGB(0xE6D9C2),
+                    supportDark: RGB(0x2C3646), routeLight: RGB(0xA44628), routeDark: RGB(0xEE916C)),
+        "ES": .init(name: "Saffron", accentLight: RGB(0xA13A22), accentDark: RGB(0xF0977A), supportLight: RGB(0xEBCB8B),
+                    supportDark: RGB(0x4A3A20), routeLight: RGB(0x835600), routeDark: RGB(0xE6B35A)),
+        "FR": .init(name: "Bistro", accentLight: RGB(0x7A2E3B), accentDark: RGB(0xE59AA6), supportLight: RGB(0xDCD3C0),
+                    supportDark: RGB(0x3A2F33), routeLight: RGB(0x1F3A5F), routeDark: RGB(0x9CBBE0)),
     ]
 
     /// Base journal theme (terracotta), used when nothing better is known.
@@ -151,10 +157,11 @@ nonisolated struct DestinationTheme: Equatable, Sendable {
             }
         }
         let h = hue - floor(hue)
-        var v = 0.58, accent = hsb(h, 0.62, v)
-        while (accent.contrast(with: white) < 4.6 || accent.contrast(with: paperLight) < 4.6) && v > 0.2 { v -= 0.02; accent = hsb(h, 0.62, v) }
-        var vd = 0.80, accentDark = hsb(h, 0.42, vd)
-        while accentDark.contrast(with: paperDark) < 7 && vd < 1 { vd += 0.02; accentDark = hsb(h, 0.42, min(vd, 1)) }
+        // Moderate saturation keeps generated themes pigment-like (dusty, printed) rather than neon.
+        var v = 0.58, accent = hsb(h, 0.50, v)
+        while (accent.contrast(with: white) < 4.6 || accent.contrast(with: paperLight) < 4.6) && v > 0.2 { v -= 0.02; accent = hsb(h, 0.50, v) }
+        var vd = 0.80, accentDark = hsb(h, 0.36, vd)
+        while accentDark.contrast(with: paperDark) < 7 && vd < 1 { vd += 0.02; accentDark = hsb(h, 0.36, min(vd, 1)) }
         return DestinationTheme(name: "Hue", accentLight: accent, accentDark: accentDark,
                                 supportLight: hsb(h, 0.18, 0.90), supportDark: hsb(h, 0.30, 0.28),
                                 routeLight: accent, routeDark: accentDark)

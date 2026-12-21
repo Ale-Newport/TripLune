@@ -170,7 +170,7 @@ struct NextTripHero: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 360)
                 .imageFill((trip.cover?.url ?? info?.image?.url).flatMap(URL.init(string:)),
-                           fallback: LinearGradient(colors: [Lune.tripColor(hue: trip.themeHue), Lune.accent], startPoint: .topLeading, endPoint: .bottomTrailing))
+                           fallback: LinearGradient(colors: [trip.theme.accentFill, Lune.accent], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay { Lune.imageScrim }
                 .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 10) {
