@@ -1,5 +1,8 @@
 # Estado del proyecto — relación honesta
 
+> **Fase 2 (21-12-2026):** el estado actualizado está en [PHASE_2_FINAL_REPORT.md](PHASE_2_FINAL_REPORT.md); este
+> documento describe la Fase 1.
+
 Fecha: 08-12-2026 (actualizado: precios reales; Ignav probado en vivo con tu clave). Este documento distingue **lo implementado y verificado**, **lo implementado pero no verificable
 sin credenciales o cuentas externas**, y **lo pendiente**. Nada se declara probado si no se ejecutó.
 
