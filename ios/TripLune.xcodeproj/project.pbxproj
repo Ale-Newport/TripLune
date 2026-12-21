@@ -16,6 +16,7 @@
 		0AD78DEBEDFFB0A6ED28748F /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5C25884E1B7E76BF4FA340 /* Store.swift */; };
 		0B26EB6082B3BFC2AB510D16 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD62959A01F7E55E1A3346F /* AppState.swift */; };
 		0CDE94B4EA76A8550E2FE569 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58909A0DD80AAB8AF9CB06A /* AssistantView.swift */; };
+		0E41C33A3AE18F24D3182BE0 /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15B16582495B9AF108780E9 /* ScreenshotTests.swift */; };
 		0FB6C4929E7C990C022EE6FF /* TripsShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = E76CEEEB39E7EA4011421E05 /* TripsShared.swift */; };
 		10844B33127652641B854C26 /* VoiceDictation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318B7E414017072BA83AD4A7 /* VoiceDictation.swift */; };
 		113776CC9CE563CDD1918CE1 /* AssistantRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F80C38DF63223694CC3D88B /* AssistantRunner.swift */; };
@@ -279,6 +280,7 @@
 		BDE14936B1D71F9EE03D041E /* ImportReservationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportReservationsView.swift; sourceTree = "<group>"; };
 		BDE41634BC07F3C56E966D32 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		BF2A55F8121A2B912D6ECDDF /* Catalogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Catalogs.swift; sourceTree = "<group>"; };
+		C15B16582495B9AF108780E9 /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		C24B59A6EBF573D655E1B397 /* TripCollaborationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripCollaborationView.swift; sourceTree = "<group>"; };
 		CBD006EF8C8E41662DAF112D /* LivePriceScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivePriceScript.swift; sourceTree = "<group>"; };
 		CC79D01F697BC48E325CD7BC /* JSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSON.swift; sourceTree = "<group>"; };
@@ -521,6 +523,7 @@
 			children = (
 				1504C82754515832D197DC6A /* AssistantFlowTests.swift */,
 				2BC7CAE2EC6920CFADA99F9C /* LaunchTests.swift */,
+				C15B16582495B9AF108780E9 /* ScreenshotTests.swift */,
 			);
 			path = TripLuneUITests;
 			sourceTree = "<group>";
@@ -876,6 +879,7 @@
 			files = (
 				090EA7C947A1B4102B78F1D3 /* AssistantFlowTests.swift in Sources */,
 				39F66F46BAF922511AFBF344 /* LaunchTests.swift in Sources */,
+				0E41C33A3AE18F24D3182BE0 /* ScreenshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
