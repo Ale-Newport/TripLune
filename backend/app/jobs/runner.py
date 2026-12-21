@@ -10,7 +10,7 @@ import asyncio
 import logging
 import traceback
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
@@ -29,15 +29,21 @@ from app.services.serialize import jsonable
 log = logging.getLogger(__name__)
 _tasks: set[asyncio.Task[Any]] = set()
 
+# A running job reports progress as it goes; one that has been silent longer than the worker's job timeout (10 min)
+# lost its worker (crash, deploy, laptop asleep). A queued job this old lost its in-process task on restart.
+STALE_RUNNING_AFTER = timedelta(minutes=15)
+ORPHAN_QUEUED_AFTER = timedelta(minutes=5)
 
-async def enqueue(job_id: uuid.UUID) -> None:
+
+async def enqueue(job_id: uuid.UUID, *, attempt: str | None = None) -> None:
     settings = get_settings()
     if settings.job_runner == "arq":
         from arq import create_pool
         from arq.connections import RedisSettings
 
         pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
-        await pool.enqueue_job("run_job_task", str(job_id), _job_id=str(job_id))
+        # arq de-duplicates by id, so a resumed job needs a new one
+        await pool.enqueue_job("run_job_task", str(job_id), _job_id=f"{job_id}:{attempt}" if attempt else str(job_id))
         await pool.aclose()
         return
     task = asyncio.create_task(run_job(job_id))
@@ -69,7 +75,7 @@ async def run_job(job_id: uuid.UUID) -> None:
     Session = sessionmaker()
     async with Session() as session:
         job = await session.get(AgentJob, job_id)
-        if job is None or job.status != JobStatus.queued:
+        if job is None or not (job.status == JobStatus.queued or _stale(job, datetime.now(UTC))):
             return
         user = await session.get(User, job.user_id)
         assert user is not None
@@ -180,6 +186,37 @@ async def run_job_task(_ctx: dict[str, Any], job_id: str) -> None:
     await run_job(uuid.UUID(job_id))
 
 
+def _stale(job: AgentJob, now: datetime) -> bool:
+    return job.status == JobStatus.running and job.updated_at is not None and job.updated_at < now - STALE_RUNNING_AFTER
+
+
+async def recover_stale_jobs(now: datetime | None = None) -> list[uuid.UUID]:
+    """Put jobs a stopped worker or server left behind back in the queue, so research resumes instead of hanging.
+
+    Research is read-only (searches and plans; bookings never run inside jobs), so running a job again is safe;
+    repeated searches within 15 minutes are served from the cache and do not spend provider quota twice.
+    """
+    now = now or datetime.now(UTC)
+    async with sessionmaker()() as session:
+        rows = (await session.execute(select(AgentJob).where(
+            ((AgentJob.status == JobStatus.running) & (AgentJob.updated_at < now - STALE_RUNNING_AFTER))
+            | ((AgentJob.status == JobStatus.queued) & (AgentJob.updated_at < now - ORPHAN_QUEUED_AFTER))
+        ))).scalars().all()
+        ids = [job.id for job in rows]
+        for job in rows:
+            job.status = JobStatus.queued
+            job.updated_at = now
+        await session.commit()
+    for job_id in ids:
+        log.warning("Resuming job %s left behind by a stopped worker", job_id)
+        await enqueue(job_id, attempt=f"resume-{int(now.timestamp())}")
+    return ids
+
+
+async def recover_stale_jobs_task(_ctx: dict[str, Any]) -> int:
+    return len(await recover_stale_jobs())
+
+
 async def check_price_watches(_ctx: dict[str, Any]) -> int:
     """Daily re-pricing of every active watch (only providers with live prices; today: Duffel)."""
     from datetime import date as date_
@@ -223,7 +260,9 @@ class WorkerSettings:
     from arq.connections import RedisSettings
 
     functions = [run_job_task]
-    cron_jobs = [cron(check_price_watches, hour={7}, minute={30})]
+    cron_jobs = [cron(check_price_watches, hour={7}, minute={30}),
+                 cron(recover_stale_jobs_task, minute={0, 15, 30, 45})]
+    on_startup = recover_stale_jobs_task
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
     max_jobs = 20
     job_timeout = 600

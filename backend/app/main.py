@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from typing import Any
@@ -17,9 +18,24 @@ from app.providers.http import cache
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
+_background: set[asyncio.Task[Any]] = set()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
     engine()
+    if get_settings().job_runner == "inline" and get_settings().env != "test":
+        # In-process jobs die with the server; resume the ones a restart interrupted (the arq worker does its own).
+        from app.jobs.runner import recover_stale_jobs
+
+        def _report(t: asyncio.Task[Any]) -> None:
+            _background.discard(t)
+            if not t.cancelled() and t.exception():
+                logging.getLogger(__name__).error("Job recovery failed: %s", t.exception())
+
+        recovery = asyncio.create_task(recover_stale_jobs())
+        _background.add(recovery)  # the event loop only keeps weak references to tasks
+        recovery.add_done_callback(_report)
     yield
     await reset_engine()
 
