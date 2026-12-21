@@ -77,7 +77,7 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Known vulnerabilities in locked Python dependencies
         run: |
-          uv export --locked --no-dev --no-hashes --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uv export --locked --no-dev --no-hashes --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
           uvx pip-audit --strict --requirement "$RUNNER_TEMP/requirements.txt"
       - name: Security lint (bandit rules)
         run: uv run ruff check --select S --ignore S101,S105,S106,S311 app
