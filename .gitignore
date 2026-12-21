@@ -26,6 +26,8 @@ ios/fastlane/report.xml
 # OS
 .DS_Store
 
-# XCTest's automatic UI snapshots exported next to the named screenshots
-docs/screenshots/**/UI Snapshot*
-docs/screenshots/**/Synthesized Event*
+# XCTest's automatic attachments exported next to the named screenshots (snapshots, hierarchy dumps and screen
+# recordings, which can be hundreds of MB); only the numbered screenshots are kept
+docs/screenshots/**/*
+!docs/screenshots/**/
+!docs/screenshots/**/[0-9][0-9]-*.png
