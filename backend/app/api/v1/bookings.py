@@ -10,6 +10,7 @@ Booking safety rules enforced here:
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import re
 import uuid
@@ -449,7 +450,7 @@ async def import_file(user: CurrentUser, session: DBSession, file: UploadFile = 
             text, raw_html = importer.read_source(data, ctype, file.filename or "")
         except Exception as exc:  # noqa: BLE001 - malformed PDFs/emails
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"Couldn't read the file: {type(exc).__name__}") from exc
-    key, digest = storage.save(data)
+    key, digest = await asyncio.to_thread(storage.save, data)
     doc = Document(owner_id=user.id, trip_id=trip_id, kind="confirmation", filename=(file.filename or "upload")[:255],
                    content_type=ctype, size_bytes=len(data), sha256=digest, storage_key=key)
     session.add(doc)
@@ -545,7 +546,7 @@ async def inbound_email(payload: dict[str, Any], session: DBSession, x_triplune_
     text = payload.get("text") or importer.html_to_text(payload.get("html") or "")
     items = importer.extract(text, payload.get("html"))
     data = (payload.get("html") or text).encode()
-    key, digest = storage.save(data)
+    key, digest = await asyncio.to_thread(storage.save, data)
     doc = Document(owner_id=user.id, kind="email", filename=(payload.get("subject") or "email")[:255], content_type="text/html",
                    size_bytes=len(data), sha256=digest, storage_key=key, extracted=jsonable({"items": items}))
     session.add(doc)
@@ -573,7 +574,7 @@ async def upload_document(trip_id: uuid.UUID, user: CurrentUser, session: DBSess
     data = await file.read()
     if len(data) > get_settings().max_upload_mb * 1024 * 1024:
         raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "File too large")
-    key, digest = storage.save(data)
+    key, digest = await asyncio.to_thread(storage.save, data)
     doc = Document(owner_id=user.id, trip_id=trip_id, kind=kind[:32], filename=(file.filename or "document")[:255],
                    content_type=file.content_type or "application/octet-stream", size_bytes=len(data), sha256=digest,
                    storage_key=key)
@@ -591,7 +592,7 @@ async def download_document(document_id: uuid.UUID, user: CurrentUser, session: 
         if not doc.trip_id:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found")
         await require_trip(session, doc.trip_id, user)
-    return Response(storage.read(doc.storage_key), media_type=doc.content_type,
+    return Response(await asyncio.to_thread(storage.read, doc.storage_key), media_type=doc.content_type,
                     headers={"Content-Disposition": f'attachment; filename="{doc.filename}"', "Cache-Control": "private, no-store"})
 
 
@@ -600,7 +601,7 @@ async def delete_document(document_id: uuid.UUID, user: CurrentUser, session: DB
     doc = await session.get(Document, document_id)
     if doc is None or doc.owner_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found")
-    storage.remove(doc.storage_key)
+    await asyncio.to_thread(storage.remove, doc.storage_key)
     await session.delete(doc)
     await session.commit()
 

@@ -227,3 +227,4 @@ class WorkerSettings:
     redis_settings = RedisSettings.from_dsn(get_settings().redis_url)
     max_jobs = 20
     job_timeout = 600
+    poll_delay = get_settings().worker_poll_seconds  # default 0.5 s would spend ~170k Redis commands a day idle

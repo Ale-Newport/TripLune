@@ -1,0 +1,60 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec). Frankfurt region, next to Neon eu-central-1.
+# Secrets are set in the Render dashboard (sync: false) — never in this file. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: triplune-api
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    preDeployCommand: alembic upgrade head
+    autoDeploy: false
+    envVars: &shared
+      - key: TRIPLUNE_ENV
+        value: production
+      - key: TRIPLUNE_JOB_RUNNER
+        value: arq
+      - key: TRIPLUNE_DATABASE_URL          # Neon pooled connection string, postgresql+asyncpg://…-pooler…/triplune
+        sync: false
+      - key: TRIPLUNE_DATABASE_SSL
+        value: "true"
+      - key: TRIPLUNE_DATABASE_POOLED
+        value: "true"
+      - key: TRIPLUNE_REDIS_URL             # Upstash (rediss://…) or a Render Key Value instance
+        sync: false
+      - key: TRIPLUNE_JWT_SECRET
+        generateValue: true
+      - key: TRIPLUNE_ENCRYPTION_KEYS
+        sync: false
+      - key: TRIPLUNE_API_BASE_URL
+        sync: false
+      - key: TRIPLUNE_STORAGE_BUCKET
+        sync: false
+      - key: TRIPLUNE_STORAGE_ENDPOINT
+        sync: false
+      - key: TRIPLUNE_STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: TRIPLUNE_STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: TRIPLUNE_APPLE_BUNDLE_IDS
+        value: com.alejandronewport.triplune
+      - key: TRIPLUNE_IGNAV_API_KEY
+        sync: false
+      - key: TRIPLUNE_OPENAI_API_KEY
+        sync: false
+      - key: TRIPLUNE_DUFFEL_ACCESS_TOKEN
+        sync: false
+      - key: TRIPLUNE_STUDIO_HANDLES
+        sync: false
+  - type: worker
+    name: triplune-worker
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerCommand: arq app.jobs.runner.WorkerSettings
+    autoDeploy: false
+    envVars: *shared

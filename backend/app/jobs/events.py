@@ -45,6 +45,7 @@ async def stream(job_id: uuid.UUID, after: int = 0, *, poll: float = 0.35, heart
     """Server-Sent Events: replay stored events after ``after`` then follow live until the job ends."""
     last = after
     idle = 0.0
+    delay = poll
     while True:
         async with sessionmaker()() as session:
             rows = (
@@ -61,12 +62,14 @@ async def stream(job_id: uuid.UUID, after: int = 0, *, poll: float = 0.35, heart
             yield f"id: {row.seq}\nevent: {row.type}\ndata: {data}\n\n"
         if rows:
             idle = 0.0
+            delay = poll
             continue
         if job is None or job.status in TERMINAL:
             yield f"event: end\ndata: {json.dumps({'status': job.status.value if job else 'missing'})}\n\n"
             return
-        await asyncio.sleep(poll)
-        idle += poll
+        await asyncio.sleep(delay)
+        idle += delay
+        delay = min(delay * 1.5, 2.0)  # quiet job (waiting on a slow provider): query the database less often
         if idle >= heartbeat:
             idle = 0.0
             yield ": keep-alive\n\n"
