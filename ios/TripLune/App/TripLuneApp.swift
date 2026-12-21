@@ -91,7 +91,7 @@ struct ToastView: View {
         if let toast = appState.toast {
             Label(toast.text, systemImage: toast.symbol)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(toast.isError ? .red : .primary)
+                .foregroundStyle(toast.isError ? Lune.danger : .primary)
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .luneGlass(radius: 22)
                 .padding(.top, 8)

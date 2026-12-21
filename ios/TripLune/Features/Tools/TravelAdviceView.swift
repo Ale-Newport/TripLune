@@ -66,7 +66,7 @@ struct TravelAdviceView: View {
             }
             ForEach(a.alertStatus ?? [], id: \.self) { status in
                 Label(TravelAdviceStore.readableAlert(status), systemImage: "exclamationmark.triangle.fill")
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Lune.warning)
             }
             if let saved = a.savedAt, !Connectivity.shared.isOnline || errorText != nil {
                 Label("Saved copy from \(saved.formatted(date: .abbreviated, time: .shortened))", systemImage: "clock.arrow.circlepath")

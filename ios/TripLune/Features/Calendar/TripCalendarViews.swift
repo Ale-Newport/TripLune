@@ -559,10 +559,13 @@ private struct MonthGrid: View {
         VStack(alignment: .leading, spacing: Lune.Space.s) {
             Text(firstDate.formatted(.dateTime.month(.wide).year())).font(.luneTitle3)
             LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(Array(symbols.enumerated()), id: \.offset) { _, s in
-                    Text(s).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                // Distinct ids per section: plain Ints here would collide (header 0–6, blanks 0–6, days 1–31) and
+                // SwiftUI would drop the first days of the month.
+                ForEach(symbols.indices.map { "header-\($0)" }, id: \.self) { key in
+                    Text(symbols[Int(key.dropFirst(7)) ?? 0]).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                 }
-                ForEach(0..<leading, id: \.self) { _ in Color.clear.frame(height: 44) }
+                ForEach((0..<leading).map { "blank-\($0)" }, id: \.self) { _ in Color.clear.frame(height: 44) }
                 ForEach(1...count, id: \.self) { n in
                     let key = DayKey(year: year, month: month, day: n)
                     let events = byDay[key] ?? []

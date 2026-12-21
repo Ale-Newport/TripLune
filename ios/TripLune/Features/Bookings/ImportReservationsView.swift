@@ -244,10 +244,10 @@ struct ImportReservationsView: View {
     private func errorBanner(_ text: String) -> some View {
         Label(text, systemImage: "exclamationmark.triangle.fill")
             .font(.subheadline)
-            .foregroundStyle(.orange)
+            .foregroundStyle(Lune.warning)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Lune.Space.m)
-            .background(Color.orange.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.s, style: .continuous))
+            .background(Lune.warning.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.s, style: .continuous))
     }
 
     // MARK: Review
@@ -593,10 +593,10 @@ struct ImportDraftCard: View {
             if draft.duplicateOf != nil {
                 Label("Looks like this booking is already in the trip. It's skipped unless you switch it on.",
                       systemImage: "square.on.square.badge.person.crop.fill")
-                    .font(.footnote).foregroundStyle(.orange)
+                    .font(.footnote).foregroundStyle(Lune.warning)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.12), in: .rect(cornerRadius: 10, style: .continuous))
+                    .background(Lune.warning.opacity(0.12), in: .rect(cornerRadius: 10, style: .continuous))
             }
             if draft.include {
                 ForEach($draft.fields) { $field in
@@ -624,7 +624,7 @@ struct ImportFieldRow: View {
                 Spacer()
                 if field.needsReview {
                     Label(isEmpty ? "Missing" : "Please check", systemImage: "exclamationmark.circle.fill")
-                        .font(.caption2.weight(.bold)).foregroundStyle(.orange)
+                        .font(.caption2.weight(.bold)).foregroundStyle(Lune.warning)
                 }
             }
             editor
@@ -633,11 +633,11 @@ struct ImportFieldRow: View {
             }
         }
         .padding(10)
-        .background(field.needsReview ? Color.orange.opacity(0.08) : Color.primary.opacity(0.03),
+        .background(field.needsReview ? Lune.warning.opacity(0.08) : Color.primary.opacity(0.03),
                     in: .rect(cornerRadius: 12, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(field.needsReview ? Color.orange.opacity(0.6) : .clear, lineWidth: 1)
+                .strokeBorder(field.needsReview ? Lune.warning.opacity(0.6) : .clear, lineWidth: 1)
         }
         .accessibilityElement(children: .contain)
         .accessibilityHint(field.needsReview ? Text("TripLune isn't sure about this value. Please check it.") : Text(""))
@@ -699,7 +699,7 @@ struct ImportFieldRow: View {
                      : "Local time in \(zone.identifier.replacingOccurrences(of: "_", with: " "))")
             } icon: { Image(systemName: "globe") }
             .font(.caption)
-            .foregroundStyle(field.zoneAssumed ? .orange : .secondary)
+            .foregroundStyle(field.zoneAssumed ? Lune.warning : .secondary)
         }
     }
 

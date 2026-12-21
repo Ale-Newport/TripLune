@@ -139,9 +139,9 @@ struct CheckoutSheet: View {
     @ViewBuilder private func readyView(_ q: Quote) -> some View {
         if q.testMode {
             Label("Test mode — this creates a test booking. No ticket is issued and nothing is charged.", systemImage: "testtube.2")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+                .font(.footnote.weight(.semibold)).foregroundStyle(Lune.warning)
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.orange.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
+                .background(Lune.warning.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
         }
         if let notice {
             Label(notice, systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Lune.coral)
@@ -161,7 +161,7 @@ struct CheckoutSheet: View {
             providerLinkSection(q)
         }
         if let error {
-            Label(error, systemImage: "xmark.octagon.fill").font(.footnote).foregroundStyle(.red)
+            Label(error, systemImage: "xmark.octagon.fill").font(.footnote).foregroundStyle(Lune.danger)
         }
     }
 
@@ -235,7 +235,7 @@ struct CheckoutSheet: View {
         }
         if let bags = q.checkedBags {
             rows.append(ConditionRow(text: bags > 0 ? String(localized: "\(bags) checked bag included") : String(localized: "No checked bag"),
-                                     symbol: "suitcase.rolling", tint: bags > 0 ? Lune.lagoon : .orange))
+                                     symbol: "suitcase.rolling", tint: bags > 0 ? Lune.lagoon : Lune.warning))
         }
         if let carry = q.carryOn, carry > 0 {
             rows.append(ConditionRow(text: String(localized: "Cabin bag included"), symbol: "bag", tint: Lune.lagoon))
@@ -351,12 +351,12 @@ struct CheckoutSheet: View {
 
     private var inProgressView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "arrow.triangle.2.circlepath.circle.fill").font(.system(size: 60)).foregroundStyle(.orange)
+            Image(systemName: "arrow.triangle.2.circlepath.circle.fill").font(.system(size: 60)).foregroundStyle(Lune.warning)
             Text("Booking in progress").font(.luneTitle2)
             Text("Finish the purchase on the provider's site. When the confirmation email arrives, import it in the trip's Bookings to mark this item as confirmed.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let url = quote?.url {
-                Button("Reopen provider page") { safari = IdentifiedURL(url: url) }.buttonStyle(.glass)
+                Button("Reopen provider page") { safari = IdentifiedURL(url: url) }.buttonStyle(.luneQuiet)
             }
             Button("Done") { dismiss() }.buttonStyle(.lunePrimary)
         }
@@ -483,7 +483,7 @@ private struct ValidityCountdown: View {
                 Image(systemName: remaining > 0 ? "timer" : "exclamationmark.circle")
             }
             .font(.caption.weight(.semibold))
-            .foregroundStyle(remaining > 120 ? Color.secondary : (remaining > 0 ? Color.orange : Color.red))
+            .foregroundStyle(remaining > 120 ? Color.secondary : (remaining > 0 ? Lune.warning : Lune.danger))
             .accessibilityLabel(Text(remaining > 0 ? "Price valid for \(remaining / 60) minutes" : "Price check expired"))
         }
     }
@@ -560,7 +560,7 @@ private struct PassengerFormView: View {
             .autocorrectionDisabled()
             .padding(12)
             .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(invalid ? Color.red : .clear))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(invalid ? Lune.danger : .clear))
             .accessibilityValue(invalid ? Text("Needs attention") : Text(""))
     }
 }

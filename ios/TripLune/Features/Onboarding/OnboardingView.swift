@@ -195,7 +195,7 @@ struct OnboardingView: View {
                         .frame(height: 50)
                         .clipShape(.capsule)
                         if let error = AuthService.shared.lastError {
-                            Text(error).font(.footnote).foregroundStyle(.orange)
+                            Text(error).font(.footnote).foregroundStyle(Lune.warning)
                         }
                     }
                     .padding().background(.white.opacity(0.08), in: .rect(cornerRadius: Lune.Radius.l))

@@ -130,7 +130,7 @@ struct CurrencyConverterView: View {
                 HStack(spacing: 6) {
                     Text("ECB reference rate")
                     if let rateDate, let d = ISO8601.parse(rateDate) { Text("· \(d.formatted(date: .abbreviated, time: .omitted))") }
-                    if !Connectivity.shared.isOnline { Pill(text: "Offline", systemImage: "wifi.slash", tint: .orange) }
+                    if !Connectivity.shared.isOnline { Pill(text: "Offline", systemImage: "wifi.slash", tint: Lune.warning) }
                 }
                 .font(.caption).foregroundStyle(.secondary)
                 Text("Reference rates are mid-market; banks and exchange offices add their own margin.").font(.caption).foregroundStyle(.secondary)

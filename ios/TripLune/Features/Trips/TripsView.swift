@@ -152,7 +152,7 @@ struct TripsView: View {
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 Button { pendingDelete = trip } label: { Label("Delete", systemImage: "trash") }
-                    .tint(.red)
+                    .tint(Lune.danger)
                 Button { toggleArchive(trip) } label: {
                     Label(trip.status == .archived ? "Unarchive" : "Archive", systemImage: "archivebox")
                 }
@@ -182,7 +182,7 @@ struct TripsView: View {
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
         ToolbarItem(placement: .topBarTrailing) {
             Button { showNewTrip = true } label: { Label("New trip", systemImage: "plus") }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.luneProminent)
         }
     }
 
@@ -365,7 +365,7 @@ private struct TripsEmptyState: View {
                     Button(action: onAI) {
                         Label("Plan with AI", systemImage: "sparkles").frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                     Button(action: onDemo) { Text("Try a demo trip").font(.subheadline.weight(.semibold)) }
                         .padding(.top, 4)
                 }
@@ -457,7 +457,7 @@ struct InviteSheet: View {
                     } description: {
                         Text(errorText)
                     } actions: {
-                        Button("Try again") { Task { await load() } }.buttonStyle(.glass)
+                        Button("Try again") { Task { await load() } }.buttonStyle(.luneQuiet)
                     }
                 } else {
                     ProgressView("Opening invite…")
@@ -493,7 +493,7 @@ struct InviteSheet: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             if let errorText {
-                Text(errorText).font(.footnote).foregroundStyle(.red).multilineTextAlignment(.center)
+                Text(errorText).font(.footnote).foregroundStyle(Lune.danger).multilineTextAlignment(.center)
             }
             Button {
                 Task { await join() }

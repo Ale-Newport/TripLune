@@ -60,8 +60,8 @@ struct EmergencyInfoView: View {
                 Text(title).font(.caption.weight(.semibold)).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 64)
-            .foregroundStyle(.red)
-            .background(Color.red.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
+            .foregroundStyle(Lune.danger)
+            .background(Lune.danger.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(Text("Find the nearest \(Text(title)) in Maps"))
@@ -112,7 +112,7 @@ struct EmergencyNumbersCard: View {
         let numbers = EmergencyDirectory.numbers(for: countryCode)
         VStack(alignment: .leading, spacing: Lune.Space.m) {
             HStack {
-                Label("Emergency numbers", systemImage: "sos").font(.luneHeadline).foregroundStyle(.red)
+                Label("Emergency numbers", systemImage: "sos").font(.luneHeadline).foregroundStyle(Lune.danger)
                 Spacer()
                 if let code = countryCode { Text("\(ToolsCountry.flag(code)) \(ToolsCountry.name(code))").font(.subheadline).foregroundStyle(.secondary) }
             }

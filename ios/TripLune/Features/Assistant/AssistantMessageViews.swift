@@ -104,7 +104,7 @@ private struct AssistantAnswerView: View {
             if !stored.flagged.isEmpty {
                 Label("Amounts marked “unverified” didn't come from a provider. Treat them as unconfirmed.",
                       systemImage: "exclamationmark.shield.fill")
-                    .font(.caption.weight(.medium)).foregroundStyle(.orange)
+                    .font(.caption.weight(.medium)).foregroundStyle(Lune.warning)
             }
             ForEach(stored.notices, id: \.self) { n in Label(n, systemImage: "info.circle").font(.caption).foregroundStyle(.secondary) }
             ForEach(stored.components) { c in
@@ -119,7 +119,7 @@ private struct AssistantAnswerView: View {
                             Button { send(s) } label: {
                                 Label(s, systemImage: "arrow.turn.down.right").font(.subheadline.weight(.medium)).lineLimit(1)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.luneQuiet)
                             .accessibilityHint(Text("Sends this follow-up"))
                         }
                     }
@@ -158,12 +158,12 @@ private struct PendingAnswerView: View {
                         .contentTransition(.opacity)
                     Spacer()
                     if state?.phase == .interrupted {
-                        Button("Resume", action: onResume).buttonStyle(.glassProminent)
+                        Button("Resume", action: onResume).buttonStyle(.luneProminent)
                     } else if runner.stopping.contains(message.id) {
                         Text("Stopping…").font(.caption).foregroundStyle(.secondary)
                     } else {
                         Button(action: onCancel) { Label("Stop", systemImage: "stop.fill") }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.luneQuiet)
                             .accessibilityHint(Text("Cancels this request"))
                     }
                 }
@@ -215,18 +215,18 @@ private struct ErrorAnswerView: View {
             Label {
                 Text(text.isEmpty ? String(localized: "Something went wrong.") : text).font(.subheadline)
             } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Lune.warning)
             }
             HStack {
-                Button("Try again", action: onRetry).buttonStyle(.glass)
+                Button("Try again", action: onRetry).buttonStyle(.luneQuiet)
                 if needsProfile {
-                    Button("Open Profile") { appState.tab = .profile }.buttonStyle(.glass)
+                    Button("Open Profile") { appState.tab = .profile }.buttonStyle(.luneQuiet)
                 }
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.orange.opacity(0.08), in: .rect(cornerRadius: Lune.Radius.l, style: .continuous))
+        .background(Lune.warning.opacity(0.08), in: .rect(cornerRadius: Lune.Radius.l, style: .continuous))
     }
 
     private var needsProfile: Bool { !AssistantAPI.isReady || text.contains("Profile") || text.contains("Settings") }
@@ -318,7 +318,7 @@ struct AssistantComposer: View {
                     Button(action: onStop) {
                         Image(systemName: "stop.fill").font(.body.weight(.bold)).frame(width: 40, height: 40)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                     .buttonBorderShape(.circle)
                     .tint(Lune.coral)
                     .accessibilityLabel(Text("Stop the current request"))
@@ -327,7 +327,7 @@ struct AssistantComposer: View {
                     Button(action: onSend) {
                         Image(systemName: "arrow.up").font(.body.weight(.bold)).frame(width: 40, height: 40)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                     .buttonBorderShape(.circle)
                     .disabled(!canSend)
                     .accessibilityLabel(Text("Send"))

@@ -167,9 +167,9 @@ struct MemoryCollageCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundStyle(.white).lineLimit(2)
+                Text(title).font(.system(size: 24, weight: .bold, design: .serif)).foregroundStyle(.white).lineLimit(2)
                     .minimumScaleFactor(0.7)
-                if let dates { Text(dates).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75)) }
+                if let dates { Text(dates).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.75)) }
             }
             grid.frame(maxHeight: .infinity)
             HStack(spacing: 14) {
@@ -177,7 +177,7 @@ struct MemoryCollageCard: View {
                 badge("\(stats.cities)", "cities")
                 badge(Int(stats.kmBetweenStops.rounded()).formatted(), "km")
                 Spacer()
-                Label("TripLune", systemImage: "moon.stars.fill").font(.system(size: 11, weight: .bold, design: .rounded))
+                Label("TripLune", systemImage: "moon.stars.fill").font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.white.opacity(0.8))
             }
         }
@@ -215,8 +215,8 @@ struct MemoryCollageCard: View {
 
     private func badge(_ value: String, _ label: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(value).font(.system(size: 16, weight: .heavy, design: .rounded))
-            Text(label).font(.system(size: 11, weight: .semibold, design: .rounded)).opacity(0.75)
+            Text(value).font(.system(size: 16, weight: .heavy))
+            Text(label).font(.system(size: 11, weight: .semibold)).opacity(0.75)
         }
         .foregroundStyle(.white)
     }

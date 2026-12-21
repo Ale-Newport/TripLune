@@ -45,7 +45,8 @@ struct AssistantView: View {
                     .padding(.top, Lune.Space.s)
                     .padding(.bottom, Lune.Space.xl)
                 }
-                .defaultScrollAnchor(.bottom)
+                // A conversation opens at its latest message; the welcome page opens at its title.
+                .defaultScrollAnchor(messages.isEmpty ? .top : .bottom)
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: messages.count) { _, _ in
                     withAnimation(.spring(duration: 0.4)) { proxy.scrollTo("bottom", anchor: .bottom) }
@@ -121,7 +122,7 @@ struct AssistantView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            Button("Profile") { appState.tab = .profile }.buttonStyle(.glassProminent)
+            Button("Profile") { appState.tab = .profile }.buttonStyle(.luneProminent)
         }
         .padding(12)
         .luneGlass(radius: Lune.Radius.l)

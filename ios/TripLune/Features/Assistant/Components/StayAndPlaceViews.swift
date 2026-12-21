@@ -493,7 +493,7 @@ struct TripMapComponent: View {
                     .clipShape(.rect(cornerRadius: Lune.Radius.l, style: .continuous))
                     .overlay(alignment: .bottomTrailing) {
                         Button { expanded = true } label: { Label("Expand", systemImage: "arrow.up.left.and.arrow.down.right") }
-                            .buttonStyle(.glass).padding(10)
+                            .buttonStyle(.luneQuiet).padding(10)
                     }
                     .onTapGesture { expanded = true }
                     .accessibilityElement(children: .ignore)

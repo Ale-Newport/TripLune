@@ -48,10 +48,10 @@ struct ProfilePrivacyView: View {
                     if let exportFile {
                         ShareLink(item: exportFile) { Label("Save or share export (JSON)", systemImage: "square.and.arrow.up") }
                     }
-                    if let exportError { Text(exportError).font(.footnote).foregroundStyle(.orange) }
+                    if let exportError { Text(exportError).font(.footnote).foregroundStyle(Lune.warning) }
                     Button("Delete my account…", role: .destructive) { confirmDeleteAccount = true }
                         .disabled(deletingAccount)
-                    if let deleteError { Text(deleteError).font(.footnote).foregroundStyle(.orange) }
+                    if let deleteError { Text(deleteError).font(.footnote).foregroundStyle(Lune.warning) }
                 } else {
                     Text("Export and account deletion are available when you're signed in to a TripLune server.")
                         .font(.subheadline).foregroundStyle(.secondary)
@@ -187,7 +187,7 @@ struct ProfilePermission: Identifiable {
         func make(_ id: String, _ name: LocalizedStringKey, _ symbol: String, granted: Bool?, partial: Bool = false,
                   _ why: LocalizedStringKey) -> ProfilePermission {
             let state: LocalizedStringKey = partial ? "Limited" : granted == nil ? "Not asked" : granted! ? "Allowed" : "Off"
-            let color: Color = partial ? Lune.gold : granted == nil ? .secondary : granted! ? Lune.lagoon : .orange
+            let color: Color = partial ? Lune.gold : granted == nil ? .secondary : granted! ? Lune.lagoon : Lune.warning
             return ProfilePermission(id: id, name: name, symbol: symbol, state: state, color: color, why: why)
         }
         let loc = LocationService.shared.authorization

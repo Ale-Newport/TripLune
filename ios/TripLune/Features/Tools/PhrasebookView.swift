@@ -129,7 +129,7 @@ struct PhrasebookView: View {
                 .buttonStyle(.bordered)
                 .disabled(!Connectivity.shared.isOnline)
             }
-            if let errorText { Text(errorText).font(.caption).foregroundStyle(.orange) }
+            if let errorText { Text(errorText).font(.caption).foregroundStyle(Lune.warning) }
         }
         .luneCard()
     }

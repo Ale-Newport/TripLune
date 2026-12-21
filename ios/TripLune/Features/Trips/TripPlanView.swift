@@ -71,7 +71,7 @@ struct TripPlanView: View {
                     Button { add(defaultAddDay) } label: {
                         Image(systemName: "plus").font(.body.weight(.bold)).frame(width: 32, height: 32)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                     .buttonBorderShape(.circle)
                     .accessibilityLabel(Text("Add to the plan"))
                 }
@@ -409,12 +409,12 @@ struct ItineraryListView: View {
                 .multilineTextAlignment(.center)
             if TripsUI.canEdit(trip) {
                 Button { onAdd(trip.startDate) } label: { Label("Add the first item", systemImage: "plus") }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                 Button {
                     appState.ask(String(localized: "Plan the days of my trip “\(trip.title)” with things to do, places to eat and realistic travel times."),
                                  tripID: trip.id)
                 } label: { Label("Plan the days with AI", systemImage: "sparkles") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
             }
         }
         .padding(Lune.Space.xl)

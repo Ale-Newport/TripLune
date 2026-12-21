@@ -238,7 +238,7 @@ struct EventEditorView: View {
                     }
                 }
                 if let timeError {
-                    Label(timeError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.footnote)
+                    Label(timeError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Lune.danger).font(.footnote)
                 }
                 NavigationLink {
                     TimeZonePicker(selection: $draft.timeZoneID, suggestions: suggestedZones)

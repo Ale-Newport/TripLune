@@ -182,7 +182,7 @@ enum AIModeInfo {
         case "managed": Lune.accent
         case "byok": Lune.lagoon
         case "siwc": Lune.coral
-        case "rules_fallback", "rules_budget_exhausted": .orange
+        case "rules_fallback", "rules_budget_exhausted": Lune.warning
         default: .secondary
         }
     }

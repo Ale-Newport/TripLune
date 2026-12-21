@@ -61,9 +61,9 @@ struct TripCollaborationView: View {
         }
         .pickerStyle(.segmented)
         if let error = model.error {
-            Label(error, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(.orange)
+            Label(error, systemImage: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Lune.warning)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12).background(.orange.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.s))
+                .padding(12).background(Lune.warning.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.s))
         }
         switch tab {
         case .people: CollabPeopleSection(trip: trip, model: model)

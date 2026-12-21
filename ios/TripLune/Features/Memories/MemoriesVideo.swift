@@ -436,13 +436,13 @@ struct RecapTitleCard: View {
                 LinearGradient(colors: [.clear, .black.opacity(0.2), .black.opacity(0.85)], startPoint: .top, endPoint: .bottom)
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("A TRIP TO REMEMBER").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(2.5)
+                Text("A TRIP TO REMEMBER").font(.system(size: 11, weight: .bold)).tracking(2.5)
                     .foregroundStyle(.white.opacity(0.8))
-                Text(title).font(.system(size: 38, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                Text(title).font(.system(size: 38, weight: .bold, design: .serif)).foregroundStyle(.white)
                     .lineLimit(4).minimumScaleFactor(0.6)
-                if let dates { Text(dates).font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.9)) }
+                if let dates { Text(dates).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white.opacity(0.9)) }
                 if !stops.isEmpty {
-                    Text(stops.prefix(6).joined(separator: " → ")).font(.system(size: 13, weight: .medium, design: .rounded))
+                    Text(stops.prefix(6).joined(separator: " → ")).font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white.opacity(0.85)).lineLimit(2)
                 }
             }
@@ -460,11 +460,11 @@ struct RecapStatsCard: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.08, green: 0.07, blue: 0.20), Lune.tripColor(hue: hue).opacity(0.9)],
+            LinearGradient(colors: [Color(red: 0.07, green: 0.09, blue: 0.12), Lune.tripColor(hue: hue).opacity(0.9)],
                            startPoint: .top, endPoint: .bottomTrailing)
             VStack(alignment: .leading, spacing: 22) {
-                Text("By the numbers").font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                Text(title).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75)).lineLimit(2)
+                Text("By the numbers").font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(.white)
+                Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75)).lineLimit(2)
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 22) {
                     GridRow {
                         stat("\(stats.days)", stats.days == 1 ? "day" : "days", "sun.max.fill")
@@ -488,8 +488,8 @@ struct RecapStatsCard: View {
     private func stat(_ value: String, _ label: LocalizedStringKey, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
-            Text(value).font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(.white).minimumScaleFactor(0.5).lineLimit(1)
-            Text(label).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75))
+            Text(value).font(.system(size: 40, weight: .bold, design: .serif)).foregroundStyle(.white).minimumScaleFactor(0.5).lineLimit(1)
+            Text(label).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
         }
         .frame(width: 136, alignment: .leading)
     }
@@ -499,12 +499,12 @@ struct RecapOutroCard: View {
     let hue: Double
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.13, green: 0.10, blue: 0.33), Color(red: 0.42, green: 0.36, blue: 0.91),
+            LinearGradient(colors: [Color(red: 0.12, green: 0.23, blue: 0.37), Color(red: 0.64, green: 0.27, blue: 0.16),
                                     Lune.tripColor(hue: hue)], startPoint: .topLeading, endPoint: .bottomTrailing)
             VStack(spacing: 14) {
                 Image(systemName: "moon.stars.fill").font(.system(size: 54, weight: .semibold)).foregroundStyle(.white)
-                Text("Until the next trip").font(.system(size: 26, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                Text("Made with TripLune").font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75))
+                Text("Until the next trip").font(.system(size: 26, weight: .bold, design: .serif)).foregroundStyle(.white)
+                Text("Made with TripLune").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
             }
         }
         .frame(width: 360, height: 640)
@@ -519,11 +519,11 @@ struct RecapCaption: View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: [.clear, .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
-                if let line { Text(line).font(.system(size: 22, weight: .heavy, design: .rounded)).foregroundStyle(.white).lineLimit(2) }
+                if let line { Text(line).font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(.white).lineLimit(2) }
                 if let caption, !caption.isEmpty {
-                    Text(caption).font(.system(size: 15, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.92)).lineLimit(3)
+                    Text(caption).font(.system(size: 15, weight: .medium)).foregroundStyle(.white.opacity(0.92)).lineLimit(3)
                 }
-                if let date { Text(date).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.7)) }
+                if let date { Text(date).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.7)) }
             }
             .padding(.horizontal, 26)
             .padding(.bottom, 34)
@@ -535,7 +535,7 @@ struct RecapCaption: View {
 struct RecapMapLabel: View {
     let text: String
     var body: some View {
-        Text(text).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.white).lineLimit(1)
+        Text(text).font(.system(size: 14, weight: .bold)).foregroundStyle(.white).lineLimit(1)
             .padding(.horizontal, 12).padding(.vertical, 7)
             .background(.black.opacity(0.65), in: .capsule)
             .overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
@@ -551,8 +551,8 @@ struct RecapRouteHeader: View {
         ZStack(alignment: .topLeading) {
             LinearGradient(colors: [.black.opacity(0.75), .clear], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 4) {
-                Text("THE ROUTE").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(2.5).foregroundStyle(.white.opacity(0.8))
-                Text(title).font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundStyle(.white).lineLimit(2)
+                Text("THE ROUTE").font(.system(size: 11, weight: .bold)).tracking(2.5).foregroundStyle(.white.opacity(0.8))
+                Text(title).font(.system(size: 24, weight: .bold, design: .serif)).foregroundStyle(.white).lineLimit(2)
             }
             .padding(.horizontal, 26).padding(.top, 50)
         }

@@ -147,7 +147,7 @@ struct NotificationSettingsView: View {
     private var statusColor: Color {
         switch status {
         case .authorized, .provisional, .ephemeral: Lune.lagoon
-        case .denied: .red
+        case .denied: Lune.danger
         default: .secondary
         }
     }

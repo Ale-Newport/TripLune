@@ -222,9 +222,9 @@ struct LivePriceBrowser: View {
             Group {
                 switch reader.phase {
                 case .loading, .waiting, .reading: ProgressView().controlSize(.small)
-                case .found: Image(systemName: "eye.fill").foregroundStyle(.teal)
+                case .found: Image(systemName: "eye.fill").foregroundStyle(Lune.lagoon)
                 case .nothing: Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Lune.warning)
                 }
             }
             .frame(width: 22)

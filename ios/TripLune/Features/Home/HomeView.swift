@@ -64,15 +64,17 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                Text(greeting).font(.luneTitle)
+                Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide)).luneEyebrow()
+                Text(greeting).font(.luneTitle).foregroundStyle(Lune.ink)
             }
             Spacer()
             Button { appState.tab = .profile } label: {
-                Text(profile?.emoji ?? "🧳").font(.title)
-                    .frame(width: 48, height: 48)
-                    .glassEffect(.regular.interactive(), in: .circle)
+                Group {
+                    if let emoji = profile?.emoji, !emoji.isEmpty { Text(emoji).font(.title) } else { LuneMark(size: 30) }
+                }
+                .frame(width: 48, height: 48)
+                .background(Lune.surface, in: .circle)
+                .overlay(Circle().strokeBorder(Lune.hairline, lineWidth: 0.5))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Profile")
@@ -240,7 +242,7 @@ private struct PlanFirstTripCard: View {
                 .foregroundStyle(.white.opacity(0.85))
             HStack {
                 Button(action: onAI) { Label("Plan with AI", systemImage: "sparkles") }.buttonStyle(.lunePrimary(Lune.coral))
-                Button(action: onManual) { Label("Create", systemImage: "plus") }.buttonStyle(.glass).frame(height: 52)
+                Button(action: onManual) { Label("Create", systemImage: "plus") }.buttonStyle(.luneQuiet).frame(height: 52)
             }
         }
         .foregroundStyle(.white)

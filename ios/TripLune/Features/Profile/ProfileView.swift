@@ -176,13 +176,15 @@ struct ProfileView: View {
                 Divider().padding(.leading, 52)
                 row("Connection & account", "person.crop.circle.badge.checkmark", Lune.lagoon) { AccountConnectionView() }
                 Divider().padding(.leading, 52)
-                row("AI assistant", "sparkles", Color(red: 0.55, green: 0.36, blue: 0.96)) { AIConnectionView() }
+                row("AI assistant", "sparkles", Lune.accentFill) { AIConnectionView() }
                 Divider().padding(.leading, 52)
                 row("Notifications", "bell.badge.fill", Lune.coral) { NotificationSettingsView() }
                 Divider().padding(.leading, 52)
-                row("Privacy & data", "hand.raised.fill", .blue) { ProfilePrivacyView() }
+                row("Privacy & data", "hand.raised.fill", Lune.info) { ProfilePrivacyView() }
                 Divider().padding(.leading, 52)
-                row("About & licences", "info.circle.fill", .gray) { ProfileAboutView() }
+                row("About & licences", "info.circle.fill", Lune.secondaryText) { ProfileAboutView() }
+                Divider().padding(.leading, 52)
+                row("Developer Studio", "wrench.and.screwdriver.fill", Lune.atlas) { DeveloperStudioView() }
             }
             .luneCard(padding: Lune.Space.m)
         }
@@ -193,7 +195,7 @@ struct ProfileView: View {
         NavigationLink(destination: destination) {
             HStack(spacing: Lune.Space.m) {
                 Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 32, height: 32).background(tint.gradient, in: .rect(cornerRadius: 9, style: .continuous))
+                    .frame(width: 32, height: 32).background(tint, in: .rect(cornerRadius: 9, style: .continuous))
                 Text(title).foregroundStyle(.primary)
                 Spacer()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -216,7 +218,7 @@ struct ProfileAccountBadge: View {
             } else if sync.isSyncing {
                 Label("Syncing…", systemImage: "arrow.triangle.2.circlepath")
             } else if !sync.conflicts.isEmpty {
-                Label("\(sync.conflicts.count) to review", systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                Label("\(sync.conflicts.count) to review", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Lune.warning)
             } else {
                 Label("Synced", systemImage: "checkmark.icloud.fill")
             }
@@ -427,19 +429,19 @@ struct ProfileYearCard: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            LinearGradient(colors: [Color(red: 0.08, green: 0.07, blue: 0.22), Lune.tripColor(hue: hue), Color(red: 1.0, green: 0.48, blue: 0.35)],
+            LinearGradient(colors: [Color(red: 0.07, green: 0.09, blue: 0.12), Lune.tripColor(hue: hue), Color(red: 0.71, green: 0.33, blue: 0.18)],
                            startPoint: .top, endPoint: .bottomTrailing)
             Circle().fill(.white.opacity(0.07)).frame(width: 420).offset(x: 140, y: -160)
             VStack(alignment: .leading, spacing: 18) {
                 HStack {
                     Text(emoji).font(.system(size: 28))
-                    if let name, !name.isEmpty { Text(name).font(.system(size: 15, weight: .bold, design: .rounded)) }
+                    if let name, !name.isEmpty { Text(name).font(.system(size: 15, weight: .bold)) }
                     Spacer()
-                    Label("TripLune", systemImage: "moon.stars.fill").font(.system(size: 11, weight: .bold, design: .rounded)).opacity(0.85)
+                    Label("TripLune", systemImage: "moon.stars.fill").font(.system(size: 11, weight: .bold)).opacity(0.85)
                 }
                 VStack(alignment: .leading, spacing: -6) {
-                    Text(String(year)).font(.system(size: 92, weight: .black, design: .rounded)).monospacedDigit()
-                    Text("My year in travel").font(.system(size: 22, weight: .heavy, design: .rounded)).opacity(0.9)
+                    Text(String(year)).font(.system(size: 92, weight: .bold, design: .serif)).monospacedDigit()
+                    Text("My year in travel").font(.system(size: 22, weight: .bold, design: .serif)).opacity(0.9)
                 }
                 Grid(alignment: .leading, horizontalSpacing: 22, verticalSpacing: 16) {
                     GridRow { stat("\(stats.trips)", stats.trips == 1 ? "trip" : "trips"); stat("\(stats.countries.count)", stats.countries.count == 1 ? "country" : "countries") }
@@ -451,7 +453,7 @@ struct ProfileYearCard: View {
                         .lineLimit(2)
                 }
                 if !stats.topCities.isEmpty {
-                    Text(stats.topCities.prefix(5).joined(separator: " · ")).font(.system(size: 13, weight: .semibold, design: .rounded))
+                    Text(stats.topCities.prefix(5).joined(separator: " · ")).font(.system(size: 13, weight: .semibold))
                         .opacity(0.85).lineLimit(2)
                 }
                 Spacer(minLength: 0)
@@ -465,8 +467,8 @@ struct ProfileYearCard: View {
 
     private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(value).font(.system(size: 34, weight: .heavy, design: .rounded)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
-            Text(label).font(.system(size: 12, weight: .semibold, design: .rounded)).opacity(0.8)
+            Text(value).font(.system(size: 34, weight: .bold, design: .serif)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1)
+            Text(label).font(.system(size: 12, weight: .semibold)).opacity(0.8)
         }
         .frame(width: 130, alignment: .leading)
     }

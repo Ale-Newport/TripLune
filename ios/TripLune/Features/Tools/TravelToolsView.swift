@@ -36,7 +36,7 @@ struct TravelToolsView: View {
                 VStack(spacing: Lune.Space.s) {
                     EmergencyNumbersCard(countryCode: country, compact: true)
                     NavigationLink { EmergencyInfoView(countryCode: country, trip: trip) } label: {
-                        toolRow("Emergency info", subtitle: "Your contacts, insurance and the nearest hospital", symbol: "cross.case.fill", tint: .red)
+                        toolRow("Emergency info", subtitle: "Your contacts, insurance and the nearest hospital", symbol: "cross.case.fill", tint: Lune.danger)
                     }
                     .buttonStyle(.pressable)
                 }

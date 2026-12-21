@@ -123,7 +123,7 @@ struct TripPlanCard: View {
             .clipShape(.rect(cornerRadius: Lune.Radius.m, style: .continuous))
             .overlay(alignment: .bottomTrailing) {
                 Button { mapExpanded = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(.glass).padding(8)
+                    .buttonStyle(.luneQuiet).padding(8)
                     .accessibilityLabel(Text("Expand map"))
             }
             .onTapGesture { mapExpanded = true }
@@ -248,7 +248,7 @@ struct TripPlanCard: View {
                     ForEach(plan.errors) { e in
                         Label {
                             Text("\(e.provider.map(AIOffer.prettyProvider) ?? String(localized: "Provider")): \(e.message)")
-                        } icon: { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange) }
+                        } icon: { Image(systemName: "exclamationmark.circle").foregroundStyle(Lune.warning) }
                         .font(.caption)
                     }
                     if let at = plan.generatedAt {
@@ -269,7 +269,7 @@ struct TripPlanCard: View {
     private var createButton: some View {
         VStack(spacing: 8) {
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.red)
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(Lune.danger)
             }
             if let id = UUID(uuidString: createdTripID) {
                 Button { appState.openTrip(id) } label: { Label("Open your trip", systemImage: "suitcase.fill") }
@@ -331,7 +331,7 @@ struct TripPlanCard: View {
                             Text(alt.label).font(.subheadline.weight(.semibold))
                             Text(alt.titles.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             if alt.overBudget {
-                                Text("Over budget").font(.caption2.weight(.semibold)).foregroundStyle(.orange)
+                                Text("Over budget").font(.caption2.weight(.semibold)).foregroundStyle(Lune.warning)
                             } else if !alt.taxesPending.isEmpty {
                                 Text("Taxes may be extra on \(alt.taxesPending.count) item(s)").font(.caption2).foregroundStyle(.secondary)
                             }
@@ -523,7 +523,7 @@ private struct PlanDayEventRow: View {
                     Text(event.title).font(.subheadline.weight(.medium))
                     HStack(spacing: 6) {
                         if event.indoor == true { Text("Indoor").font(.caption2.weight(.semibold)).foregroundStyle(Lune.lagoon) }
-                        if let notes = event.notes { Text(notes).font(.caption2).foregroundStyle(.orange) }
+                        if let notes = event.notes { Text(notes).font(.caption2).foregroundStyle(Lune.warning) }
                     }
                 }
                 Spacer(minLength: 0)

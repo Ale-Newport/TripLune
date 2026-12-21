@@ -378,7 +378,7 @@ struct TodayView: View {
         if let leg {
             let leave = LeaveByCalculator.leaveBy(start: start, travelMinutes: leg.minutes, kind: event.kind)
             let urgency = LeaveByCalculator.urgency(leaveBy: leave, now: now)
-            let tint: Color = switch urgency { case .late: .red; case .now: Lune.coral; case .soon: .orange; case .relaxed: Lune.lagoon }
+            let tint: Color = switch urgency { case .late: Lune.danger; case .now: Lune.coral; case .soon: Lune.warning; case .relaxed: Lune.lagoon }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline) {
                     Image(systemName: "figure.walk.departure").foregroundStyle(tint).accessibilityHidden(true)
@@ -560,7 +560,7 @@ struct TodayView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title).font(.subheadline).foregroundStyle(.primary).multilineTextAlignment(.leading)
                             if let due = item.dueDate, due < day.start {
-                                Text("Overdue · \(TripClock.day(due, in: zone))").font(.caption).foregroundStyle(.red)
+                                Text("Overdue · \(TripClock.day(due, in: zone))").font(.caption).foregroundStyle(Lune.danger)
                             }
                         }
                         Spacer()
@@ -703,12 +703,12 @@ struct TodayView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(left, format: .currency(code: trip.currency).precision(.fractionLength(0)))
                             .font(.display(28)).monospacedDigit()
-                            .foregroundStyle(left < 0 ? .red : .primary)
+                            .foregroundStyle(left < 0 ? Lune.danger : .primary)
                         Text(left < 0 ? "over budget" : "left of \(budget.formatted(.currency(code: trip.currency).precision(.fractionLength(0))))")
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                     ProgressView(value: BudgetMath.usedFraction(budget: budget, spent: money.spent, booked: money.booked))
-                        .tint(left < 0 ? .red : Lune.lagoon)
+                        .tint(left < 0 ? Lune.danger : Lune.lagoon)
                     if left > 0, money.daysLeft > 0 {
                         Text("About \((left / Double(money.daysLeft)).formatted(.currency(code: trip.currency).precision(.fractionLength(0)))) a day for the \(money.daysLeft) days left")
                             .font(.caption).foregroundStyle(.secondary)

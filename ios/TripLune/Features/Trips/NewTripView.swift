@@ -566,7 +566,7 @@ private struct DestinationHeroCard: View {
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 14).padding(.vertical, 8)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                 } else {
                     Text(title).font(.display(30)).foregroundStyle(.white).lineLimit(2)
                     Text(stops.map { "\(TripsUI.flag($0.countryCode)) \($0.place.name)" }.joined(separator: "  ·  "))

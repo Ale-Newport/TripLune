@@ -45,7 +45,7 @@ struct TripDetailView: View {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: selection.section)
         .safeAreaBar(edge: .top, spacing: 0) {
-            TripSectionSwitcher(selection: $selection.section, tint: TripsUI.tint(hue: trip.themeHue))
+            TripSectionSwitcher(selection: $selection.section, tint: trip.theme.accentFill)
                 .padding(.horizontal, Lune.Space.l)
                 .padding(.bottom, Lune.Space.s)
         }
@@ -229,7 +229,7 @@ struct TripDetailView: View {
 
 extension TripsUI {
     /// Darker version of the trip colour, readable behind white text.
-    static func tint(hue: Double) -> Color { Color(hue: hue, saturation: 0.7, brightness: 0.62) }
+    static func tint(hue: Double) -> Color { DestinationTheme.fromHue(hue).accentFill }
 }
 
 // MARK: - Section switcher

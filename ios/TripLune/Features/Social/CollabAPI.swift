@@ -287,7 +287,7 @@ struct ServerRequiredCard: View {
             Text(message).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Label(APIClient.shared.baseURL == nil ? "Not connected to a TripLune server" : "Not signed in",
                   systemImage: "exclamationmark.circle")
-                .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                .font(.caption.weight(.semibold)).foregroundStyle(Lune.warning)
             Button { showAccount = true } label: {
                 Text(APIClient.shared.baseURL == nil ? "Connect to a server" : "Sign in")
             }
@@ -321,7 +321,7 @@ struct EnableSharingCard: View {
             Text("This trip hasn't reached your TripLune server yet. While you're signed in, your trips sync there automatically — sync now to start inviting people, voting and commenting together. Only people you invite can see it.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(Lune.warning)
             }
             Button {
                 Task { await enable() }

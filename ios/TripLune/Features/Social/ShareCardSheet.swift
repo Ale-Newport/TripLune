@@ -321,7 +321,7 @@ private struct ShareBackground: View {
 private struct ShareWordmark: View {
     var body: some View {
         Label("TripLune", systemImage: "moon.stars.fill")
-            .font(.system(size: 11, weight: .bold, design: .rounded)).foregroundStyle(.white.opacity(0.85))
+            .font(.system(size: 11, weight: .bold)).foregroundStyle(.white.opacity(0.85))
     }
 }
 
@@ -343,17 +343,17 @@ struct ShareCountdownCard: View {
                 HStack { ShareWordmark(); Spacer(); Text(data.flags).font(.system(size: 18)) }
                 Spacer()
                 headline
-                Text(data.title).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                Text(data.title).font(.system(size: 30, weight: .bold, design: .serif)).foregroundStyle(.white)
                     .lineLimit(3).minimumScaleFactor(0.6).padding(.top, 6)
                 if !data.stops.isEmpty {
-                    Text(data.stops.prefix(5).joined(separator: " · ")).font(.system(size: 14, weight: .semibold, design: .rounded))
+                    Text(data.stops.prefix(5).joined(separator: " · ")).font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.85)).lineLimit(2).padding(.top, 4)
                 }
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
-                        if let d = data.dateText { Text(d).font(.system(size: 12, weight: .semibold, design: .rounded)) }
+                        if let d = data.dateText { Text(d).font(.system(size: 12, weight: .semibold)) }
                         if !data.hideTravelers && !data.travelers.isEmpty {
-                            Text(data.travelers.prefix(5).joined(separator: "  ")).font(.system(size: 11, weight: .medium, design: .rounded)).lineLimit(1)
+                            Text(data.travelers.prefix(5).joined(separator: "  ")).font(.system(size: 11, weight: .medium)).lineLimit(1)
                         }
                     }
                     .foregroundStyle(.white.opacity(0.85))
@@ -371,22 +371,22 @@ struct ShareCountdownCard: View {
     private var headline: some View {
         if let (n, total) = data.dayOfTrip {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Day").font(.system(size: 26, weight: .bold, design: .rounded))
-                Text("\(n)").font(.system(size: 96, weight: .black, design: .rounded)).monospacedDigit()
-                Text("of \(total)").font(.system(size: 20, weight: .bold, design: .rounded)).opacity(0.8)
+                Text("Day").font(.system(size: 26, weight: .semibold, design: .serif))
+                Text("\(n)").font(.system(size: 96, weight: .bold, design: .serif)).monospacedDigit()
+                Text("of \(total)").font(.system(size: 20, weight: .semibold, design: .serif)).opacity(0.8)
             }
             .foregroundStyle(.white)
         } else if let days = data.daysToGo, days >= 0, data.phase == .upcoming {
             VStack(alignment: .leading, spacing: -8) {
-                Text("\(days)").font(.system(size: 120, weight: .black, design: .rounded)).monospacedDigit()
+                Text("\(days)").font(.system(size: 120, weight: .bold, design: .serif)).monospacedDigit()
                     .minimumScaleFactor(0.5).lineLimit(1)
-                Text(days == 1 ? "day to go" : "days to go").font(.system(size: 22, weight: .bold, design: .rounded)).opacity(0.9)
+                Text(days == 1 ? "day to go" : "days to go").font(.system(size: 22, weight: .semibold, design: .serif)).opacity(0.9)
             }
             .foregroundStyle(.white)
         } else if data.phase == .past {
-            Text("Memories from").font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(.white.opacity(0.9))
+            Text("Memories from").font(.system(size: 22, weight: .semibold, design: .serif)).foregroundStyle(.white.opacity(0.9))
         } else {
-            Text("Coming soon").font(.system(size: 34, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+            Text("Coming soon").font(.system(size: 34, weight: .bold, design: .serif)).foregroundStyle(.white)
         }
     }
 }
@@ -397,9 +397,9 @@ struct ShareRouteCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(data.title).font(.system(size: 22, weight: .heavy, design: .rounded)).foregroundStyle(.white).lineLimit(2)
+                    Text(data.title).font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(.white).lineLimit(2)
                         .minimumScaleFactor(0.7)
-                    if let d = data.dateText { Text(d).font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(.white.opacity(0.75)) }
+                    if let d = data.dateText { Text(d).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.75)) }
                 }
                 Spacer()
                 Text(data.flags).font(.system(size: 18))
@@ -415,7 +415,7 @@ struct ShareRouteCard: View {
                     .stroke(data.color, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
                     .shadow(color: .black.opacity(0.4), radius: 3)
                     ForEach(Array(map.points.enumerated()), id: \.offset) { i, pt in
-                        Text("\(i + 1)").font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(.white)
+                        Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
                             .frame(width: 20, height: 20).background(data.color, in: .circle).overlay(Circle().stroke(.white, lineWidth: 1.5))
                             .position(pt)
                     }
@@ -429,19 +429,19 @@ struct ShareRouteCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(Array(data.stops.prefix(6).enumerated()), id: \.offset) { i, name in
                     HStack(spacing: 8) {
-                        Text("\(i + 1)").font(.system(size: 10, weight: .bold, design: .rounded)).foregroundStyle(data.deep)
+                        Text("\(i + 1)").font(.system(size: 10, weight: .bold)).foregroundStyle(data.deep)
                             .frame(width: 18, height: 18).background(.white, in: .circle)
-                        Text(name).font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(.white).lineLimit(1)
+                        Text(name).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
                     }
                 }
                 if data.stops.count > 6 {
-                    Text("+ \(data.stops.count - 6) more").font(.system(size: 12, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.7))
+                    Text("+ \(data.stops.count - 6) more").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.7))
                 }
             }
             Spacer(minLength: 0)
             HStack {
                 if !data.hideTravelers && !data.travelers.isEmpty {
-                    Text(data.travelers.prefix(4).joined(separator: "  ")).font(.system(size: 11, weight: .medium, design: .rounded))
+                    Text(data.travelers.prefix(4).joined(separator: "  ")).font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8)).lineLimit(1)
                 }
                 Spacer()
@@ -461,23 +461,23 @@ struct ShareStoryCard: View {
             ShareBackground(data: data, dim: 0.6)
             VStack(alignment: .leading, spacing: 10) {
                 if let days = data.daysToGo, days > 0, data.phase == .upcoming {
-                    Text(days == 1 ? "Tomorrow!" : "In \(days) days").font(.system(size: 14, weight: .bold, design: .rounded))
+                    Text(days == 1 ? "Tomorrow!" : "In \(days) days").font(.system(size: 14, weight: .bold))
                         .padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.2), in: .capsule)
                         .foregroundStyle(.white)
                 } else if let (n, _) = data.dayOfTrip {
-                    Text("Day \(n)").font(.system(size: 14, weight: .bold, design: .rounded))
+                    Text("Day \(n)").font(.system(size: 14, weight: .bold))
                         .padding(.horizontal, 12).padding(.vertical, 6).background(.white.opacity(0.2), in: .capsule)
                         .foregroundStyle(.white)
                 }
-                Text(data.title).font(.system(size: 42, weight: .black, design: .rounded)).foregroundStyle(.white)
+                Text(data.title).font(.system(size: 42, weight: .bold, design: .serif)).foregroundStyle(.white)
                     .lineLimit(4).minimumScaleFactor(0.5)
                 if !data.stops.isEmpty {
-                    Text(data.stops.prefix(6).joined(separator: " → ")).font(.system(size: 16, weight: .semibold, design: .rounded))
+                    Text(data.stops.prefix(6).joined(separator: " → ")).font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.9)).lineLimit(3)
                 }
-                if let d = data.dateText { Text(d).font(.system(size: 14, weight: .medium, design: .rounded)).foregroundStyle(.white.opacity(0.8)) }
+                if let d = data.dateText { Text(d).font(.system(size: 14, weight: .medium)).foregroundStyle(.white.opacity(0.8)) }
                 if !data.hideTravelers && !data.travelers.isEmpty {
-                    Text(data.travelers.prefix(5).joined(separator: "  ")).font(.system(size: 13, weight: .medium, design: .rounded))
+                    Text(data.travelers.prefix(5).joined(separator: "  ")).font(.system(size: 13, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8)).lineLimit(2)
                 }
                 HStack { ShareWordmark(); Spacer(); ShareCredit(text: data.credit) }.padding(.top, 18)
@@ -497,7 +497,7 @@ struct ShareTicketCard: View {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("TRIP PASS").font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(3)
+                        Text("TRIP PASS").font(.system(size: 12, weight: .heavy)).tracking(3)
                         Spacer()
                         ShareWordmark().foregroundStyle(data.deep)
                     }
@@ -510,7 +510,7 @@ struct ShareTicketCard: View {
                         endpoint(label: "TO", value: (data.origin != nil ? data.stops.first : data.stops.dropFirst().first) ?? data.stops.last ?? "—",
                                  trailing: true)
                     }
-                    Text(data.title).font(.system(size: 20, weight: .heavy, design: .rounded)).foregroundStyle(.black.opacity(0.85))
+                    Text(data.title).font(.system(size: 20, weight: .bold, design: .serif)).foregroundStyle(.black.opacity(0.85))
                         .lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .padding(20)
@@ -551,16 +551,16 @@ struct ShareTicketCard: View {
 
     private func endpoint(label: String, value: String, trailing: Bool = false) -> some View {
         VStack(alignment: trailing ? .trailing : .leading, spacing: 2) {
-            Text(label).font(.system(size: 9, weight: .bold, design: .rounded)).tracking(1.5).foregroundStyle(.black.opacity(0.45))
-            Text(value).font(.system(size: 22, weight: .black, design: .rounded)).foregroundStyle(.black.opacity(0.85))
+            Text(label).font(.system(size: 9, weight: .bold)).tracking(1.5).foregroundStyle(.black.opacity(0.45))
+            Text(value).font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(.black.opacity(0.85))
                 .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: 130, alignment: trailing ? .trailing : .leading)
         }
     }
 
     private func field(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.system(size: 8, weight: .bold, design: .rounded)).tracking(1.2).foregroundStyle(.black.opacity(0.45))
-            Text(value).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(.black.opacity(0.85)).lineLimit(1)
+            Text(label).font(.system(size: 8, weight: .bold)).tracking(1.2).foregroundStyle(.black.opacity(0.45))
+            Text(value).font(.system(size: 14, weight: .bold)).foregroundStyle(.black.opacity(0.85)).lineLimit(1)
         }
     }
 }
@@ -619,7 +619,7 @@ struct ShareLinksSection: View {
             .padding(.vertical, 6)
             if options.exactLocations {
                 Label("Exact places show where you'll be. Only share this with people you trust.", systemImage: "exclamationmark.triangle")
-                    .font(.caption).foregroundStyle(.orange).padding(.vertical, 6)
+                    .font(.caption).foregroundStyle(Lune.warning).padding(.vertical, 6)
             }
             if let created, let url = URL(string: created) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -633,7 +633,7 @@ struct ShareLinksSection: View {
                 }
                 .padding(.top, 8)
             }
-            if let error { Text(error).font(.caption).foregroundStyle(.orange).padding(.top, 6) }
+            if let error { Text(error).font(.caption).foregroundStyle(Lune.warning).padding(.top, 6) }
             Button {
                 Task { await create() }
             } label: {
@@ -661,7 +661,7 @@ struct ShareLinksSection: View {
                                 Text("Never expires")
                             }
                         }
-                        .font(.caption).foregroundStyle(link.isExpired ? .orange : .secondary)
+                        .font(.caption).foregroundStyle(link.isExpired ? Lune.warning : .secondary)
                     }
                     Spacer()
                     if let saved = CollabLinkStore.url(for: link.id), let url = URL(string: saved) {

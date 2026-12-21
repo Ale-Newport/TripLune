@@ -134,7 +134,7 @@ struct AIPrice: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
             if let amount {
-                Text(AIFormat.money(amount, currency)).font(font).fontDesign(.rounded).monospacedDigit()
+                Text(AIFormat.money(amount, currency)).font(font).fontDesign(.serif).monospacedDigit()
                     .contentTransition(.numericText())
             } else {
                 Text("Price unknown").font(.subheadline).foregroundStyle(.secondary)

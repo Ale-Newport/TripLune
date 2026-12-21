@@ -87,14 +87,14 @@ struct TripBookingsView: View {
                     NavigationLink { DocumentsView(trip: trip) } label: {
                         Label("Documents", systemImage: "doc.on.doc").labelStyle(.iconOnly).font(.headline).padding(14)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                     Menu {
                         Button { newBooking = true } label: { Label("Add manually", systemImage: "square.and.pencil") }
                         Button { showImport = true } label: { Label("Import confirmation", systemImage: "tray.and.arrow.down") }
                     } label: {
                         Label("Add booking", systemImage: "plus").font(.headline).padding(.horizontal, 20).padding(.vertical, 14)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                     .tint(Lune.coral)
                 }
             }
@@ -296,7 +296,7 @@ struct BookingCard: View {
                 if let code = entry.code {
                     CopyableCodeChip(code: code)
                 } else if entry.status == .in_progress {
-                    Label("Waiting for your confirmation code", systemImage: "hourglass").font(.caption).foregroundStyle(.orange)
+                    Label("Waiting for your confirmation code", systemImage: "hourglass").font(.caption).foregroundStyle(Lune.warning)
                 }
                 Spacer()
                 if entry.price != nil {
