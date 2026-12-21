@@ -22,6 +22,14 @@ from app.providers.http import cache  # noqa: E402
 get_settings.cache_clear()
 
 
+def pytest_configure(config):
+    """`-m live` runs against real providers, so it may use the keys in the developer's .env."""
+    expr = config.getoption("markexpr") or ""
+    if "live" in expr and "not live" not in expr:
+        os.environ["TRIPLUNE_TEST_READ_ENV_FILE"] = "1"
+        get_settings.cache_clear()
+
+
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def database():
     eng = engine()

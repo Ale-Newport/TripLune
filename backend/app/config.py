@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -130,4 +131,12 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return Settings(_env_file=_env_file())
+
+
+def _env_file() -> str | None:
+    """Unit tests never read the developer's .env (a local provider key must not change what they exercise);
+    live tests opt back in with TRIPLUNE_TEST_READ_ENV_FILE=1 to use real keys."""
+    if os.environ.get("TRIPLUNE_ENV") == "test" and os.environ.get("TRIPLUNE_TEST_READ_ENV_FILE") != "1":
+        return None
+    return ".env"
