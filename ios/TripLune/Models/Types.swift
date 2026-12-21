@@ -28,15 +28,16 @@ nonisolated enum EventKind: String, Codable, CaseIterable, Identifiable, Sendabl
 
     var color: Color {
         switch self {
-        case .flight: Color(red: 0.23, green: 0.51, blue: 0.96)
-        case .stay: Color(red: 0.39, green: 0.40, blue: 0.95)
-        case .train, .bus, .ferry, .cruise, .transfer, .car_rental, .drive: Color(red: 0.08, green: 0.72, blue: 0.65)
-        case .activity, .tour: Color(red: 0.98, green: 0.45, blue: 0.09)
-        case .restaurant: Color(red: 0.96, green: 0.25, blue: 0.37)
-        case .nightlife: Color(red: 0.66, green: 0.33, blue: 0.97)
-        case .shopping: Color(red: 0.93, green: 0.28, blue: 0.60)
-        case .rest: Color(red: 0.55, green: 0.47, blue: 0.40)
-        case .insurance, .note, .other: .gray
+        // Category tiles: white symbol on a deep fill (≥ 6:1 in light mode); always paired with the symbol.
+        case .flight: Color("LuneInfo")
+        case .stay: Color("LuneSage")
+        case .train, .bus, .ferry, .cruise, .transfer, .car_rental, .drive: Color("LuneLagoon")
+        case .activity, .tour: Color("LuneCoral")
+        case .restaurant: Color(red: 0.48, green: 0.23, blue: 0.36)
+        case .nightlife: Color("LuneAtlas")
+        case .shopping: Color("LuneGold")
+        case .rest: Color("LuneSecondaryText")
+        case .insurance, .note, .other: Color("LuneSecondaryText")
         }
     }
 
@@ -70,8 +71,8 @@ nonisolated enum BookingStatus: String, Codable, CaseIterable, Identifiable, Sen
     }
     var color: Color {
         switch self {
-        case .proposal: .secondary; case .selected: Lune.accent; case .pending: Lune.gold; case .in_progress: .orange
-        case .confirmed: Lune.lagoon; case .cancelled: .red
+        case .proposal: .secondary; case .selected: Lune.accent; case .pending: Lune.warning; case .in_progress: Lune.info
+        case .confirmed: Lune.success; case .cancelled: Lune.danger
         }
     }
 }
@@ -93,7 +94,7 @@ nonisolated enum Verification: String, Codable, Sendable {
     }
     var color: Color {
         switch self {
-        case .live: Lune.lagoon; case .cached: Lune.accent; case .observed: .teal; case .estimate: Lune.gold; case .unverified: .secondary
+        case .live: Lune.success; case .cached: Lune.info; case .observed: Lune.info; case .estimate: Lune.warning; case .unverified: .secondary
         }
     }
 }
@@ -123,9 +124,9 @@ nonisolated enum EvidenceLevel: String, Codable, Sendable {
     }
     var color: Color {
         switch self {
-        case .booked, .quoteConfirmed, .availabilityVerified, .priceChecked: Lune.lagoon
-        case .priceReported: Lune.accent; case .observed: .teal; case .planningEstimate: Lune.gold
-        case .expired, .unavailable: .orange; case .noPrice: .secondary
+        case .booked, .quoteConfirmed, .availabilityVerified, .priceChecked: Lune.success
+        case .priceReported, .observed: Lune.info; case .planningEstimate: Lune.warning
+        case .expired, .unavailable: Lune.danger; case .noPrice: .secondary
         }
     }
 }
