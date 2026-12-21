@@ -22,6 +22,7 @@ from app.config import get_settings
 from app.db import sessionmaker
 from app.jobs.events import JobEmitter
 from app.models import AgentJob, AIUsage, JobStatus, Message, Trip, TripEvent, User
+from app.providers import control
 from app.services import notify
 from app.services.serialize import jsonable
 
@@ -95,6 +96,8 @@ async def run_job(job_id: uuid.UUID) -> None:
     status = JobStatus.succeeded
     result: dict[str, Any]
     error = None
+    budget_scope = control.job_budget()  # bounded provider spend per job (e.g. at most 12 Ignav requests)
+    spend = budget_scope.__enter__()
     try:
         if job.kind == "assistant":
             history = await _history(conversation_id)
@@ -130,6 +133,9 @@ async def run_job(job_id: uuid.UUID) -> None:
     except Exception as exc:  # noqa: BLE001 - a job must always end in a terminal state
         log.error("job %s failed: %s\n%s", job_id, exc, traceback.format_exc())
         status, result, error = JobStatus.failed, {"message": "Something went wrong while researching."}, repr(exc)[:500]
+    finally:
+        budget_scope.__exit__(None, None, None)
+    result["provider_budget_left"] = dict(spend)
 
     async with Session() as session:
         job = await session.get(AgentJob, job_id)

@@ -8,11 +8,13 @@ import json
 import logging
 import time
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 
 from app.config import get_settings
+from app.providers import control
 from app.providers.base import ProviderError, ProviderErrorKind
 
 log = logging.getLogger(__name__)
@@ -56,30 +58,47 @@ class TTLCache:
     def use_client(self, client: Any) -> None:
         self._redis = client
 
+    async def redis(self) -> Any:
+        """The shared Redis client, or None when Redis is unavailable (callers fall back to process memory)."""
+        return await self._client()
+
     async def get(self, key: str) -> Any | None:
+        entry = await self.get_entry(key)
+        return entry[0] if entry else None
+
+    async def get_entry(self, key: str) -> tuple[Any, datetime | None] | None:
+        """(value, when it was fetched) — so a cached price is never presented as checked just now."""
         client = await self._client()
+        raw: Any = None
         if client is not None:
             try:
-                raw = await client.get(f"cache:{key}")
-                return json.loads(raw) if raw else None
-            except Exception:  # noqa: BLE001, S110 - cache is best effort
-                pass
-        hit = self._memory.get(key)
-        if hit and hit[0] > time.monotonic():
-            return hit[1]
-        return None
+                text = await client.get(f"cache:{key}")
+                raw = json.loads(text) if text else None
+            except Exception:  # noqa: BLE001 - cache is best effort
+                raw = None
+            if raw is None:
+                return None
+        else:
+            hit = self._memory.get(key)
+            raw = hit[1] if hit and hit[0] > time.monotonic() else None
+            if raw is None:
+                return None
+        if isinstance(raw, dict) and "__cached_at" in raw and "value" in raw:
+            return raw["value"], datetime.fromisoformat(raw["__cached_at"])
+        return raw, None
 
     async def set(self, key: str, value: Any, ttl: int) -> None:
+        envelope = {"__cached_at": datetime.now(UTC).isoformat(), "value": value}
         client = await self._client()
         if client is not None:
             try:
-                await client.set(f"cache:{key}", json.dumps(value, default=str), ex=ttl)
+                await client.set(f"cache:{key}", json.dumps(envelope, default=str), ex=ttl)
                 return
             except Exception:  # noqa: BLE001, S110 - cache is best effort
                 pass
         if len(self._memory) > 5000:
             self._memory.clear()
-        self._memory[key] = (time.monotonic() + ttl, value)
+        self._memory[key] = (time.monotonic() + ttl, envelope)
 
 
 cache = TTLCache()
@@ -135,9 +154,25 @@ class Http:
         timeout: float | None = None,
     ) -> httpx.Response:
         host = httpx.URL(url).host
+        try:
+            resp = await self._request(provider, host, method, url, params=params, json_body=json_body, data=data,
+                                       headers=headers, retries=retries, timeout=timeout)
+        except ProviderError as exc:
+            if exc.provider == provider and not str(exc.message).startswith(("Paused for", "Switched off", "This search used",
+                                                                              "Request quota")):
+                await control.failure(provider, exc.kind, exc.message, getattr(exc, "retry_after", None))
+            raise
+        return resp
+
+    async def _request(
+        self, provider: str, host: str, method: str, url: str, *, params: Mapping[str, Any] | None, json_body: Any,
+        data: Any, headers: Mapping[str, str] | None, retries: int, timeout: float | None,
+    ) -> httpx.Response:
         attempt = 0
         while True:
+            await control.before(provider)  # flags, breaker, per-job budget and quota — per attempt
             await self._pace(host)
+            started = time.monotonic()
             try:
                 resp = await self.client.request(
                     method,
@@ -168,7 +203,10 @@ class Http:
                 await asyncio.sleep(min(delay, 8.0))
                 continue
             if resp.status_code == 429:
-                raise ProviderError(provider, ProviderErrorKind.rate_limited, "Rate limited by provider", retryable=True)
+                err = ProviderError(provider, ProviderErrorKind.rate_limited, "Rate limited by provider", retryable=True)
+                retry_after = resp.headers.get("retry-after")
+                err.retry_after = float(retry_after) if retry_after and retry_after.isdigit() else None  # type: ignore[attr-defined]
+                raise err
             if resp.status_code in (401, 403):
                 raise ProviderError(provider, ProviderErrorKind.unauthorized, f"Provider refused access ({resp.status_code})")
             if resp.status_code >= 400:
@@ -176,6 +214,7 @@ class Http:
                 raise ProviderError(
                     provider, ProviderErrorKind.http, f"HTTP {resp.status_code}: {snippet}", retryable=resp.status_code >= 500
                 )
+            await control.success(provider, (time.monotonic() - started) * 1000)
             return resp
 
     async def get_json(
@@ -188,11 +227,26 @@ class Http:
         ttl: int = 0,
         timeout: float | None = None,
     ) -> Any:
+        payload, _ = await self.get_json_timed(provider, url, params=params, headers=headers, ttl=ttl, timeout=timeout)
+        return payload
+
+    async def get_json_timed(
+        self,
+        provider: str,
+        url: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
+        ttl: int = 0,
+        timeout: float | None = None,
+        fresh: bool = False,
+    ) -> tuple[Any, datetime]:
+        """JSON plus the time it was actually fetched (the cache time on a hit). ``fresh`` skips the cache read."""
         key = cache_key(provider, url, dict(params or {})) if ttl else None
-        if key:
-            hit = await cache.get(key)
-            if hit is not None:
-                return hit
+        if key and not fresh:
+            entry = await cache.get_entry(key)
+            if entry is not None:
+                return entry[0], entry[1] or datetime.now(UTC)
         resp = await self.request(provider, "GET", url, params=params, headers=headers, timeout=timeout)
         try:
             payload = resp.json()
@@ -200,7 +254,7 @@ class Http:
             raise ProviderError(provider, ProviderErrorKind.invalid_response, "Response was not JSON") from exc
         if key:
             await cache.set(key, payload, ttl)
-        return payload
+        return payload, datetime.now(UTC)
 
 
 http = Http()

@@ -25,7 +25,7 @@ from app.models import Offer
 from app.providers import airports, pois, registry, weather, wiki
 from app.providers.base import OfferData, ProviderError
 from app.providers.geo import City, haversine_m, search_cities
-from app.services import itinerary, scoring
+from app.services import evidence, itinerary, scoring
 from app.services import offers as offer_svc
 
 CATALOGUE = json.loads((Path(__file__).resolve().parent.parent / "data" / "destinations.json").read_text())["destinations"]
@@ -56,6 +56,7 @@ class TripRequest(BaseModel):
     avoid_walking: bool = False
     rank_by: str = "best_value"
     return_to: str | None = None
+    include_estimates: bool = False  # orientative figures (e.g. transfers), listed apart and never added to totals
     raw_text: str | None = None
 
     @property
@@ -222,6 +223,7 @@ async def _save_offers(ctx: JobContext, ranked: list[dict[str, Any]], category: 
                 images=[i.model_dump() for i in offer.images],
                 score={"score": item["score"], "criteria": item["criteria"], "badges": item["badges"],
                        "pros": item["pros"], "cons": item["cons"]},
+                evidence=evidence.stored(offer),
             )
             session.add(row)
             await session.flush()
@@ -229,10 +231,10 @@ async def _save_offers(ctx: JobContext, ranked: list[dict[str, Any]], category: 
             data.update(
                 offer_id=str(row.id), score=item["score"], badges=item["badges"], pros=item["pros"],
                 cons=item["cons"], criteria=item["criteria"], freshness=offer_svc.freshness(offer),
-                provider_label=offer.data.get("label"),
+                provider_label=offer.data.get("label"), evidence=evidence.from_stored(row.evidence).public(),
             )
-            if "total_cost" in item:
-                data["total_cost"] = item["total_cost"]
+            if "access" in item:
+                data["access"] = item["access"]
             refs.append(ctx.put("offer", data))
         await session.commit()
     return refs
@@ -351,17 +353,12 @@ async def research_leg(
         errors.extend(outcome.errors)
         if name == "flights":
             offers = offer_svc.dedupe(outcome.offers)
-            totals = {}
-            for o in offers:
-                tc = offer_svc.flight_total_cost(o, dest["lat"], dest["lon"], req.party)
-                if tc:
-                    totals[o.external_id or ""] = tc["total_estimate"]
+            access = {o.external_id or "": offer_svc.flight_access(o, dest["lat"], dest["lon"]) for o in offers}
             ranked = scoring.rank(offers, "flight", req.rank_by if req.rank_by in scoring.PROFILES["flight"] else "best_value",
-                                  total_costs=totals)
+                                  access_minutes={k: v["minutes"] for k, v in access.items() if v})
             for item in ranked:
-                tc = offer_svc.flight_total_cost(item["offer"], dest["lat"], dest["lon"], req.party)
-                if tc:
-                    item["total_cost"] = tc
+                if acc := access.get(item["offer"].external_id or ""):
+                    item["access"] = acc
             leg["flight_refs"] = await _save_offers(ctx, ranked[:12], "flight")
             leg["notes"] = outcome.notes
         else:
@@ -389,25 +386,42 @@ def _metro(iata: str) -> str:
     return iata
 
 
-def optimise_budget(ctx: JobContext, plan: TripPlan, budget: float | None, currency: str) -> dict[str, Any]:
-    """Choose the combination of transport and stays with the best total score that fits the budget.
+def _evidence(art: dict[str, Any]) -> evidence.Evidence:
+    if art.get("evidence"):
+        stored = dict(art["evidence"])
+        stored["verification_level"] = stored.get("stored_level") or stored["verification_level"]
+        return evidence.Evidence.model_validate(stored)
+    return evidence.build(OfferData.model_validate({k: art[k] for k in OfferData.model_fields if k in art}))
 
-    Only priced (live/cached) options take part; unknown prices are reported as unknown, never as zero.
+
+def _priced(ctx: JobContext, refs: list[str]) -> list[str]:
+    return [r for r in refs if ctx.artifacts[r].get("kind") == "offer" and _evidence(ctx.artifacts[r]).is_priced()]
+
+
+def optimise_budget(ctx: JobContext, plan: TripPlan, budget: float | None, currency: str,
+                    include_estimates: bool = False) -> dict[str, Any]:
+    """Choose the combination of transport and stays with the best total score that fits the budget, and report the
+    money honestly (docs/PRICE_VERIFICATION.md):
+
+    - only offers whose evidence carries a price (checked, reported or observed, not expired) take part;
+    - ``verified_subtotal`` holds prices checked with a provider for these exact dates and travellers;
+      ``reported_subtotal`` prices a comparison source or a web page showed but nobody re-checked;
+    - items whose taxes or fees may be extra are listed in ``taxes_pending``; mandatory items with no price
+      (a leg, a stay, an airport transfer) in ``unpriced``;
+    - ``within_budget`` is True only when every mandatory item has a verified, complete price within the budget;
+      False when verified prices alone already exceed it; otherwise None (``status`` says why);
+    - estimates are never added; with ``include_estimates`` they are listed apart in ``planning_estimates``.
     """
     slots: list[tuple[str, list[str]]] = []
     for i, leg in enumerate(plan.legs):
-        priced = [r for r in leg.get("flight_refs", []) if ctx.artifacts[r].get("price_total") is not None][:5]
-        if priced:
+        if priced := _priced(ctx, leg.get("flight_refs", []))[:5]:
             slots.append((f"leg:{i}", priced))
     for i, stop in enumerate(plan.stops):
-        priced = [r for r in stop.stay_refs if ctx.artifacts[r].get("price_total") is not None][:5]
-        if priced:
+        if priced := _priced(ctx, stop.stay_refs)[:5]:
             slots.append((f"stay:{i}", priced))
 
     def amount(ref: str) -> float:
-        art = ctx.artifacts[ref]
-        disp = (art.get("total_cost") or {}).get("total_estimate")
-        return float(disp if disp is not None else art["price_total"])
+        return float(_evidence(ctx.artifacts[ref]).total_price or 0)
 
     best = None
     combos = product(*[refs for _, refs in slots]) if slots else iter([()])
@@ -424,32 +438,88 @@ def optimise_budget(ctx: JobContext, plan: TripPlan, budget: float | None, curre
     if best:
         for (slot, _), ref in zip(slots, best[1], strict=True):
             art = ctx.artifacts[ref]
+            ev = _evidence(art)
             if slot.startswith("leg:"):
                 plan.legs[int(slot[4:])]["choice"] = ref
             else:
                 plan.stops[int(slot[5:])].stay_choice = ref
             items.append({"slot": slot, "ref": ref, "title": art["title"], "amount": amount(ref),
-                          "currency": art.get("currency"), "verification": art["verification"],
-                          "includes_transfer_estimate": bool(art.get("total_cost"))})
-    unknown = []
+                          "currency": ev.currency, "verification": art["verification"],
+                          "verification_level": ev.effective_level().value, "verified": ev.is_verified(),
+                          "price_completeness": ev.price_completeness.value,
+                          "availability": ev.availability_status.value, "pricing_unit": ev.pricing_unit.value})
+    unpriced: list[dict[str, Any]] = []
+    estimates: list[dict[str, Any]] = []
     for i, leg in enumerate(plan.legs):
+        choice = ctx.artifacts.get(leg.get("choice") or "")
         if not any(it["slot"] == f"leg:{i}" for it in items):
-            unknown.append(f"Transport {leg['from']} → {leg['to']}")
+            what = (f"Transport {leg['from']} → {leg['to']}" if not choice or choice.get("kind") != "transport"
+                    else f"{_mode_label(choice)} {leg['from']} → {leg['to']} (timetable found; fare not available)")
+            unpriced.append({"slot": f"leg:{i}", "label": what, "kind": "transport"})
+        elif choice and choice.get("access"):
+            for acc in choice["access"]["transfers"]:
+                unpriced.append({"slot": f"transfer:{i}:{acc['airport']}", "kind": "transfer",
+                                 "label": f"Airport transfer {acc['airport']} ↔ {leg['to']} (≈{acc['minutes']} min, fare not checked)"})
+            if include_estimates and (est := offer_svc.planning_transfer_estimate(choice["access"], plan.request.get("adults", 1)
+                                                                                + len(plan.request.get("children_ages") or []))):
+                estimates.append({"label": f"Airport transfers for {leg['to']}", **est})
     for i, stop in enumerate(plan.stops):
         if not any(it["slot"] == f"stay:{i}" for it in items):
-            unknown.append(f"Accommodation in {stop.name}")
-    total = round(sum(it["amount"] for it in items), 2) if items else None
+            unpriced.append({"slot": f"stay:{i}", "label": f"Accommodation in {stop.name}", "kind": "stay"})
     currencies = {it["currency"] for it in items if it["currency"]}
+    cur = currencies.pop() if len(currencies) == 1 else (currency if not currencies else "mixed")
+    verified = round(sum(it["amount"] for it in items if it["verified"]), 2)
+    reported = round(sum(it["amount"] for it in items if not it["verified"]), 2)
+    subtotal = round(verified + reported, 2) if items else None
+    taxes_pending = [it["title"] for it in items if it["price_completeness"] != "complete"]
+    unverified = [it["title"] for it in items if not it["verified"]]
+    complete = not unpriced and not taxes_pending and not unverified and bool(items)
+    if budget is None:
+        status = "no_budget"
+    elif cur == "mixed":
+        status = "undetermined"
+    elif verified > budget:
+        status = "over"
+    elif subtotal is not None and subtotal > budget:
+        status = "likely_over"
+    elif complete:
+        status = "within"
+    elif items:
+        status = "within_so_far"
+    else:
+        status = "undetermined"
     return {
         "items": items,
-        "total_known": total,
-        "currency": currencies.pop() if len(currencies) == 1 else (currency if not currencies else "mixed"),
-        "unknown": unknown,
+        "verified_subtotal": verified if items else None,
+        "reported_subtotal": reported if items else None,
+        "subtotal": subtotal,
+        "total_known": subtotal,  # kept for older app builds: the same figure as ``subtotal``
+        "booked": 0.0,
+        "spent": 0.0,
+        "currency": cur,
+        "taxes_pending": taxes_pending,
+        "unverified": unverified,
+        "unpriced": unpriced,
+        "unknown": [u["label"] for u in unpriced],
+        "complete": complete,
         "budget": budget,
-        "within_budget": None if budget is None or total is None else total <= budget,
-        "gap": None if budget is None or total is None else round(budget - total, 2),
-        "note": "Totals include only verified prices; activities, food and local transport are not included.",
+        "status": status,
+        "within_budget": True if status == "within" else False if status == "over" else None,
+        "gap": None if budget is None or subtotal is None or cur == "mixed" else round(budget - subtotal, 2),
+        "planning_estimates": estimates,
+        "note": "Only prices checked with a provider or seen on a seller's page are added; nothing is estimated.",
     }
+
+
+def _mode_label(itinerary: dict[str, Any]) -> str:
+    modes = [leg.get("mode", "") for leg in itinerary.get("legs", [])]
+    if any("RAIL" in m or "TRAIN" in m for m in modes):
+        return "Train"
+    if any("BUS" in m or "COACH" in m for m in modes):
+        return "Bus"
+    if any("FERRY" in m for m in modes):
+        return "Ferry"
+    return "Journey"
 
 
 def draft_days(ctx: JobContext, plan: TripPlan, req: TripRequest) -> None:
@@ -562,15 +632,17 @@ async def run(ctx: JobContext, req: TripRequest) -> TripPlan:
             errors.append({"provider": "pipeline", "kind": "internal", "message": repr(r)[:200]})
     await ctx.emit("progress", {"step": "compare", "label": "Comparing options", "progress": 0.8})
 
-    plan.budget = optimise_budget(ctx, plan, req.budget_total, req.currency)
+    plan.budget = optimise_budget(ctx, plan, req.budget_total, req.currency, req.include_estimates)
     plan.budget["note"] = t(ctx.language, "budget_note")
     draft_days(ctx, plan, req)
     all_events = [dict(e, id=f"draft-{d}-{i}", status="proposal") for d, evs in plan.days.items() for i, e in enumerate(evs)]
     plan.conflicts = itinerary.detect_conflicts(all_events, pace=req.pace)
     plan.errors = errors
     plan.sources = sorted({a.get("provider") or a.get("source") or "" for a in ctx.artifacts.values()} - {""})
-    if plan.budget.get("within_budget") is False:
+    if plan.budget.get("status") in {"over", "likely_over"}:
         plan.notes.append(t(ctx.language, "over_budget", gap=abs(plan.budget["gap"]), currency=plan.budget["currency"]))
+    elif plan.budget.get("status") == "within_so_far":
+        plan.notes.append(t(ctx.language, "budget_pending", count=len(plan.budget["unpriced"]) + len(plan.budget["taxes_pending"])))
     await ctx.emit("progress", {"step": "done", "label": "Plan ready", "progress": 0.95})
     return plan
 

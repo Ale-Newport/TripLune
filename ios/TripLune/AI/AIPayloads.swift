@@ -230,6 +230,12 @@ nonisolated struct AIOffer: Identifiable, Hashable, Sendable {
     var priceTotal: Double? { json["price_total"]?.number ?? json["price"]?.number }
     var currency: String? { json["currency"]?.string.nonEmpty }
     var verification: Verification? { json["verification"]?.string.flatMap(Verification.init(rawValue:)) }
+    /// Server-built evidence (never produced by the model): level, unit, completeness and availability of the price.
+    var evidence: JSON { json["evidence"] ?? .null }
+    var evidenceLevel: EvidenceLevel? { evidence["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)) }
+    var pricingUnit: String? { evidence["pricing_unit"]?.string }
+    var taxesMayBeExtra: Bool { (evidence["price_completeness"]?.string).map { $0 != "complete" } ?? (json["taxes_included"]?.bool != true) }
+    var availabilityStatus: String? { evidence["availability_status"]?.string }
     var freshness: String? { json["freshness"]?.string }
     var checkedAt: Date? { json["checked_at"]?.date }
     var validUntil: Date? { json["valid_until"]?.date }
@@ -699,7 +705,10 @@ nonisolated struct AIBudgetItem: Identifiable, Hashable, Sendable {
     let amount: Double
     let currency: String?
     let verification: Verification?
-    let includesTransferEstimate: Bool
+    let level: EvidenceLevel?
+    /// "complete" when the provider states taxes and fees are included; otherwise they may be extra.
+    let priceCompleteness: String?
+    var taxesMayBeExtra: Bool { priceCompleteness != nil && priceCompleteness != "complete" }
     var id: String { slot }
     var isTransport: Bool { slot.hasPrefix("leg:") }
     var slotIndex: Int? { slot.split(separator: ":").last.flatMap { Int($0) } }
@@ -712,10 +721,33 @@ nonisolated struct AIPlanBudget: Hashable, Sendable {
             guard let slot = j["slot"]?.string, let amount = j["amount"]?.number else { return nil }
             return AIBudgetItem(slot: slot, ref: j["ref"]?.string, title: j["title"]?.string ?? slot, amount: amount,
                                 currency: j["currency"]?.string, verification: j["verification"]?.string.flatMap(Verification.init(rawValue:)),
-                                includesTransferEstimate: j["includes_transfer_estimate"]?.bool == true)
+                                level: j["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)),
+                                priceCompleteness: j["price_completeness"]?.string)
         } ?? []
     }
-    var totalKnown: Double? { json["total_known"]?.number }
+    /// Sum of every priced item (checked, reported or seen on a site). Never includes estimates.
+    var totalKnown: Double? { json["subtotal"]?.number ?? json["total_known"]?.number }
+    var verifiedSubtotal: Double? { json["verified_subtotal"]?.number }
+    var reportedSubtotal: Double? { json["reported_subtotal"]?.number }
+    var taxesPending: [String] { json["taxes_pending"]?.strings ?? [] }
+    var status: Status { json["status"]?.string.flatMap(Status.init(rawValue:)) ?? .undetermined }
+    var planningEstimates: [PlanningEstimate] {
+        json["planning_estimates"]?.array.compactMap { j in
+            guard let label = j["label"]?.string, let amount = j["amount"]?.number else { return nil }
+            return PlanningEstimate(label: label, amount: amount, currency: j["currency"]?.string, basis: j["basis"]?.string)
+        } ?? []
+    }
+
+    nonisolated enum Status: String, Sendable {
+        case within, withinSoFar = "within_so_far", over, likelyOver = "likely_over", undetermined, noBudget = "no_budget"
+    }
+
+    nonisolated struct PlanningEstimate: Hashable, Sendable {
+        let label: String
+        let amount: Double
+        let currency: String?
+        let basis: String?
+    }
     var currency: String? { json["currency"]?.string.nonEmpty }
     var isMixedCurrency: Bool { currency == "mixed" }
     var unknown: [String] { json["unknown"]?.strings ?? [] }

@@ -16,6 +16,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.config import get_settings
+from app.providers import control
 from app.providers.base import OfferData, ProviderError, ProviderErrorKind, now_utc
 from app.providers.http import cache, cache_key, http
 
@@ -41,7 +42,7 @@ async def _post(path: str, body: dict[str, Any]) -> dict[str, Any]:
     if key is None:
         raise ProviderError(PROVIDER, ProviderErrorKind.not_configured, "Set TRIPLUNE_IGNAV_API_KEY for live flight fares")
     ck = cache_key(PROVIDER, path, body)
-    hit = await cache.get(ck)
+    hit = None if control.current_purpose() == "recheck" else await cache.get(ck)  # re-checks are never cached answers
     if hit is not None:
         return hit
     try:

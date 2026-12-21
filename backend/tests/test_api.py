@@ -260,7 +260,10 @@ async def test_rules_mode_romantic_getaway_scenario_a(client, login, uid):
     plan = plan_comp["items"][0]
     assert [s["name"] for s in plan["stops"]] == ["Rome"] and plan["stops"][0]["nights"] == 2
     assert plan["stops"][0]["image"]["license"] == "CC BY-SA 4.0"
-    assert plan["request"]["budget_total"] == 600 and plan["budget"]["unknown"]  # no live prices → unknown, not zero
+    budget = plan["budget"]
+    assert plan["request"]["budget_total"] == 600 and budget["unpriced"]  # no flight fares → unpriced, not zero
+    assert budget["within_budget"] is None and budget["status"] in {"within_so_far", "undetermined"}
+    assert any(u["kind"] == "transport" for u in budget["unpriced"])
     assert plan["days"], "expected a day-by-day draft"
     titles = [e["title"] for day in plan["days"].values() for e in day]
     assert "Roma Termini railway station" not in titles and ("Colosseum" in titles or "Vatican Museums" in titles)
@@ -349,7 +352,10 @@ async def test_ai_mode_tool_loop_components_and_guard(client, login, uid, monkey
     assert res["mode"] == "byok" and "offer:404" in res["dropped_refs"]
     comp = res["components"][0]
     live = [i for i in comp["items"] if i["verification"] == "live"]
-    assert len(live) == 3 and all(i["offer_id"] for i in live) and live[0]["total_cost"]["transfers_estimate"] > 0
+    assert len(live) == 3 and all(i["offer_id"] for i in live)
+    # Airport access is a time estimate used for ranking; it never becomes part of the price.
+    assert live[0]["access"]["minutes"] > 0 and "total_cost" not in live[0]
+    assert live[0]["evidence"]["total_price"] == float(live[0]["price_total"])
     assert res["flagged_amounts"] == ["99 EUR"] and "99 EUR (unverified)" in res["message"]
     tools_sent = [t.name for t in scripted.calls[0]["tools"]]
     assert {"research_trip", "search_flights", "propose_changes", "replan_for_weather"} <= set(tools_sent)
@@ -459,7 +465,13 @@ async def test_live_hotel_rates_from_booking_sites_and_reprice(client, login, ui
         assert float(hive["price_total"]) == 280.0 and hive["currency"] == "EUR" and hive["verification"] == "live"
         assert hive["price_breakdown"]["per_night"] == 140 and hive["price_breakdown"]["nights"] == 2
         assert [r["provider"] for r in hive["price_breakdown"]["sites"]] == ["Expedia", "Trip.com"]
-        assert hive["url"].startswith("https://www.expedia.com/Hotel-Search") and hive["taxes_included"] is False
+        # Xotelo does not say whether this rate includes taxes: unknown, never assumed included.
+        assert hive["url"].startswith("https://www.expedia.com/Hotel-Search") and hive["taxes_included"] is None
+        ev = hive["evidence"]
+        assert ev["pricing_unit"] == "per_room_night" and ev["unit_price"] == 140 and ev["priced_units"] == 2
+        assert ev["price_completeness"] == "unknown" and ev["availability_status"] == "reported"
+        assert ev["verification_level"] == "price_checked" and ev["booking_capability"] == "assisted"
+        assert ev["start_date"] == "2027-03-12" and ev["end_date"] == "2027-03-14" and ev["traveler_count"] == 2
         assert float(artemide["price_total"]) == 396.0 and artemide["data"]["cheapest_site"] == "Agoda.com"
         assert artemide["inclusions"]["board"] == "Breakfast included" and artemide["data"]["rating"] == 9.6
         assert sold["price_total"] is None and sold["availability"] == "sold_out" and sold["verification"] == "unverified"
@@ -575,3 +587,4 @@ async def test_tool_schemas_are_strict(client, login, uid):
     providers = (await client.get("/v1/providers", headers=h)).json()
     assert {p["name"] for p in providers} >= {"duffel", "transitous", "open_meteo", "govuk_fcdo", "booking_demand"}
     assert next(p for p in providers if p["name"] == "booking_demand")["access"] == "partner"
+

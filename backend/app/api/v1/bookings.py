@@ -33,11 +33,11 @@ from app.models import (
     User,
     Verification,
 )
-from app.providers import duffel, ignav, viator, xotelo
+from app.providers import control, duffel, ignav, viator, xotelo
 from app.providers.base import ProviderError
 from app.security import ratelimit
 from app.security.auth import CurrentUser, DBSession
-from app.services import importer, notify, storage
+from app.services import evidence, importer, notify, storage
 from app.services.access import require_trip
 from app.services.serialize import jsonable, row_to_dict
 from app.services.sync import audit, create_entity
@@ -52,7 +52,7 @@ async def get_offer(offer_id: uuid.UUID, user: CurrentUser, session: DBSession) 
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Offer not found")
     if offer.trip_id:
         await require_trip(session, offer.trip_id, user)
-    return row_to_dict(offer)
+    return {**row_to_dict(offer), "evidence": evidence.for_row(offer).public()}
 
 
 def _copy_offer(old: Offer, **changes: Any) -> Offer:
@@ -61,16 +61,23 @@ def _copy_offer(old: Offer, **changes: Any) -> Offer:
                                             "availability", "verification", "cancellation", "inclusions", "data", "images",
                                             "score", "valid_until")}
     fields.update(changes)
-    return Offer(supersedes=old.id, checked_at=datetime.now(UTC), **fields)
+    new = Offer(supersedes=old.id, checked_at=datetime.now(UTC), **fields)
+    new.evidence = evidence.for_row(new).model_dump(mode="json")  # rebuilt from the re-checked values
+    return new
 
 
 async def refresh(session: DBSession, offer: Offer) -> tuple[Offer, str]:
-    """Re-check an offer with its provider. Returns (new offer row, checkout mode)."""
+    """Re-check an offer with its provider, bypassing caches. Returns (new offer row, checkout mode)."""
+    with control.purpose("recheck"):
+        return await _refresh(session, offer)
+
+
+async def _refresh(session: DBSession, offer: Offer) -> tuple[Offer, str]:
     if offer.provider == "duffel" and offer.external_id:
         fresh = await duffel.refresh_offer(offer.external_id, offer.party_size or 1)
         new = _copy_offer(offer, price_total=fresh.price_total, currency=fresh.currency, valid_until=fresh.valid_until,
                           verification=Verification.live, availability="available", cancellation=fresh.cancellation,
-                          inclusions=fresh.inclusions, data=jsonable(fresh.data))
+                          inclusions=fresh.inclusions, data={**jsonable(fresh.data), "quote_confirmed": True})
         return new, "in_app" if duffel.is_test_mode() else "provider_unavailable"
     if offer.provider == "viator" and offer.external_id:
         travel_date = (offer.data or {}).get("travel_date")
@@ -80,7 +87,8 @@ async def refresh(session: DBSession, offer: Offer) -> tuple[Offer, str]:
             avail = [i for i in check["items"] if i.get("available")]
             if avail:
                 new = _copy_offer(offer, price_total=Decimal(str(avail[0]["total_price"])), verification=Verification.live,
-                                  availability="available", valid_until=datetime.now(UTC) + timedelta(minutes=30))
+                                  availability="available", valid_until=datetime.now(UTC) + timedelta(minutes=30),
+                                  data={**(offer.data or {}), "availability_checked": True})
                 return new, "provider_link"
         return _copy_offer(offer), "provider_link"
     if offer.provider == "xotelo" and (offer.data or {}).get("hotel_key"):

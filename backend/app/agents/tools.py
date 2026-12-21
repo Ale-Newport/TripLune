@@ -171,12 +171,11 @@ async def search_flights(ctx: JobContext, args: dict[str, Any]) -> dict[str, Any
     )
     offers = offer_svc.dedupe(result.offers)
     lat, lon = getattr(d_place, "lat", None), getattr(d_place, "lon", None)
-    party = args["adults"] + len(args.get("children_ages") or [])
-    totals = {o.external_id or "": tc["total_estimate"] for o in offers if (tc := offer_svc.flight_total_cost(o, lat, lon, party))}
-    ranked = scoring.rank(offers, "flight", args["rank_by"], total_costs=totals)
+    access = {o.external_id or "": offer_svc.flight_access(o, lat, lon) for o in offers}
+    ranked = scoring.rank(offers, "flight", args["rank_by"], access_minutes={k: v["minutes"] for k, v in access.items() if v})
     for item in ranked:
-        if tc := offer_svc.flight_total_cost(item["offer"], lat, lon, party):
-            item["total_cost"] = tc
+        if acc := access.get(item["offer"].external_id or ""):
+            item["access"] = acc
     refs = await research._save_offers(ctx, ranked[:15], "flight")
     await _emit_partial(ctx, "flight_comparison", refs)
     return {
@@ -198,14 +197,17 @@ async def _emit_partial(ctx: JobContext, ctype: str, refs: list[str]) -> None:
 
 def _offer_summary(ctx: JobContext, ref: str) -> dict[str, Any]:
     a = ctx.artifacts[ref]
+    ev = a.get("evidence") or {}
     out = {"ref": ref, "title": a["title"], "provider": a["provider"], "verification": a["verification"],
-           "price": a.get("price_total"), "currency": a.get("currency"), "badges": a.get("badges"),
+           "verification_level": ev.get("verification_level"), "availability": ev.get("availability_status"),
+           "price": ev.get("total_price"), "currency": ev.get("currency"), "pricing_unit": ev.get("pricing_unit"),
+           "price_completeness": ev.get("price_completeness"), "badges": a.get("badges"),
            "pros": a.get("pros"), "cons": a.get("cons")}
     if a["category"] == "flight":
         out["slices"] = [{"from": s["origin"], "to": s["destination"], "dep": s["departing_at"], "arr": s["arriving_at"],
                           "stops": s["stops"], "minutes": s["duration_minutes"]} for s in a["data"].get("slices", [])]
-        if a.get("total_cost"):
-            out["total_with_transfers_estimate"] = a["total_cost"]["total_estimate"]
+        if a.get("access"):
+            out["airport_access_minutes"] = a["access"]["minutes"]  # time estimate only; transfer fares are not known
     elif a["category"] == "stay":
         out.update({k: a["data"].get(k) for k in ("rating", "stars", "distance_to_center_km", "board", "cheapest_site",
                                                   "sites_compared") if a["data"].get(k) is not None})

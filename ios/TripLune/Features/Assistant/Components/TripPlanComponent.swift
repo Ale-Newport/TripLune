@@ -452,11 +452,11 @@ private struct ChosenBudgetRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Chosen").font(.caption2.weight(.bold)).textCase(.uppercase).foregroundStyle(.secondary)
                 Text(item.title).font(.subheadline.weight(.semibold))
-                if let v = item.verification { VerificationBadge(verification: v) }
+                if let level = item.level { EvidenceBadge(level: level) } else if let v = item.verification { VerificationBadge(verification: v) }
             }
             Spacer()
             AIPrice(amount: item.amount, currency: item.currency,
-                    basis: item.includesTransferEstimate ? String(localized: "incl. est. transfers") : String(localized: "total"), font: .headline)
+                    basis: item.taxesMayBeExtra ? String(localized: "taxes may be extra") : String(localized: "total"), font: .headline)
         }
         .accessibilityElement(children: .combine)
     }

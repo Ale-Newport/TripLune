@@ -17,6 +17,7 @@ import pytest_asyncio  # noqa: E402
 
 from app.config import get_settings  # noqa: E402
 from app.db import Base, engine  # noqa: E402
+from app.providers import control  # noqa: E402
 from app.providers.http import cache  # noqa: E402
 
 get_settings.cache_clear()
@@ -44,6 +45,7 @@ async def database():
 def fresh_cache():
     cache.use_client(fakeredis.aioredis.FakeRedis(decode_responses=True))
     cache._memory.clear()
+    control.reset()
     yield
 
 

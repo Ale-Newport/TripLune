@@ -378,6 +378,7 @@ class Offer(Base):
     data: Mapped[dict] = mapped_column(JSONType, default=dict)  # normalised category-specific fields
     images: Mapped[list] = mapped_column(JSONType, default=list)  # only images supplied by the provider for this item
     score: Mapped[dict | None] = mapped_column(JSONType)
+    evidence: Mapped[dict | None] = mapped_column(JSONType)  # Travel Evidence Protocol record (app/services/evidence.py)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

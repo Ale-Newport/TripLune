@@ -137,11 +137,12 @@ def test_rank_badges_and_tradeoffs():
     assert fastest[0]["offer"].external_id in {"2", "3"}
 
 
-def test_total_cost_changes_ranking():
-    offers = [_flight("near", "100", 150, 0), _flight("far", "90", 150, 0)]
-    totals = {"near": 110.0, "far": 140.0}  # far airport needs an expensive transfer
-    ranked = scoring.rank(offers, "flight", "cheapest", total_costs=totals)
+def test_airport_access_time_changes_ranking_but_not_price():
+    offers = [_flight("near", "100", 150, 0), _flight("far", "100", 150, 0)]
+    access = {"near": 30.0, "far": 95.0}  # minutes from the arrival airport to the centre
+    ranked = scoring.rank(offers, "flight", "best_value", access_minutes=access)
     assert ranked[0]["offer"].external_id == "near"
+    assert {r["offer"].price_total for r in ranked} == {Decimal("100")}  # access never changes the price
 
 
 def test_dedupe_and_freshness():

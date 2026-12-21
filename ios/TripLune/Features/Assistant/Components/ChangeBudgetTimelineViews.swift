@@ -265,7 +265,8 @@ struct BudgetChartComponent: View {
     }
 }
 
-/// Verified-total-vs-budget view for a researched plan. Only priced (provider) items are summed; unknowns are listed.
+/// Money for a researched plan, as the server reports it: what is checked, what is only reported, what may add
+/// taxes and what has no price yet. Nothing is estimated; orientative figures appear apart only when asked for.
 struct PlanBudgetView: View {
     let budget: AIPlanBudget
 
@@ -273,13 +274,13 @@ struct PlanBudgetView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Verified so far").font(.caption).foregroundStyle(.secondary)
+                    Text("Priced so far").font(.caption).foregroundStyle(.secondary)
                     if budget.isMixedCurrency {
                         Text("Mixed currencies").font(.title3.weight(.bold))
                     } else if let total = budget.totalKnown {
                         Text(AIFormat.money(total, budget.currency)).font(.display(28)).monospacedDigit()
                     } else {
-                        Text("No verified prices yet").font(.headline).foregroundStyle(.secondary)
+                        Text("No prices yet").font(.headline).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
@@ -290,17 +291,16 @@ struct PlanBudgetView: View {
                     }
                 }
             }
+            if let reported = budget.reportedSubtotal, reported > 0, let verified = budget.verifiedSubtotal {
+                Text("\(AIFormat.money(verified, budget.currency)) checked with providers · \(AIFormat.money(reported, budget.currency)) reported, not re-checked")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if let b = budget.budget, let total = budget.totalKnown, !budget.isMixedCurrency, b > 0 {
                 Gauge(value: min(total, b * 1.5), in: 0...(b * 1.5)) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
-                    .tint(budget.withinBudget == false ? .orange : Lune.lagoon)
-                    .accessibilityLabel(Text("Verified total compared with budget"))
-                if let gap = budget.gap {
-                    Label(gap >= 0 ? String(localized: "\(AIFormat.money(gap, budget.currency)) left for what isn't priced yet")
-                                   : String(localized: "\(AIFormat.money(-gap, budget.currency)) over budget"),
-                          systemImage: gap >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .font(.caption.weight(.semibold)).foregroundStyle(gap >= 0 ? Lune.lagoon : .orange)
-                }
+                    .tint(statusColor)
+                    .accessibilityLabel(Text("Priced total compared with budget"))
+                statusLabel
             }
             let items = budget.items
             if !items.isEmpty {
@@ -324,12 +324,12 @@ struct PlanBudgetView: View {
                                 .frame(width: 8, height: 8).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                                if item.includesTransferEstimate {
-                                    Text("incl. estimated airport transfers").font(.caption2).foregroundStyle(.secondary)
+                                if item.taxesMayBeExtra {
+                                    Text("Taxes and fees may be extra").font(.caption2).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()
-                            if let v = item.verification { VerificationBadge(verification: v) }
+                            if let level = item.level { EvidenceBadge(level: level) } else if let v = item.verification { VerificationBadge(verification: v) }
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -343,7 +343,50 @@ struct PlanBudgetView: View {
                     }
                 }
             }
+            if !budget.planningEstimates.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Orientative estimates (not included above)").font(.caption.weight(.semibold)).foregroundStyle(Lune.gold)
+                    ForEach(budget.planningEstimates, id: \.self) { e in
+                        HStack {
+                            Label(e.label, systemImage: "function").font(.caption)
+                            Spacer()
+                            Text("≈ \(AIFormat.money(e.amount, e.currency))").font(.caption).monospacedDigit()
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                }
+            }
             if let note = budget.note { Text(note).font(.caption2).foregroundStyle(.tertiary) }
+        }
+    }
+
+    private var statusColor: Color {
+        switch budget.status {
+        case .over, .likelyOver: .orange
+        case .within: Lune.lagoon
+        default: Lune.accent
+        }
+    }
+
+    @ViewBuilder private var statusLabel: some View {
+        let pending = budget.unknown.count + budget.taxesPending.count
+        switch budget.status {
+        case .within:
+            Label("Within budget: every item has a checked price", systemImage: "checkmark.circle.fill")
+                .font(.caption.weight(.semibold)).foregroundStyle(Lune.lagoon)
+        case .over, .likelyOver:
+            if let gap = budget.gap {
+                Label(budget.status == .over ? String(localized: "\(AIFormat.money(-gap, budget.currency)) over budget")
+                                             : String(localized: "About \(AIFormat.money(-gap, budget.currency)) over budget (some prices not re-checked)"),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+            }
+        case .withinSoFar:
+            Label(String(localized: "Priced items fit, but \(pending) item(s) are still pending, so the full cost isn't known yet"),
+                  systemImage: "hourglass")
+                .font(.caption.weight(.semibold)).foregroundStyle(Lune.accent)
+        case .undetermined, .noBudget:
+            EmptyView()
         }
     }
 }

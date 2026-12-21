@@ -77,45 +77,38 @@ def dedupe(offers: list[OfferData]) -> list[OfferData]:
     return [best[k] for k in order]
 
 
-def airport_transfer_estimate(iata: str, city_lat: float, city_lon: float) -> dict[str, Any] | None:
-    """Estimated time/cost from an airport to the city centre, for total-cost comparison. Clearly an estimate:
-    public transport ≈ €0.15/km (min €4), 1.3× detour at ~45 km/h average incl. waiting."""
+def airport_access(iata: str, city_lat: float, city_lon: float) -> dict[str, Any] | None:
+    """Distance and approximate travel time from an airport to the destination centre.
+
+    A planning estimate of *time only* (1.3× detour at ~45 km/h incl. waiting), used to compare airports such as
+    Ciampino vs Fiumicino. It carries no price: transfer fares are only shown when a provider returns them.
+    """
     airport = airports.get(iata)
     if airport is None:
         return None
-    km = haversine_m(airport.lat, airport.lon, city_lat, city_lon) / 1000
-    road_km = km * 1.3
-    return {
-        "airport": iata,
-        "km": round(road_km, 1),
-        "minutes": round(road_km / 45 * 60 + 10),
-        "cost_per_person": round(max(4.0, road_km * 0.15), 2),
-        "currency": "EUR",
-        "verification": "estimate",
-        "basis": "Distance-based estimate (public transport ≈ €0.15/km, minimum €4)",
-    }
+    road_km = haversine_m(airport.lat, airport.lon, city_lat, city_lon) / 1000 * 1.3
+    return {"airport": iata, "km": round(road_km, 1), "minutes": round(road_km / 45 * 60 + 10),
+            "verification": "estimate", "basis": "Distance-based time estimate; no fare"}
 
 
-def flight_total_cost(offer: OfferData, city_lat: float | None, city_lon: float | None, party: int) -> dict[str, Any]:
-    """Ticket price + estimated ground transfers at both ends of the outbound and return slices."""
-    if offer.price_total is None or city_lat is None or city_lon is None:
+def flight_access(offer: OfferData, city_lat: float | None, city_lon: float | None) -> dict[str, Any]:
+    """Airport ↔ destination access for the outbound arrival and the return departure (time estimates only)."""
+    if city_lat is None or city_lon is None:
         return {}
     slices = offer.data.get("slices", [])
-    transfers = []
-    if slices:
-        arrival = airport_transfer_estimate(slices[0]["destination"], city_lat, city_lon)
-        if arrival:
-            transfers.append(arrival)
-        if len(slices) > 1:
-            departure = airport_transfer_estimate(slices[1]["origin"], city_lat, city_lon)
-            if departure:
-                transfers.append(departure)
-    extra = sum(Decimal(str(t["cost_per_person"])) for t in transfers) * party
-    return {
-        "ticket": float(offer.price_total),
-        "transfers_estimate": float(extra),
-        "total_estimate": float(offer.price_total + extra),
-        "transfer_minutes": sum(t["minutes"] for t in transfers),
-        "transfers": transfers,
-        "currency_note": "Transfer estimate in EUR" if offer.currency != "EUR" else None,
-    }
+    if not slices:
+        return {}
+    ends = [airport_access(slices[0]["destination"], city_lat, city_lon)]
+    if len(slices) > 1:
+        ends.append(airport_access(slices[1]["origin"], city_lat, city_lon))
+    ends = [e for e in ends if e]
+    return {"transfers": ends, "minutes": sum(e["minutes"] for e in ends)} if ends else {}
+
+
+def planning_transfer_estimate(access: dict[str, Any], party: int) -> dict[str, Any] | None:
+    """Orientative transfer cost, only when the user asks for planning estimates. Never part of a price or total."""
+    if not access.get("transfers"):
+        return None
+    per_person = sum(max(4.0, t["km"] * 0.15) for t in access["transfers"])
+    return {"amount": round(per_person * party, 2), "currency": "EUR", "verification": "estimate",
+            "basis": "Orientative public-transport estimate (≈ €0.15/km, minimum €4 per trip); not a fare"}

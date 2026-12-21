@@ -128,6 +128,21 @@ struct VerificationBadge: View {
     }
 }
 
+/// Badge for a server-built evidence level ("Price checked", "Reported price", "Seen on site", "Expired"…).
+struct EvidenceBadge: View {
+    let level: EvidenceLevel
+
+    var body: some View {
+        Label { Text(level.label) } icon: { Image(systemName: level.symbol) }
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .foregroundStyle(level.color)
+            .background(level.color.opacity(0.14), in: .capsule)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(level.label))
+    }
+}
+
 struct Pill: View {
     let text: LocalizedStringKey
     var systemImage: String? = nil

@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     # Live flight fares (self-serve key, free tier): https://ignav.com
     ignav_api_key: SecretStr | None = None
     ignav_base_url: str = "https://ignav.com/api"
+    ignav_quota_limit: int = 1000  # free tier; raise it if you buy more requests
+    ignav_quota_period: str = "lifetime"  # lifetime | month | day
+    ignav_quota_reserve: int = 50  # kept for user-initiated re-checks before booking
+    ignav_job_limit: int = 12  # max Ignav requests one research job may spend
+    # Comma-separated provider ids switched off without a deploy (e.g. "xotelo,overpass").
+    disabled_providers: str = ""
     # Keyless hotel rates from booking sites via Tripadvisor meta-search (no SLA on the free endpoints)
     xotelo_enabled: bool = True
     xotelo_base_url: str = "https://data.xotelo.com/api"
