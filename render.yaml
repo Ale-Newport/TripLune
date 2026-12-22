@@ -46,6 +46,20 @@ services:
         sync: false
       - key: TRIPLUNE_DUFFEL_ACCESS_TOKEN
         sync: false
+      - key: TRIPLUNE_LITEAPI_KEY
+        sync: false
+      - key: TRIPLUNE_VIATOR_API_KEY
+        sync: false
+      - key: TRIPLUNE_VIATOR_BASE_URL       # https://api.viator.com/partner for production keys
+        sync: false
+      - key: TRIPLUNE_APNS_KEY_ID
+        sync: false
+      - key: TRIPLUNE_APNS_TEAM_ID
+        value: SM3MGV3PY8
+      - key: TRIPLUNE_APNS_PRIVATE_KEY      # the .p8 file on one line, newlines written as \n
+        sync: false
+      - key: TRIPLUNE_APNS_USE_SANDBOX      # true for Xcode/debug builds, false for TestFlight and the App Store
+        value: "false"
       - key: TRIPLUNE_STUDIO_HANDLES
         sync: false
   - type: worker

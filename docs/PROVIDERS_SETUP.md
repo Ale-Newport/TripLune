@@ -1,5 +1,8 @@
 # Configuración de proveedores e IA
 
+> **Atajo:** `scripts/setup_keys.sh` te guía por Duffel, LiteAPI, Viator, OpenAI, APNs y el entorno «live» de
+> GitHub: abre cada web, comprueba cada clave con el proveedor y la guarda en `backend/.env` sin mostrarla.
+
 Todas las credenciales van en `backend/.env` (ignorado por Git; plantilla en `backend/.env.example`) o en el gestor de
 secretos del entorno de producción. Cada adaptador informa «not configured» cuando falta su clave y la app lo muestra;
 nada falla en cascada. Comprueba el estado con `GET /v1/providers` (requiere sesión).

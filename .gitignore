@@ -2,6 +2,8 @@
 .env
 *.env.local
 backend/.env
+# Values for the hosted backend collected by scripts/setup_keys.sh --cloud (pasted into Render)
+backend/.env.production
 **/secrets/
 *.p8
 *.p12

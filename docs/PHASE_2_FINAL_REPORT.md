@@ -135,6 +135,10 @@ de 6,3" en [app-store/](app-store/LISTING.md); pasos exactos en [TESTFLIGHT.md](
 
 Ninguna de estas cuentas se ha creado ni contratado. Para cada una: qué hacer y qué alternativa hay mientras tanto.
 
+**La forma más fácil:** `scripts/setup_keys.sh` abre cada web, te dice qué copiar, pide la clave oculta, la
+comprueba con el proveedor y la guarda en `backend/.env` (puntos 1–4, 7 y 8). Con `--cloud` hace también los
+puntos 5 y la parte de servidor del 6 (valores en `backend/.env.production`, ignorado por Git).
+
 | # | Qué | Pasos | Alternativa mientras tanto |
 |---|---|---|---|
 | 1 | **Token de prueba de Duffel** (gratis) | dashboard.duffel.com/join → seguir en modo test → *Developers → Access tokens* → token **test** → `TRIPLUNE_DUFFEL_ACCESS_TOKEN=duffel_test_…` en `backend/.env` | Reserva asistida en la web de la aerolínea (nivel 4) |

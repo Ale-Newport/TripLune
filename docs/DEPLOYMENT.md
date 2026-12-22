@@ -26,6 +26,9 @@ built locally (Docker Desktop was not running); Render builds it from `backend/D
 
 ## Steps (you)
 
+Shortcut: `scripts/setup_keys.sh --cloud` walks through steps 1–5 and checks each value (database connection,
+Redis PING, an R2 upload/download/delete, `/health`). Values go to `backend/.env.production` (git-ignored).
+
 1. **Neon** — create a project in `eu-central-1`, database `triplune`. Copy the **pooled** connection string and
    change the scheme to `postgresql+asyncpg://`.
 2. **Redis** — Upstash database in `eu-central-1` (copy the `rediss://` URL), or add a Render Key Value instance.
