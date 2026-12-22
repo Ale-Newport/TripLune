@@ -116,19 +116,45 @@ jobs:
           if [ -z "$UDID" ]; then xcrun simctl list; exit 1; fi
           xcrun simctl bootstatus "$UDID" -b
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-      # UI tests that need a running backend (AssistantFlowTests) and the on-demand ScreenshotTests skip themselves.
-      - name: Unit and UI tests
+      - name: Build for testing
         run: |
-          xcodebuild test \
-            -project TripLune.xcodeproj \
-            -scheme TripLune \
-            -destination "id=$SIM_UDID" \
-            -derivedDataPath build/dd \
-            -resultBundlePath build/TestResults.xcresult
+          xcodebuild build-for-testing -project TripLune.xcodeproj -scheme TripLune \
+            -destination "id=$SIM_UDID" -derivedDataPath build/dd
+      - name: Unit tests
+        run: |
+          xcodebuild test-without-building -project TripLune.xcodeproj -scheme TripLune \
+            -destination "id=$SIM_UDID" -derivedDataPath build/dd -only-testing:TripLuneTests \
+            -resultBundlePath build/UnitResults.xcresult
+      # UI tests that need a running backend (AssistantFlowTests) and the on-demand ScreenshotTests skip themselves.
+      # On hosted runners the UI test runner sometimes times out at start-up, before any test runs ("Timed out
+      # waiting for AX loaded notification"). Only that error gets one retry on a rebooted simulator; a failing
+      # test fails the job straight away.
+      - name: UI tests
+        run: |
+          for attempt in 1 2; do
+            rm -rf build/UIResults.xcresult
+            set +e
+            xcodebuild test-without-building -project TripLune.xcodeproj -scheme TripLune \
+              -destination "id=$SIM_UDID" -derivedDataPath build/dd -only-testing:TripLuneUITests \
+              -resultBundlePath build/UIResults.xcresult 2>&1 | tee "build/ui-tests-$attempt.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if [ "$attempt" -eq 1 ] && grep -qE "failed to initialize for UI testing|Timed out waiting for AX loaded" "build/ui-tests-$attempt.log"; then
+              echo "::warning::The UI test runner did not start; rebooting the simulator and retrying once."
+              xcrun simctl shutdown "$SIM_UDID" || true
+              xcrun simctl bootstatus "$SIM_UDID" -b
+              continue
+            fi
+            exit "$status"
+          done
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: ios-test-results
-          path: ios/build/TestResults.xcresult
+          path: |
+            ios/build/UnitResults.xcresult
+            ios/build/UIResults.xcresult
+            ios/build/ui-tests-*.log
           retention-days: 7
