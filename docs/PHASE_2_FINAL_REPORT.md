@@ -14,8 +14,11 @@ aparece como «real», no se ha comprobado con un servicio real.
 | **P** | Implementado en parte o con cobertura limitada |
 | **B** | Bloqueado: falta una cuenta, clave o aprobación externa |
 
-> **Sandbox (S): ninguna integración ha podido probarse en sandbox en esta sesión.** Duffel, LiteAPI y Viator
-> necesitan claves que no existen todavía (ver §7).
+> **Actualización 23 dic 2026 (con tus claves):** reservas de prueba verificadas en el sandbox de **Duffel** (vuelo) y
+> **LiteAPI** (hotel, reservado y cancelado), y primera llamada real a **OpenAI**. Los precios de un sandbox **no son
+> reales** (Duffel: en modo test no hay precios realistas), así que ahora llevan el nivel `sandbox`, se muestran como
+> «Precio de prueba» y nunca entran en un presupuesto ni en una propuesta. Viator y la clave `.p8` de APNs siguen
+> pendientes (ver §7). Detalle en [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md).
 
 ## 1. Qué ha cambiado
 
@@ -27,7 +30,7 @@ aparece como «real», no se ha comprobado con un servicio real.
 | **Agente investigador** | Fechas flexibles, aeropuertos cercanos comparados por precio y tiempo hasta el destino, traslados aeropuerto↔ciudad con horarios reales, noches por parada pedidas por el usuario («esquiar dos días en Laax»), rangos de fechas en español e inglés. | R |
 | **Optimizador** | Propuestas «mejor relación», «más barata», «más cómoda» y «menos tiempo de viaje» (se fusionan si coinciden); se puede crear el viaje desde cualquiera. | R (sobre precios reales) |
 | **Tareas en segundo plano** | Persistentes, con progreso real por SSE reanudable, cancelación, notificación «investigación lista» y **reanudación automática** de tareas que un reinicio dejó a medias (nuevo). | M (tests) + R (ejecuciones locales) |
-| **Motor de reservas** | Clave de idempotencia por intento, estados `started / succeeded / rejected / uncertain`, nunca reintenta un resultado incierto, checkout multi-reserva ordenado por riesgo con opciones ante fallo parcial. | **M** — Duffel simulado (ver [BOOKING_ENGINE.md](BOOKING_ENGINE.md)) |
+| **Motor de reservas** | Clave de idempotencia por intento, estados `started / succeeded / rejected / uncertain`, nunca reintenta un resultado incierto, checkout multi-reserva ordenado por riesgo con opciones ante fallo parcial. | **S** — Duffel y LiteAPI en sandbox (reintento con la misma clave = una sola reserva); fallos y recuperación **M** (ver [BOOKING_ENGINE.md](BOOKING_ENGINE.md)) |
 | **Rediseño «Modern Travel Journal»** | Paleta cálida (papel, tinta, terracota, laguna, salvia, oro), títulos serif, botones sólidos en el contenido y Liquid Glass solo en barras y controles flotantes, temas por destino (CH, IT, JP, GR, MA, PT, ES, FR curados y regla de contraste para el resto), icono definitivo. | R (capturas revisadas a ojo) |
 | **Developer Studio** | API `/v1/studio` y pantalla en Perfil: niveles de proveedor, salud, cuotas y últimas ejecuciones, sin tokens ni datos personales. | R (local) |
 | **Infraestructura fuera del Mac** | Conexiones seguras para Neon (pooler), almacenamiento R2/S3 con firma SigV4 propia, `render.yaml` (API + worker), Dockerfile, polling moderado para Upstash. | **P** — configurado y probado en local; **no desplegado** (ver §7) |
@@ -64,9 +67,9 @@ En esos huecos no inventa cifras: lo dice y abre la búsqueda exacta.
 | Capacidad | Estado | Nota |
 |---|---|---|
 | Vuelos: tarifas, aeropuertos alternativos, fechas flexibles, multidestino | **R** | Ignav |
-| Vuelos: reserva | **M · B** | Duffel simulado; falta token de prueba |
+| Vuelos: reserva | **S** | Duffel en modo test: pedido de prueba por la API completa (buscar → recomprobar → confirmar → reintento sin duplicar). Reserva real: necesita Duffel Payments y acuerdo comercial |
 | Hoteles: tarifas por web | **R · P** | Xotelo; sin cobertura en pueblos pequeños (Laax) |
-| Hoteles: reserva | **B** | LiteAPI sin clave |
+| Hoteles: reserva | **S** | LiteAPI sandbox: prebook → reserva simulada → cancelación; trazable por `clientReference`. En sandbox los precios no son reales, así que Laax sigue sin precio real hasta tener clave de producción |
 | Apartamentos | **—** | Sin fuente autorizada; solo enlaces |
 | Trenes/buses: horarios | **R** | Transitous (uso de desarrollo; en producción, MOTIS propio) |
 | Trenes/buses: tarifas | **—** | Sin integración autorizada |
@@ -77,7 +80,7 @@ En esos huecos no inventa cifras: lo dice y abre la búsqueda exacta.
 | Clima, divisas, avisos oficiales | **R** | Open-Meteo, BCE, GOV.UK |
 | Seguimiento de vuelos | **—** | Sin fuente licenciada; no se simula |
 | Lectura de precios en el navegador de la app | **M** | Solo páginas sintéticas; cada web necesita revisión de condiciones |
-| Asistente con OpenAI | **M · B** | Bucle de herramientas simulado; sin clave, ninguna llamada real |
+| Asistente con OpenAI | **R** | Modo gestionado con tu clave: el viaje a Suiza en 20 s por 0,0006 $; respuesta estructurada verificada en live test |
 | Componentes visuales de IA | **R** | Nuevos: comparación de aeropuertos, calendario de fechas flexibles, propuestas, presupuesto honesto |
 | Travel Canvas interactivo (§14) | **—** | **No implementado en esta sesión** |
 | Hoy / durante el viaje (§15) | **P** | Panel Hoy existente, rediseñado; sin funciones nuevas |
@@ -141,20 +144,21 @@ puntos 5 y la parte de servidor del 6 (valores en `backend/.env.production`, ign
 
 | # | Qué | Pasos | Alternativa mientras tanto |
 |---|---|---|---|
-| 1 | **Token de prueba de Duffel** (gratis) | dashboard.duffel.com/join → seguir en modo test → *Developers → Access tokens* → token **test** → `TRIPLUNE_DUFFEL_ACCESS_TOKEN=duffel_test_…` en `backend/.env` | Reserva asistida en la web de la aerolínea (nivel 4) |
-| 2 | **Clave sandbox de LiteAPI** (gratis), o permiso para usar la clave pública de su documentación | dashboard.liteapi.travel → registro → copiar la clave **sandbox** → `TRIPLUNE_LITEAPI_KEY` | Precios Xotelo + enlace exacto |
+| 1 | ✅ **Token de prueba de Duffel** (gratis) — hecho | dashboard.duffel.com/join → seguir en modo test → *Developers → Access tokens* → token **test** → `TRIPLUNE_DUFFEL_ACCESS_TOKEN=duffel_test_…` en `backend/.env` | Reserva asistida en la web de la aerolínea (nivel 4) |
+| 2 | ✅ **Clave sandbox de LiteAPI** (gratis) — hecho. Siguiente paso para precios reales: clave de producción | dashboard.liteapi.travel → registro → copiar la clave **sandbox** → `TRIPLUNE_LITEAPI_KEY` | Precios Xotelo + enlace exacto |
 | 3 | **Clave de afiliado de Viator** (aprobación de Viator) | partnerresources.viator.com → alta de afiliado → *Tools → Affiliate API* → generar clave → `TRIPLUNE_VIATOR_API_KEY` | Actividades de OSM/Wikipedia sin precio + enlaces |
-| 4 | **Clave de API de OpenAI** (de pago por uso) | platform.openai.com → *API keys* → clave de proyecto con límite mensual → `TRIPLUNE_OPENAI_API_KEY`; o desde la app, Perfil → IA (se guarda cifrada) | Modo manual con el intérprete de reglas (español e inglés) |
+| 4 | ✅ **Clave de API de OpenAI** (de pago por uso) — hecho | platform.openai.com → *API keys* → clave de proyecto con límite mensual → `TRIPLUNE_OPENAI_API_KEY`; o desde la app, Perfil → IA (se guarda cifrada) | Modo manual con el intérprete de reglas (español e inglés) |
 | 5 | **Cuentas de alojamiento**: Neon (Postgres), Upstash (Redis), Cloudflare R2, Render | Pasos en [DEPLOYMENT.md](DEPLOYMENT.md); los planes gratuitos bastan para TestFlight | Backend en el Mac (`make api`) |
 | 6 | **App Store Connect**: crear la app y archivar | [TESTFLIGHT.md](TESTFLIGHT.md) §2 (necesita tu sesión de Apple; firmar y subir son pasos tuyos) | Instalar desde Xcode en tu iPhone (§1 de TESTFLIGHT.md) |
-| 7 | **Clave APNs** (.p8) para notificaciones push | developer.apple.com → *Keys* → APNs → `TRIPLUNE_APNS_KEY_ID`, `TRIPLUNE_APNS_TEAM_ID`, `TRIPLUNE_APNS_PRIVATE_KEY` en el backend | Notificaciones locales |
-| 8 | **Secreto de GitHub** para el workflow live | Repo → *Settings → Environments* → crear `live` con revisor → secreto `TRIPLUNE_IGNAV_API_KEY` | Ejecutar `pytest -m live` en local |
+| 7 | **Clave APNs** (.p8) para notificaciones push — Key ID y Team ID guardados; **falta el archivo .p8** (vuelve a ejecutar `scripts/setup_keys.sh` y arrástralo en el paso 6) | developer.apple.com → *Keys* → APNs → `TRIPLUNE_APNS_KEY_ID`, `TRIPLUNE_APNS_TEAM_ID`, `TRIPLUNE_APNS_PRIVATE_KEY` en el backend | Notificaciones locales |
+| 8 | ✅ **Secretos de GitHub** para el workflow live (entorno `live`: Ignav, Duffel, OpenAI) — hecho | Repo → *Settings → Environments* → crear `live` con revisor → secreto `TRIPLUNE_IGNAV_API_KEY` | Ejecutar `pytest -m live` en local |
 | 9 | **URL pública** de soporte y privacidad | Publicar `docs/app-store/PRIVACY_POLICY.md` (p. ej. GitHub Pages) | — (obligatorio para la App Store) |
 
 ## 8. Lo que queda pendiente
 
 - **Travel Canvas (§14)**: no se ha empezado.
-- **Precio de alojamiento en lugares pequeños**: probar LiteAPI (con clave) y Duffel Stays; usar una instancia de
+- **Precio de alojamiento en lugares pequeños**: LiteAPI sí tiene hoteles de Laax, pero el sandbox no da precios reales;
+  hace falta su clave de producción (acuerdo comercial) o Duffel Stays. Además, usar una instancia de
   Overpass propia o estable, porque las públicas fallaron en la prueba de Laax.
 - **Esquí**: buscar un socio con API (agregadores de forfaits o alquiler de material); hasta entonces, solo enlaces.
 - **Tarifas de tren y bus**: Trainline Partner o la API de cada operador (requiere acuerdo).

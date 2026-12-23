@@ -8,7 +8,7 @@ Tests: `backend/tests/test_booking_engine.py`, `backend/tests/test_api.py` (chec
 
 | Path | Providers | Status |
 |---|---|---|
-| Direct booking inside TripLune | Duffel flights (test mode only) | Implemented. Verified only with simulated Duffel responses; no Duffel test token yet. Live-mode orders are refused in code. |
+| Direct booking inside TripLune | Duffel flights (test mode only), LiteAPI hotels (sandbox only) | **Verified in both sandboxes** on 23 Dec 2026 through the full API (see [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md)). Production keys never book from TripLune: Duffel live orders are refused in code, and a LiteAPI production key gets `provider_unavailable` at checkout. Sandbox prices are not real (level `sandbox`). |
 | Assisted checkout (deep link to the exact offer) | Ignav fares, Xotelo hotel sites, Viator, Booking.com search, rail/bus sites | Implemented. The purchase happens on the provider's site; TripLune marks the item `in_progress`, never `confirmed`. |
 | Manual import | Any confirmation email, PDF or screenshot | Implemented. Imported bookings become `confirmed` only with a confirmation code. |
 
@@ -18,7 +18,9 @@ development.
 ## One item
 
 1. **Prepare** — `POST /v1/offers/{id}/checkout/prepare`. The price is checked again with the provider (Duffel offer
-   refresh, Xotelo/Ignav re-check bypassing the cache). Returns a *quote* with the new price, whether it changed,
+   refresh, LiteAPI prebook, Xotelo/Ignav re-check bypassing the cache). Flights ask every passenger as on the
+   passport (`passenger_kind: "passenger"`, with the offer's passenger ids); hotels ask only the lead guest's name and
+   contact (`passenger_kind: "guest"`). Returns a *quote* with the new price, whether it changed,
    expiry, cancellation terms and every seller found.
 2. **Review** — the app shows the exact price, provider, conditions and what happens next. Prices that changed are
    shown side by side and need a new confirmation.
@@ -61,6 +63,13 @@ refused key never turns into a success.
    alternative, keep what is booked, or cancel booked items under each provider's own terms. TripLune never cancels
    anything on its own.
 
+## The provider's reference is saved first
+
+As soon as the provider answers with a booking, its reference (Duffel order id, LiteAPI booking id) is written to the
+attempt before anything else, so a booking can't be lost if storing it then fails; such an attempt stays `started`
+and is never sent again. LiteAPI bookings also carry `clientReference` = the attempt id, so they can be found with
+`GET /bookings?clientReference=…`.
+
 ## Confirmed means confirmed
 
 A trip item is `confirmed` only when a provider returned a confirmation (Duffel order) or the user imported a
@@ -69,7 +78,8 @@ travellers) are never applied by the assistant without the user's approval.
 
 ## Pending
 
-- Real sandbox verification needs a Duffel test token (`TRIPLUNE_DUFFEL_ACCESS_TOKEN=duffel_test_…`).
-- Hotel direct booking needs a LiteAPI sandbox key; activities need Viator Basic or a Headout sandbox key.
+- Real (paid) hotel bookings and real hotel prices need a LiteAPI production key and its payment setup.
+- Cancelling a booking from the app: the LiteAPI call exists (`stays.liteapi_cancel`, used by the live test) but has
+  no screen yet. Activities need Viator Basic or a Headout sandbox key.
 - Duffel Payments (cards) is closed to new customers; live flight sales would need an agreement with Duffel or another
   seller. Until then flights go through assisted checkout.

@@ -21,6 +21,44 @@ at the end so they are never mistaken for live coverage.
 | `test_xotelo_live_hotel_rates` | Xotelo (Tripadvisor rates) | Passed |
 | `test_ignav_live_fares_and_sellers` | Ignav (fares + sellers) | Passed |
 
+## 23 December 2026 — with your Duffel, LiteAPI and OpenAI keys
+
+`uv run pytest -m live -q` → **13 passed** in 36 s (the 10 above plus three new tests). Sandbox prices are not real
+(Duffel's test-mode docs: "you won't see realistic flight schedules or prices"), so the sandbox tests check
+**bookings**, never prices.
+
+| Test | Service | Result |
+|---|---|---|
+| `test_duffel_test_booking_end_to_end` | Duffel **test mode** through TripLune's API | Passed: search BCN → ZRH → fare labelled `sandbox` (no price in its evidence) → re-check → confirm with the offer's passenger id → **test order** (`ord_…`, booking reference) → same request again returns the same booking |
+| `test_liteapi_sandbox_booking_end_to_end` | LiteAPI **sandbox** through TripLune's API | Passed: Zürich rooms labelled `sandbox` → prebook (held price) → confirm with the lead guest's name and contact → **simulated booking**, found again by `clientReference` = attempt id → same request again returns the same booking → **cancelled** |
+| `test_openai_responses_structured_answer` | OpenAI Responses API, fast model, strict JSON schema | Passed |
+
+**Your Switzerland example in AI mode** (managed key, API on the Mac, 18–21 Feb 2027, 2 people, < €1,500): answer
+in **20 s**, AI cost **$0.0006** (6,766 input / 386 output tokens). Flights and two nights at Hotel Alexander in
+Zürich: **€563 checked**. It listed what is still unverified (hotel near the slopes, transport to Laax, ski passes)
+and flagged a real problem: the return flight leaves Zürich on the morning of the 21st while the last night is in
+Laax. The 13 sandbox results (5 Duffel fares, 8 LiteAPI Laax rooms) were shown as "Test price" and **none entered the
+plan or the budget**. The job ended `partial` only because Xotelo has no Tripadvisor entry for Laax.
+
+**Bugs the real keys exposed (all fixed and covered by offline tests in `tests/test_sandbox_booking.py`):**
+
+1. Duffel test-mode fares were marked `live` and would have been mixed with Ignav's real fares in plans and
+   budgets. Now: evidence level `sandbox`, never priced, kept out of proposals, budgets and the AI's list of known
+   amounts; the AI is told they are not real.
+2. Duffel offers didn't keep their passenger ids, so every in-app order would have been refused. The simulated
+   tests had hard-coded the id.
+3. LiteAPI rate ids are over 1,000 characters; `offers.external_id` was 255, so any search with LiteAPI on failed
+   to save. Migration `f3a9c1e5b7d2` makes it `text`.
+4. LiteAPI rooms had no re-check and no checkout path (the "book" link was empty). Added prebook, sandbox booking,
+   cancellation and a guest-only form in the app (name and contact; no passport fields).
+5. Hotel bookings were saved without a time zone. They are now stored as the start of each day in the stop's time
+   zone, with `dates_only` set: no check-in hour is invented.
+6. The provider's reference is now saved the moment it answers, so a booking is never lost if storing it fails.
+   Two LiteAPI sandbox bookings from failed runs before this fix were left uncancelled (simulated, nothing charged);
+   LiteAPI can only list bookings by guest or `clientReference`, which TripLune now always sends.
+
+Ignav: the AI run used 6 of its 12 per-job requests; estimated lifetime use now about **35 of 1,000**.
+
 ## Real end-to-end runs through the app
 
 | Run | What happened | Evidence |
@@ -40,10 +78,10 @@ re-checks; one research job may spend at most 12.
 
 | Area | How it is tested | Why not live |
 |---|---|---|
-| Duffel search, refresh and test-mode orders | Simulated Duffel responses (respx) incl. idempotency, timeouts, refusals | No Duffel test token |
-| LiteAPI hotel booking | Not exercised | No sandbox key (or permission to use the vendor's shared key) |
-| Viator activities | Simulated responses | No key |
-| OpenAI (AI mode) | Simulated tool loop | No API key |
+| Duffel and LiteAPI **real** bookings | Sandbox only (see above); timeouts, refusals and uncertain outcomes are simulated | Real orders need payment setup and commercial agreements |
+| Real hotel prices from LiteAPI | Sandbox prices are not real | Needs a production key |
+| Viator activities | Simulated responses | No key yet (affiliate approval) |
+| Push notifications (APNs) | Signing checked with a throwaway key | The `.p8` file wasn't saved by the key wizard |
 | Live-price reading in the in-app browser | Synthetic fixture page in a UI test | Real sites need a per-site terms review before automated reading |
 | R2 storage | SigV4 checked against AWS's published example; request flow simulated | No bucket yet |
 | Push, Wallet, Siri, widgets, Live Activities on a device | Built; not run on a physical iPhone | Needs the Apple Developer account and a device |

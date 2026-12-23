@@ -32,10 +32,16 @@ cifras que escriba sin referencia se marcan como «sin verificar» (`flagged_amo
 De más a menos fuerte: `booked` → `quote_confirmed` → `availability_verified` → `price_checked` → `price_reported` →
 `observed` → `no_price`. Estados negativos: `expired`, `unavailable`. `planning_estimate` no es un precio comercial.
 
+`sandbox` (entre `observed` y `no_price`) marca resultados del **entorno de pruebas** de un proveedor (Duffel en modo
+test, LiteAPI con clave `sand_`). Sus precios y disponibilidad **no son reales**: la evidencia no lleva precio, nunca
+entran en presupuestos, propuestas ni en las cifras «conocidas» que el control de importes acepta del modelo, y la
+app los muestra como «Precio de prueba». Sirven solo para probar el flujo de reserva.
+
 | Fuente | Nivel |
 |---|---|
-| Duffel / LiteAPI devuelven la oferta como reservable | `availability_verified` |
-| Re-cotización antes de reservar (Duffel) | `quote_confirmed` |
+| Duffel / LiteAPI en modo test o sandbox | `sandbox` (nunca un precio) |
+| Duffel / LiteAPI en producción devuelven la oferta como reservable | `availability_verified` |
+| Re-cotización antes de reservar (Duffel; prebook de LiteAPI) | `quote_confirmed` |
 | Ignav con estado `verified`, Xotelo, Viator tras comprobar fecha | `price_checked` (Viator: `availability_verified`) |
 | Ignav `unverified` u otra caché de un comparador | `price_reported` |
 | Leído en la web del vendedor dentro de la app | `observed` |

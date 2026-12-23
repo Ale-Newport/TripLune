@@ -7,8 +7,10 @@ os.environ.setdefault("TRIPLUNE_DATABASE_URL", "postgresql+asyncpg://localhost/t
 os.environ.setdefault("TRIPLUNE_ENCRYPTION_KEYS", "RODjwiaR7aVNTeahTrFkWTAkZ1WuARffeU8Jl8RNJeg=")
 os.environ.setdefault("TRIPLUNE_JOB_RUNNER", "inline")
 os.environ.setdefault("TRIPLUNE_STORAGE_DIR", "/tmp/triplune-test-storage")
-for key in ("TRIPLUNE_DUFFEL_ACCESS_TOKEN", "TRIPLUNE_VIATOR_API_KEY", "TRIPLUNE_LITEAPI_KEY", "TRIPLUNE_OPENAI_API_KEY"):
-    os.environ.pop(key, None)
+# Offline tests never see provider keys. Live runs get them back (GitHub's "live" workflow passes them as env vars).
+_PROVIDER_KEYS = {key: os.environ.pop(key) for key in ("TRIPLUNE_DUFFEL_ACCESS_TOKEN", "TRIPLUNE_VIATOR_API_KEY",
+                                                        "TRIPLUNE_LITEAPI_KEY", "TRIPLUNE_OPENAI_API_KEY")
+                  if key in os.environ}
 
 import fakeredis.aioredis  # noqa: E402
 import httpx  # noqa: E402
@@ -27,6 +29,7 @@ def pytest_configure(config):
     """`-m live` runs against real providers, so it may use the keys in the developer's .env."""
     expr = config.getoption("markexpr") or ""
     if "live" in expr and "not live" not in expr:
+        os.environ.update(_PROVIDER_KEYS)
         os.environ["TRIPLUNE_TEST_READ_ENV_FILE"] = "1"
         get_settings.cache_clear()
 

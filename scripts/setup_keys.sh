@@ -400,7 +400,7 @@ else skip "APNs"; fi
 # ── 7 ─────────────────────────────────────────────────────────────────────
 stage "GitHub · entorno «live» para las pruebas con servicios reales"
 say "El workflow «Live provider tests» solo se lanza a mano y lee las claves del entorno live de GitHub."
-say "Este paso crea ese entorno (tú apruebas cada ejecución) y copia allí Ignav, Duffel y OpenAI."
+say "Este paso crea ese entorno (tú apruebas cada ejecución) y copia allí Ignav, Duffel, LiteAPI y OpenAI."
 if ! gh auth status >/dev/null 2>&1; then
   skip "GitHub: inicia sesión con «gh auth login» y vuelve a ejecutar el asistente"
 elif confirm "¿Crear o actualizar el entorno live en $REPO con esas claves como secretos?"; then
@@ -413,7 +413,7 @@ elif confirm "¿Crear o actualizar el entorno live en $REPO con esas claves como
   else
     warn "No he podido crear el entorno live."
   fi
-  for name in TRIPLUNE_IGNAV_API_KEY TRIPLUNE_DUFFEL_ACCESS_TOKEN TRIPLUNE_OPENAI_API_KEY; do
+  for name in TRIPLUNE_IGNAV_API_KEY TRIPLUNE_DUFFEL_ACCESS_TOKEN TRIPLUNE_LITEAPI_KEY TRIPLUNE_OPENAI_API_KEY; do
     value=$(key_from_local "$name")
     if [[ -z "$value" ]]; then note "  — $name no está guardada; se omite"; continue; fi
     if printf '%s' "$value" | gh secret set "$name" --env live --repo "$REPO" >/dev/null 2>&1; then

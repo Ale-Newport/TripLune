@@ -22,14 +22,14 @@ nada falla en cascada. Comprueba el estado con `GET /v1/providers` (requiere ses
 | **Xotelo (tarifas de Tripadvisor)** | **Hoteles con precio real** por web de reservas (Booking.com, Agoda, Trip.com, Expedia, web del hotel…), disponibilidad y calendario de precios | Sin clave; sin SLA en los endpoints gratuitos (plan de pago en RapidAPI) | ✅ Implementado y **probado en vivo** (Lisboa: 12 hoteles con 3–4 webs cada uno; investigación real con presupuesto de alojamiento) |
 | **Ignav** | **Vuelos con tarifa en vivo** (aerolíneas y agencias), fechas más baratas, dónde comprar cada itinerario | Clave self-serve gratuita (1.000 peticiones) | ✅ **Probado en vivo** (08-12-2026, con tu clave): tarifas, total del grupo, vendedores y enlace directo a la aerolínea |
 | **«Ver precios en vivo» en la app** | Precios de **cualquier web** (Google Flights, Skyscanner, Booking.com, Airbnb, GetYourGuide, Trainline…) que el usuario abre dentro de TripLune | Sin clave: lee lo que el usuario ve en pantalla | ✅ Implementado; **probado con páginas sintéticas** en el simulador (no se ha automatizado ninguna web real). Pruébalo tú en webs reales |
-| **Duffel** | Vuelos con precio en vivo, re-precio, reserva (modo test) | Clave self-serve | ⚠️ Implementado y probado con respuestas simuladas con la forma documentada; **sin probar contra la API real** (falta token) |
+| **Duffel** | Re-precio y reserva (modo test) | Clave self-serve | ✅ **Reserva de prueba verificada** (23-12-2026, con tu token test). En modo test los precios **no son reales**: se muestran como «Precio de prueba» y nunca cuentan en el presupuesto |
 | **Viator Partner API** | Experiencias con precio «desde»; disponibilidad | Afiliado (Basic self-serve; Full requiere aprobación) | ⚠️ Implementado; sin probar en vivo (falta clave) |
-| **LiteAPI** | Hoteles con tarifas en vivo | Sandbox self-serve | ⚠️ Implementado; sin probar en vivo (falta clave) |
+| **LiteAPI** | Hoteles: prebook, reserva y cancelación | Sandbox self-serve | ✅ **Reserva simulada y cancelación verificadas** (23-12-2026, con tu clave sandbox). Precios de sandbox **no reales**; para precios reales hace falta clave de producción |
 | **Booking.com Demand API** | Alojamiento | Requiere aprobación comercial | 🔒 Contrato preparado, desactivado |
 | **GetYourGuide Partner API** | Experiencias | Requiere aprobación | 🔒 Enlace de búsqueda mientras tanto |
 | **Google Flights / Airbnb / Skyscanner / Booking.com web** | — | Sin API pública; sus términos prohíben automatizar | 🚫 El servidor nunca las consulta. El usuario las abre dentro de la app y TripLune lee los precios que ya tiene en pantalla (ver §2.1) |
 | **Amadeus Self-Service** | — | Cerrado el 17-07-2026 | 🚫 |
-| **OpenAI Responses API** | Orquestador | Clave de la app o del usuario | ⚠️ Implementado y probado con un proveedor guionizado; **sin llamada real** (no había clave) |
+| **OpenAI Responses API** | Orquestador | Clave de la app o del usuario | ✅ **Probado en vivo** (23-12-2026, con tu clave): el viaje a Suiza en modo gestionado por 0,0006 $ |
 | **Sign in with ChatGPT** | Uso del plan ChatGPT del usuario | Open-source/local: autoservicio; comercial: lista de espera | ⚠️ Implementado en el dispositivo como *preview*; sin probar extremo a extremo (requiere cuenta ChatGPT y no está documentado para iOS) |
 | **APNs** | Notificaciones push del servidor | Clave .p8 del programa de desarrolladores | ⚠️ Implementado; sin clave. Las notificaciones locales del itinerario funcionan sin servidor |
 

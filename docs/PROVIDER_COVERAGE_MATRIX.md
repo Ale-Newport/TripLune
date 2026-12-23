@@ -17,7 +17,7 @@ or authorised search API · 3 authorised autonomous browsing · 4 assisted check
 | Source | Tier | What it gives | Price evidence | Verified |
 |---|---|---|---|---|
 | Ignav | 2 | One-way, round trip, multi-city, cabins, nearby airports (agent picks ≤ 3 pairs), cheapest-date calendar (≤ 31-day windows), sellers with booking links, re-check | `price_reported` (group total for all passengers); re-check before checkout | **R** (live test + real plans; quota tracked: 1,000 lifetime, 50 kept for re-checks, ≤ 12 per job) |
-| Duffel | 1 | Search, offer refresh, test-mode orders | `quote_confirmed` after refresh | **M** — no test token yet (**B**) |
+| Duffel | 1 | Search, offer refresh, test-mode orders | `sandbox` in test mode (prices not real); `quote_confirmed` after refresh with a live token | **S** — test order through the API (23 Dec) |
 | Search links (Google Flights, Skyscanner, airline sites) | 4 | Exact search opened in the in-app browser | `observed` when the user reads prices from the page they opened | **P** — parser tested on synthetic pages only |
 | Bags | — | Included bags from Ignav/Duffel when the provider sends them; otherwise "unknown", never assumed | — | **R** for Ignav fields present |
 
@@ -27,7 +27,7 @@ or authorised search API · 3 authorised autonomous browsing · 4 assisted check
 |---|---|---|---|---|
 | Xotelo (Tripadvisor rates) | 2 | Per-site rates (Booking.com, Expedia, Agoda…) for properties Tripadvisor covers; taxes shown when listed | `price_reported`; per-night × nights × rooms computed and labelled; cached prices keep their real fetch time | **R** (live test); coverage gaps in small towns |
 | OSM / Overpass | 2 | Finds hotels, guesthouses, huts in small towns where Xotelo has nothing | `no_price` (link to the property or a search) | **R** |
-| LiteAPI | 1 | Hotel search → prebook → book | `quote_confirmed` | **B** — needs your sandbox key (or permission to use the vendor's shared sandbox key) |
+| LiteAPI | 1 | Hotel search → prebook → book → cancel | `sandbox` with a sandbox key (prices not real); `quote_confirmed` after prebook with a production key | **S** — simulated booking and cancellation (23 Dec); real prices need a production key |
 | Booking.com search link | 4 | Exact search in the in-app browser | `observed` from the page | **P** |
 
 ## Ground transport
@@ -54,7 +54,8 @@ or authorised search API · 3 authorised autonomous browsing · 4 assisted check
 
 | Path | Verified |
 |---|---|
-| Duffel test orders with idempotency, uncertain/rejected handling, multi-item checkout | **M** (simulated Duffel) — see [BOOKING_ENGINE.md](BOOKING_ENGINE.md) |
+| Duffel test orders and LiteAPI sandbox bookings, retry with the same key = one booking | **S** — see [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md) |
+| Uncertain/rejected handling, multi-item checkout, partial failure | **M** (simulated) — see [BOOKING_ENGINE.md](BOOKING_ENGINE.md) |
 | Assisted checkout (provider page, item `in_progress`) | **R** (link flow, no purchase made) |
 | Manual import of confirmations (email, PDF, screenshot) | **R** (parser on real-format samples) |
 
