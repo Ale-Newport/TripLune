@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     viator_base_url: str = "https://api.sandbox.viator.com/partner"
     liteapi_key: SecretStr | None = None
     liteapi_base_url: str = "https://api.liteapi.travel/v3.0"
+    liteapi_book_url: str = "https://book.liteapi.travel/v3.0"
     booking_demand_token: SecretStr | None = None
     booking_demand_affiliate_id: str | None = None
     getyourguide_api_key: SecretStr | None = None

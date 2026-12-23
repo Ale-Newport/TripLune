@@ -154,6 +154,9 @@ def normalize_offer(raw: dict[str, Any], party_size: int) -> OfferData:
             "airline_iata": owner.get("iata_code"),
             "emissions_kg": raw.get("total_emissions_kg"),
             "test_mode": raw.get("live_mode") is False,
+            # An order must reference these ids, one per traveller, in the same order.
+            "passengers": [{"id": p.get("id"), "type": p.get("type"), "age": p.get("age")}
+                           for p in raw.get("passengers") or []],
             "requires_instant_payment": (raw.get("payment_requirements") or {}).get("requires_instant_payment"),
         },
         images=[ImageRef(url=owner["logo_symbol_url"], kind="illustration", subject=f"{owner.get('name')} logo")]

@@ -84,8 +84,16 @@ def _known_amounts(artifacts: dict[str, dict[str, Any]]) -> list[float]:
             if n is not None:
                 known.append(n)
 
-    walk(artifacts)
+    # A provider test-environment price is not real, so it never makes an amount in the model's text "known".
+    walk({ref: a for ref, a in artifacts.items() if not _sandbox_artifact(a)})
     return known
+
+
+def _sandbox_artifact(a: Any) -> bool:
+    if not isinstance(a, dict):
+        return False
+    d = a.get("data") or {}
+    return bool(d.get("test_mode") or d.get("sandbox") or (a.get("evidence") or {}).get("verification_level") == "sandbox")
 
 
 def guard_amounts(text: str, ctx: JobContext, extra: list[float] | None = None) -> tuple[str, list[str]]:

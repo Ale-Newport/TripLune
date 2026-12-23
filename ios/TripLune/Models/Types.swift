@@ -104,6 +104,8 @@ nonisolated enum EvidenceLevel: String, Codable, Sendable {
     case booked, quoteConfirmed = "quote_confirmed", availabilityVerified = "availability_verified"
     case priceChecked = "price_checked", priceReported = "price_reported", observed, noPrice = "no_price"
     case planningEstimate = "planning_estimate", expired, unavailable
+    /// From a provider's test environment (Duffel test mode, LiteAPI sandbox): not a real price, never in budgets.
+    case sandbox
 
     /// Checked with a provider for these exact dates and travellers (counts as verified in budgets).
     var isVerified: Bool { [.booked, .quoteConfirmed, .availabilityVerified, .priceChecked].contains(self) }
@@ -112,6 +114,7 @@ nonisolated enum EvidenceLevel: String, Codable, Sendable {
         case .booked: "Booked"; case .quoteConfirmed: "Price confirmed"; case .availabilityVerified: "Available"
         case .priceChecked: "Price checked"; case .priceReported: "Reported price"; case .observed: "Seen on site"
         case .noPrice: "No price"; case .planningEstimate: "Estimate"; case .expired: "Expired"; case .unavailable: "Unavailable"
+        case .sandbox: "Test price"
         }
     }
     var symbol: String {
@@ -119,14 +122,14 @@ nonisolated enum EvidenceLevel: String, Codable, Sendable {
         case .booked: "checkmark.seal.fill"; case .quoteConfirmed, .availabilityVerified: "checkmark.shield.fill"
         case .priceChecked: "bolt.fill"; case .priceReported: "clock.arrow.circlepath"; case .observed: "eye.fill"
         case .noPrice: "questionmark.circle"; case .planningEstimate: "function"; case .expired: "hourglass.bottomhalf.filled"
-        case .unavailable: "xmark.circle"
+        case .unavailable: "xmark.circle"; case .sandbox: "testtube.2"
         }
     }
     var color: Color {
         switch self {
         case .booked, .quoteConfirmed, .availabilityVerified, .priceChecked: Lune.success
         case .priceReported, .observed: Lune.info; case .planningEstimate: Lune.warning
-        case .expired, .unavailable: Lune.danger; case .noPrice: .secondary
+        case .expired, .unavailable: Lune.danger; case .noPrice: .secondary; case .sandbox: Lune.warning
         }
     }
 }

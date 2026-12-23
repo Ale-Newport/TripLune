@@ -26,6 +26,11 @@ def liteapi_configured() -> bool:
     return get_settings().liteapi_key is not None
 
 
+def liteapi_is_sandbox() -> bool:
+    key = get_settings().liteapi_key
+    return bool(key and key.get_secret_value().startswith("sand_"))
+
+
 def _lite_headers() -> dict[str, str]:
     key = get_settings().liteapi_key
     if key is None:
@@ -74,8 +79,10 @@ async def liteapi_search(
         timeout=40,
     )
     nights = (checkout - checkin).days
+    payload = resp.json()
+    sandbox = bool(payload.get("sandbox")) or liteapi_is_sandbox()
     offers: list[OfferData] = []
-    for entry in resp.json().get("data") or []:
+    for entry in payload.get("data") or []:
         hotel = by_id.get(entry.get("hotelId"), {})
         best: tuple[Decimal, dict[str, Any], dict[str, Any]] | None = None
         for room in entry.get("roomTypes", []):
@@ -111,6 +118,7 @@ async def liteapi_search(
                 },
                 inclusions={"board": rate.get("boardName")},
                 data={
+                    "sandbox": sandbox,
                     "hotel_id": entry.get("hotelId"),
                     "room": rate.get("name"),
                     "stars": hotel.get("stars"),
@@ -133,6 +141,67 @@ async def liteapi_search(
         )
     offers.sort(key=lambda o: o.price_total or Decimal(0))
     return offers[:limit]
+
+
+async def liteapi_prebook(offer_id: str) -> dict[str, Any]:
+    """Re-check one rate and hold its price (LiteAPI "prebook"). Books nothing; returns the held price."""
+    resp = await http.request(
+        "liteapi", "POST", f"{get_settings().liteapi_book_url}/rates/prebook",
+        json_body={"offerId": offer_id, "usePaymentSdk": False}, headers=_lite_headers(), timeout=60, retries=1,
+    )
+    data = resp.json().get("data") or {}
+    if not data.get("prebookId") or data.get("price") is None:
+        raise ProviderError("liteapi", ProviderErrorKind.unavailable, "This room is no longer available at this price")
+    return {
+        "prebook_id": data["prebookId"],
+        "price_total": Decimal(str(data["price"])),
+        "currency": data.get("currency"),
+        "price_change_percent": data.get("priceDifferencePercent"),
+        "cancellation_changed": bool(data.get("cancellationChanged")),
+        "board_changed": bool(data.get("boardChanged")),
+        "sandbox": bool(resp.json().get("sandbox")) or liteapi_is_sandbox(),
+    }
+
+
+async def liteapi_book(prebook_id: str, holder: dict[str, str], guests: list[dict[str, Any]],
+                       client_reference: str | None = None) -> dict[str, Any]:
+    """Book a held rate. Only sandbox keys are allowed: the sandbox simulates the booking and charges nothing
+    ("ACC_CREDIT_CARD" in sandbox "can be used to simulate a booking without getting charged" — LiteAPI docs)."""
+    if not liteapi_is_sandbox():
+        raise ProviderError(
+            "liteapi", ProviderErrorKind.unsupported,
+            "Live LiteAPI bookings need a payment setup and a commercial agreement; only sandbox bookings are enabled.",
+        )
+    body: dict[str, Any] = {"prebookId": prebook_id, "holder": holder, "guests": guests,
+                            "payment": {"method": "ACC_CREDIT_CARD"}}
+    if client_reference:  # lets a booking be found again (GET /bookings?clientReference=…) if storing it fails
+        body["clientReference"] = client_reference
+    resp = await http.request(
+        "liteapi", "POST", f"{get_settings().liteapi_book_url}/rates/book", json_body=body, headers=_lite_headers(),
+        timeout=90, retries=0,  # never retried: a timeout may still have booked (see booking_engine)
+    )
+    data = resp.json().get("data") or {}
+    return {
+        "booking_id": data["bookingId"],
+        "status": data.get("status"),
+        "hotel_confirmation_code": data.get("hotelConfirmationCode"),
+        "price": data.get("price"),
+        "currency": data.get("currency"),
+        "checkin": data.get("checkin"),
+        "checkout": data.get("checkout"),
+        "sandbox": True,
+    }
+
+
+async def liteapi_cancel(booking_id: str) -> dict[str, Any]:
+    """Cancel a booking. Refunds follow the rate's policy (in the sandbox the refund is simulated)."""
+    resp = await http.request(
+        "liteapi", "PUT", f"{get_settings().liteapi_book_url}/bookings/{booking_id}", headers=_lite_headers(), timeout=60,
+        retries=0,
+    )
+    data = resp.json().get("data") or {}
+    return {"booking_id": data.get("bookingId"), "status": data.get("status"), "cancellation_fee": data.get("cancellation_fee"),
+            "refund_amount": data.get("refund_amount"), "currency": data.get("currency")}
 
 
 # --- Booking.com Demand API (partner-only) -------------------------------------------------------------------------------

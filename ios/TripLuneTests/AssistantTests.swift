@@ -7,6 +7,32 @@ import Testing
 /// tests/test_api.py) and the documented OpenAI shapes (docs/OPENAI_INTEGRATION_RESEARCH.md).
 @MainActor
 struct AssistantTests {
+    // MARK: Sandbox bookings
+
+    /// A hotel lead guest sends no passport fields (none are asked); a flight passenger sends them all.
+    @Test func guestFormSendsOnlyNameAndContact() {
+        var guest = PassengerForm(passengerID: nil)
+        guest.isGuest = true
+        guest.givenName = "Ana"; guest.familyName = "Prueba"; guest.email = "ana@example.com"; guest.phone = "+44 20 8016 0509"
+        guest.bornOn = .now.addingTimeInterval(86_400)  // would be invalid for a flight
+        #expect(guest.isValid)
+        #expect(guest.json["born_on"] == nil && guest.json["gender"] == nil && guest.json["title"] == nil)
+        #expect(guest.json["phone_number"]?.string == "+442080160509" && guest.json["id"] == nil)
+
+        var passenger = guest
+        passenger.isGuest = false
+        passenger.passengerID = "pas_0001"
+        #expect(!passenger.isValid)  // a flight needs a real date of birth
+        passenger.bornOn = Calendar.current.date(byAdding: .year, value: -30, to: .now)!
+        #expect(passenger.isValid && passenger.json["born_on"] != nil && passenger.json["id"]?.string == "pas_0001")
+    }
+
+    /// The backend's level for provider test environments decodes and is never counted as verified.
+    @Test func sandboxEvidenceIsNeverVerified() {
+        let level = EvidenceLevel(rawValue: "sandbox")
+        #expect(level == .sandbox && level?.isVerified == false)
+    }
+
     // MARK: Fixtures
 
     static func json(_ s: String) -> JSON {

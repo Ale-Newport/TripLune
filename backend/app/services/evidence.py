@@ -63,6 +63,7 @@ class VerificationLevel(enum.StrEnum):
     price_checked = "price_checked"
     price_reported = "price_reported"
     observed = "observed"
+    sandbox = "sandbox"  # from a provider's test environment (Duffel test mode, LiteAPI sandbox): not a real price
     no_price = "no_price"
     planning_estimate = "planning_estimate"
     expired = "expired"
@@ -83,7 +84,7 @@ VERIFIED_LEVELS = {VerificationLevel.booked, VerificationLevel.quote_confirmed, 
 PRICED_LEVELS = VERIFIED_LEVELS | {VerificationLevel.price_reported, VerificationLevel.observed}
 STRENGTH = [VerificationLevel.booked, VerificationLevel.quote_confirmed, VerificationLevel.availability_verified,
             VerificationLevel.price_checked, VerificationLevel.price_reported, VerificationLevel.observed,
-            VerificationLevel.no_price, VerificationLevel.planning_estimate, VerificationLevel.expired,
+            VerificationLevel.sandbox, VerificationLevel.no_price, VerificationLevel.planning_estimate, VerificationLevel.expired,
             VerificationLevel.unavailable]
 
 # How long a price stays valid when the provider gives no expiry (shorter for weaker evidence of availability).
@@ -238,12 +239,20 @@ def _completeness(offer: OfferData) -> PriceCompleteness:
     return PriceCompleteness.unknown
 
 
+def is_sandbox(offer: OfferData) -> bool:
+    """True for results from a provider's test environment. Their prices and availability are not real (Duffel: "you
+    won't see realistic flight schedules or prices"), so they exist only to try the booking flow."""
+    return bool((offer.data or {}).get("test_mode") or (offer.data or {}).get("sandbox"))
+
+
 def _level(offer: OfferData, prof: ProviderProfile) -> VerificationLevel:
     d = offer.data
     if d.get("booking_confirmed"):
         return VerificationLevel.booked
     if offer.availability == "sold_out":
         return VerificationLevel.unavailable
+    if is_sandbox(offer):
+        return VerificationLevel.sandbox
     if offer.verification == "estimate":
         return VerificationLevel.planning_estimate
     if offer.price_total is None or offer.verification == "unverified":
@@ -287,6 +296,8 @@ def build(offer: OfferData, *, offer_id: str | None = None, search_parameters: d
     completeness = _completeness(offer) if priced else PriceCompleteness.unknown
     if completeness is PriceCompleteness.unknown and priced:
         notes.append("The provider did not say whether taxes and fees are included: they may be extra.")
+    if level is VerificationLevel.sandbox:
+        notes.append("Provider test environment: this price is not real and never counts in a budget.")
     if prof.aggregator and availability is AvailabilityStatus.reported:
         notes.append("Availability is reported by a comparison source; the seller confirms it at checkout.")
     ev = Evidence(

@@ -92,6 +92,32 @@ def test_booking_capable_provider_verifies_availability_and_quote():
     assert ev.verification_level is VerificationLevel.observed and not ev.is_verified() and ev.is_priced()
 
 
+def test_sandbox_results_are_never_prices():
+    """Duffel test mode and the LiteAPI sandbox are for trying bookings: their prices never count (not even reported)."""
+    flight = OfferData(category="flight", provider="duffel", external_id="off_1", title="Vueling", price_total=Decimal("158"),
+                       currency="EUR", verification="live", availability="available", data={"test_mode": True})
+    hotel = OfferData(category="stay", provider="liteapi", external_id="rate_1", title="Hotel Laaxerhof",
+                      price_total=Decimal("758.46"), currency="EUR", verification="live", availability="available",
+                      taxes_included=True, data={"sandbox": True})
+    for offer in (flight, hotel, flight.model_copy(update={"data": {"test_mode": True, "quote_confirmed": True}})):
+        ev = evidence.build(offer)
+        assert ev.verification_level is VerificationLevel.sandbox and evidence.is_sandbox(offer)
+        assert ev.total_price is None and not ev.is_priced() and not ev.is_verified()
+        assert ev.availability_status is AvailabilityStatus.unknown and "not real" in " ".join(ev.notes)
+    real = flight.model_copy(update={"data": {"test_mode": False}})
+    assert evidence.build(real).verification_level is VerificationLevel.availability_verified
+
+
+def test_sandbox_offers_stay_out_of_the_budget():
+    ctx = _ctx()
+    fake = OfferData(category="flight", provider="duffel", external_id="off_1", title="Test fare", price_total=Decimal("1"),
+                     currency="EUR", verification="live", availability="available", data={"test_mode": True})
+    plan = _plan(ctx, [_put_offer(ctx, fake)], [])
+    money = optimise_budget(ctx, plan, 500, "EUR")
+    assert money["items"] == [] and money["verified_subtotal"] is None and money["within_budget"] is None
+    assert "Transport London → Lisbon" in money["unknown"]  # the leg is unpriced, not priced at the test fare
+
+
 def test_effective_level_is_evaluated_at_read_time():
     ev = evidence.build(ignav_flight())
     assert ev.public()["verification_level"] == "price_checked"

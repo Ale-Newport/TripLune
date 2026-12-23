@@ -288,6 +288,9 @@ def _offer_summary(ctx: JobContext, ref: str) -> dict[str, Any]:
            "price": ev.get("total_price"), "currency": ev.get("currency"), "pricing_unit": ev.get("pricing_unit"),
            "price_completeness": ev.get("price_completeness"), "badges": a.get("badges"),
            "pros": a.get("pros"), "cons": a.get("cons")}
+    if ev.get("verification_level") == "sandbox":
+        out["test_environment"] = ("Provider test environment: price and availability are not real. Never present it as "
+                                   "an option for a real trip; it exists only to try a test booking.")
     if a["category"] == "flight":
         out["slices"] = [{"from": s["origin"], "to": s["destination"], "dep": s["departing_at"], "arr": s["arriving_at"],
                           "stops": s["stops"], "minutes": s["duration_minutes"]} for s in a["data"].get("slices", [])]

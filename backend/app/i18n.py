@@ -65,6 +65,12 @@ MESSAGES: dict[str, dict[str, str]] = {
         "es": "No encontré precios de hotel en vivo para este lugar y fechas; se muestran alojamientos reales de "
               "OpenStreetMap sin precio. Usa «Ver precios en vivo» para leerlos en la web de reservas.",
     },
+    "sandbox_offers": {
+        "en": "Results marked “Test price” come from {source}'s test environment: their prices and availability are not "
+              "real, they never count in the budget and booking them creates a test booking only.",
+        "es": "Los resultados marcados «Precio de prueba» vienen del entorno de pruebas de {source}: sus precios y "
+              "disponibilidad no son reales, nunca cuentan en el presupuesto y reservarlos solo crea una reserva de prueba.",
+    },
     "flight_prices_live": {
         "en": "Flight fares are live from {source}, checked {time} UTC; the airline or agency confirms the final price.",
         "es": "Las tarifas de vuelo son en vivo de {source}, consultadas a las {time} UTC; la aerolínea o agencia confirma "

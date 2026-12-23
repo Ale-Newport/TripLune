@@ -355,7 +355,8 @@ async def test_ai_mode_tool_loop_components_and_guard(client, login, uid, monkey
     assert len(live) == 3 and all(i["offer_id"] for i in live)
     # Airport access is a time estimate used for ranking; it never becomes part of the price.
     assert live[0]["access"]["minutes"] > 0 and "total_cost" not in live[0]
-    assert live[0]["evidence"]["total_price"] == float(live[0]["price_total"])
+    # The fakes are Duffel test-mode offers (live_mode false): bookable for testing, but their price is not real.
+    assert live[0]["evidence"]["verification_level"] == "sandbox" and live[0]["evidence"]["total_price"] is None
     assert res["flagged_amounts"] == ["99 EUR"] and "99 EUR (unverified)" in res["message"]
     tools_sent = [t.name for t in scripted.calls[0]["tools"]]
     assert {"research_trip", "search_flights", "propose_changes", "replan_for_weather"} <= set(tools_sent)

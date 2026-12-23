@@ -14,9 +14,10 @@ import asyncio
 import hmac
 import re
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Response, UploadFile, status
 from fastapi.responses import JSONResponse
@@ -32,11 +33,12 @@ from app.models import (
     MemberRole,
     Offer,
     PriceWatch,
+    Stop,
     TripEvent,
     User,
     Verification,
 )
-from app.providers import control, duffel, ignav, viator, xotelo
+from app.providers import control, duffel, ignav, stays, viator, xotelo
 from app.providers.base import ProviderError
 from app.security import ratelimit
 from app.security.auth import CurrentUser, DBSession
@@ -82,6 +84,16 @@ async def _refresh(session: DBSession, offer: Offer) -> tuple[Offer, str]:
                           verification=Verification.live, availability="available", cancellation=fresh.cancellation,
                           inclusions=fresh.inclusions, data={**jsonable(fresh.data), "quote_confirmed": True})
         return new, "in_app" if duffel.is_test_mode() else "provider_unavailable"
+    if offer.provider == "liteapi" and offer.external_id:
+        held = await stays.liteapi_prebook(offer.external_id)
+        new = _copy_offer(offer, price_total=held["price_total"], currency=held["currency"] or offer.currency,
+                          verification=Verification.live, availability="available",
+                          valid_until=datetime.now(UTC) + timedelta(minutes=15),
+                          data={**(offer.data or {}), "quote_confirmed": True, "prebook_id": held["prebook_id"],
+                                "sandbox": held["sandbox"], "cancellation_changed": held["cancellation_changed"],
+                                "board_changed": held["board_changed"]})
+        # The key decides what may be booked: only a sandbox key books (and LiteAPI then only simulates it).
+        return new, "in_app" if stays.liteapi_is_sandbox() else "provider_unavailable"
     if offer.provider == "viator" and offer.external_id:
         travel_date = (offer.data or {}).get("travel_date")
         if travel_date:
@@ -125,9 +137,10 @@ class PassengerBody(BaseModel):
     id: str | None = None  # provider passenger id (Duffel)
     given_name: str = Field(min_length=1, max_length=60)
     family_name: str = Field(min_length=1, max_length=60)
-    born_on: date
-    gender: str = Field(pattern=r"^[mf]$")
-    title: str = Field(pattern=r"^(mr|ms|mrs|miss|dr)$")
+    # Required for flights (airline booking systems need them); a hotel's lead guest only needs name and contact.
+    born_on: date | None = None
+    gender: str | None = Field(default=None, pattern=r"^[mf]$")
+    title: str | None = Field(default=None, pattern=r"^(mr|ms|mrs|miss|dr)$")
     email: str = Field(max_length=200)
     phone_number: str = Field(pattern=r"^\+\d{6,15}$")
 
@@ -166,8 +179,12 @@ async def prepare_checkout(offer_id: uuid.UUID, body: PrepareBody, user: Current
         "price_changed": changed, "old_price": float(offer.price_total) if offer.price_total is not None else None,
         "price_total": float(new.price_total) if new.price_total is not None else None, "currency": new.currency,
         "checked_at": new.checked_at.isoformat(), "valid_until": new.valid_until.isoformat() if new.valid_until else None,
-        "cancellation": new.cancellation, "inclusions": new.inclusions, "test_mode": (new.data or {}).get("test_mode"),
-        "requires_passengers": mode == "in_app" and new.category == "flight",
+        "cancellation": new.cancellation, "inclusions": new.inclusions,
+        "test_mode": bool((new.data or {}).get("test_mode") or (new.data or {}).get("sandbox")),
+        "provider": new.provider,
+        # Flights need every passenger as on the passport; a hotel needs the lead guest's name and contact only.
+        "requires_passengers": mode == "in_app",
+        "passenger_kind": "guest" if new.category == "stay" else "passenger",
         # Every seller we could read for this exact item, cheapest first (flights: Ignav booking links; hotels: Xotelo).
         "sellers": (new.data or {}).get("sellers") or (new.price_breakdown or {}).get("sites") or [],
         "passenger_ids": [p.get("id") for p in (new.data or {}).get("passengers", [])],
@@ -189,7 +206,8 @@ async def confirm_quote(session: DBSession, user: User, quote_id: uuid.UUID, bod
     quote = await session.get(Offer, quote_id)
     if quote is None or quote.trip_id != body.trip_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Quote not found")
-    direct = quote.provider == "duffel" and duffel.is_test_mode()
+    direct = (quote.provider == "duffel" and duffel.is_test_mode()) or (
+        quote.provider == "liteapi" and stays.liteapi_is_sandbox() and bool((quote.data or {}).get("prebook_id")))
     if direct:
         replay = await booking_engine.existing_outcome(session, user, quote, body, key)
         if replay is not None:
@@ -208,12 +226,17 @@ async def confirm_quote(session: DBSession, user: User, quote_id: uuid.UUID, bod
     if direct:
         if not body.passengers:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Passenger details are required")
+        if quote.category == "flight" and any(p.born_on is None or p.gender is None or p.title is None for p in body.passengers):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Flights need each passenger's date of birth, gender and title")
         attempt = await booking_engine.start(session, user, quote, body, key, checkout_id=checkout_id)
+        if quote.provider == "liteapi":
+            return await _book_stay_sandbox(session, user, quote, body, attempt, event)
         try:
             order = await duffel.create_order(quote.external_id or "", [p.model_dump(mode="json") for p in body.passengers],
                                               quote.price_total or Decimal(0), quote.currency or "")
         except ProviderError as exc:
             return await booking_engine.fail(session, attempt, exc)
+        await booking_engine.provider_booked(session, attempt, order["order_id"])
         slices = (quote.data or {}).get("slices") or [{}]
         booking = create_entity(Booking, {
             "category": "flight", "provider": "Duffel (test mode)" if not order.get("live_mode") else "Duffel",
@@ -246,6 +269,62 @@ async def confirm_quote(session: DBSession, user: User, quote_id: uuid.UUID, bod
     await session.commit()
     return {"status": "in_progress", "url": quote.url,
             "message": "Complete the purchase on the provider's site, then import the confirmation email to mark it confirmed."}
+
+
+async def _stay_dates(session: DBSession, trip_id: uuid.UUID, event: TripEvent | None, lat: Any, lon: Any,
+                      checkin: str | None, checkout: str | None) -> tuple[str | None, str | None]:
+    """Check-in/out as the start of each day in the hotel's time zone (the linked item's, else the nearest stop's).
+    Only the dates are known: no check-in hour is made up."""
+    tz = event.timezone if event is not None and event.timezone else None
+    if tz is None:
+        stops = (await session.execute(select(Stop).where(Stop.trip_id == trip_id, Stop.deleted.is_(False)))).scalars().all()
+        located = [s for s in stops if s.timezone and s.lat is not None and s.lon is not None]
+        if located and lat is not None and lon is not None:
+            tz = min(located, key=lambda s: (s.lat - float(lat)) ** 2 + (s.lon - float(lon)) ** 2).timezone
+        elif any(s.timezone for s in stops):
+            tz = next(s.timezone for s in stops if s.timezone)
+    zone = ZoneInfo(tz) if tz else UTC
+    return tuple(datetime.combine(date.fromisoformat(d[:10]), time(0), zone).isoformat() if d else None
+                 for d in (checkin, checkout))  # type: ignore[return-value]
+
+
+async def _book_stay_sandbox(session: DBSession, user: User, quote: Offer, body: ConfirmBody, attempt: Any,
+                             event: TripEvent | None) -> dict[str, Any]:
+    """LiteAPI sandbox booking of a held rate: simulated by LiteAPI, nothing is charged."""
+    lead = body.passengers[0]
+    holder = {"firstName": lead.given_name, "lastName": lead.family_name, "email": lead.email, "phone": lead.phone_number}
+    guests = [{"occupancyNumber": 1, "firstName": lead.given_name, "lastName": lead.family_name, "email": lead.email}]
+    try:
+        order = await stays.liteapi_book(str((quote.data or {})["prebook_id"]), holder, guests, client_reference=str(attempt.id))
+    except ProviderError as exc:
+        return await booking_engine.fail(session, attempt, exc)
+    await booking_engine.provider_booked(session, attempt, order["booking_id"])
+    d = quote.data or {}
+    start_at, end_at = await _stay_dates(session, body.trip_id, event, d.get("lat"), d.get("lon"),
+                                         order.get("checkin") or d.get("check_in"), order.get("checkout") or d.get("check_out"))
+    booking = create_entity(Booking, {
+        "category": "stay", "provider": "LiteAPI (sandbox)", "title": quote.title,
+        # The hotel's own code usually comes later; until then the LiteAPI booking id is the reference.
+        "confirmation_code": order.get("hotel_confirmation_code") or order["booking_id"],
+        "status": "confirmed" if order.get("status") == "CONFIRMED" else "pending",
+        "start_at": start_at, "end_at": end_at,
+        "price_amount": order.get("price"), "price_currency": order.get("currency"),
+        "details": {"booking_id": order["booking_id"], "hotel_id": d.get("hotel_id"), "room": d.get("room"),
+                    "address": d.get("address"), "sandbox": True, "dates_only": True},
+        "traveler_names": [f"{lead.given_name} {lead.family_name}"],
+    }, trip_id=body.trip_id, updated_by=user.id)
+    booking.source = "api"
+    booking.offer_id = quote.id
+    session.add(booking)
+    await session.flush()
+    if event:
+        event.status = BookingStatus.confirmed
+        event.booking_id = booking.id
+        event.version += 1
+    audit(session, body.trip_id, user.id, "booking", booking.id, "create", {"provider": "liteapi", "order": order["booking_id"]})
+    result = {"status": "confirmed", "booking": row_to_dict(booking), "test_mode": True, "attempt_id": str(attempt.id)}
+    await booking_engine.succeed(session, attempt, booking, order["booking_id"], result)
+    return result
 
 
 # --- Multi-item checkout -------------------------------------------------------------------------------------------------

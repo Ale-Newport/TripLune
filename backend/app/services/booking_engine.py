@@ -99,6 +99,13 @@ async def fail(session: AsyncSession, attempt: BookingAttempt, exc: ProviderErro
                                                       "message": f"The provider refused the booking: {exc.message}"})
 
 
+async def provider_booked(session: AsyncSession, attempt: BookingAttempt, reference: str) -> None:
+    """Save the provider's reference the moment it answers, before anything else can fail: if storing the booking
+    then fails, the attempt still shows a provider booking exists (it stays "started", so it is never re-sent)."""
+    attempt.provider_reference = reference
+    await session.commit()
+
+
 async def succeed(session: AsyncSession, attempt: BookingAttempt, booking: Booking, reference: str,
                   result: dict[str, Any]) -> None:
     attempt.state = AttemptState.succeeded

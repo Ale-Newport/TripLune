@@ -36,7 +36,7 @@ def provider_infos() -> list[ProviderInfo]:
                      note="Keyless live rates per booking site (Booking.com, Agoda, Trip.com, Expedia, hotel sites…). "
                           "Covers places with a Tripadvisor ID in Wikidata; free endpoints have no SLA."),
         ProviderInfo(name="liteapi", category="stay", label="LiteAPI", access="key", configured=stays.liteapi_configured(),
-                     capabilities=["search", "rates"], docs_url="https://docs.liteapi.travel"),
+                     capabilities=["search", "rates", "prebook", "book (sandbox only)"], docs_url="https://docs.liteapi.travel"),
         ProviderInfo(name="booking_demand", category="stay", label="Booking.com Demand API", access="partner",
                      configured=stays.booking_configured(), capabilities=[],
                      docs_url="https://developers.booking.com/demand",
@@ -106,6 +106,11 @@ async def _gather(result: CategoryResult, tasks: dict[str, Awaitable[Any]]) -> d
     return ok
 
 
+def _sandbox(offer: OfferData) -> bool:
+    """A provider test-environment result (see evidence.is_sandbox): shown to try bookings, never a real price."""
+    return bool((offer.data or {}).get("test_mode") or (offer.data or {}).get("sandbox"))
+
+
 async def search_flights(
     *,
     origin: str,
@@ -134,11 +139,13 @@ async def search_flights(
     ok = await _gather(result, tasks)
     for offers in ok.values():
         result.offers.extend(offers)
-    if result.offers:
-        live = sorted({o.provider for o in result.offers})
+    live = sorted({o.provider for o in result.offers if not _sandbox(o)})
+    if live:
         result.notes.append(t(lang, "flight_prices_live", source=", ".join(n.capitalize() for n in live),
                               time=datetime.now(UTC).strftime("%H:%M")))
-    else:
+    if any(_sandbox(o) for o in result.offers):
+        result.notes.append(t(lang, "sandbox_offers", source="Duffel"))
+    if not result.offers:
         configured = duffel.configured() or ignav.configured()
         result.notes.append(t(lang, "no_flight_prices", why="" if configured else t(lang, "no_flight_api")))
     result.offers.extend(links.flight_link_offers(origin, destination, depart, return_date, adults))
@@ -176,7 +183,9 @@ async def search_stays(
         result.places = ok["overpass"]
     if any(o.provider == "xotelo" and o.price_total is not None for o in result.offers):
         result.notes.append(t(lang, "stay_prices_live", time=datetime.now(UTC).strftime("%H:%M")))
-    if not any(o.price_total is not None for o in result.offers):
+    if any(_sandbox(o) for o in result.offers):
+        result.notes.append(t(lang, "sandbox_offers", source="LiteAPI"))
+    if not any(o.price_total is not None and not _sandbox(o) for o in result.offers):
         configured = xotelo.configured() or stays.liteapi_configured()
         result.notes.append(t(lang, "no_stay_prices_here" if configured else "no_stay_prices"))
     result.offers.extend(links.stay_link_offers(city, checkin, checkout, adults))

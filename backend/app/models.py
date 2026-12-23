@@ -361,7 +361,7 @@ class Offer(Base):
     supersedes: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("offers.id", ondelete="SET NULL"))
     category: Mapped[str] = mapped_column(String(24))  # flight | stay | experience | transport | car | restaurant
     provider: Mapped[str] = mapped_column(String(40))
-    external_id: Mapped[str | None] = mapped_column(String(255))
+    external_id: Mapped[str | None] = mapped_column(Text)  # LiteAPI rate ids are over 1,000 characters
     title: Mapped[str] = mapped_column(String(300))
     url: Mapped[str | None] = mapped_column(Text)
     price_total: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
