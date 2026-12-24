@@ -31,7 +31,7 @@ nada falla en cascada. Comprueba el estado con `GET /v1/providers` (requiere ses
 | **Amadeus Self-Service** | — | Cerrado el 17-07-2026 | 🚫 |
 | **OpenAI Responses API** | Orquestador | Clave de la app o del usuario | ✅ **Probado en vivo** (23-12-2026, con tu clave): el viaje a Suiza en modo gestionado por 0,0006 $ |
 | **Sign in with ChatGPT** | Uso del plan ChatGPT del usuario | Open-source/local: autoservicio; comercial: lista de espera | ⚠️ Implementado en el dispositivo como *preview*; sin probar extremo a extremo (requiere cuenta ChatGPT y no está documentado para iOS) |
-| **APNs** | Notificaciones push del servidor | Clave .p8 del programa de desarrolladores | ⚠️ Implementado; sin clave. Las notificaciones locales del itinerario funcionan sin servidor |
+| **APNs** | Notificaciones push del servidor | Clave .p8 del programa de desarrolladores | ⚠️ Clave aceptada solo en desarrollo; TestFlight necesita una «Sandbox & Production». Las notificaciones locales del itinerario funcionan sin servidor |
 
 ## 2. Precios reales: cómo los obtiene TripLune
 

@@ -1,8 +1,7 @@
 # Instalar en un iPhone y distribuir con TestFlight
 
-> Nada de esto se ha subido a App Store Connect: los pasos que registran identificadores o suben builds modifican tu
-> cuenta de Apple y deben lanzarse con tu confirmación. Lo verificado en este repositorio es que el proyecto compila
-> para dispositivo en Release (ver `STATUS.md`).
+> **Estado (24 dic 2026):** el build **1.0.0 (1)** está subido como *TestFlight Internal Only* con Xcode → *Distribute
+> App*, que creó también la ficha de la app. El siguiente build tiene que llevar un número mayor (2 o más).
 
 ## 0. Requisitos
 

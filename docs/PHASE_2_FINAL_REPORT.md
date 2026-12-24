@@ -17,8 +17,8 @@ aparece como «real», no se ha comprobado con un servicio real.
 > **Actualización 23 dic 2026 (con tus claves):** reservas de prueba verificadas en el sandbox de **Duffel** (vuelo) y
 > **LiteAPI** (hotel, reservado y cancelado), y primera llamada real a **OpenAI**. Los precios de un sandbox **no son
 > reales** (Duffel: en modo test no hay precios realistas), así que ahora llevan el nivel `sandbox`, se muestran como
-> «Precio de prueba» y nunca entran en un presupuesto ni en una propuesta. Viator y la clave `.p8` de APNs siguen
-> pendientes (ver §7). Detalle en [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md).
+> «Precio de prueba» y nunca entran en un presupuesto ni en una propuesta. Viator sigue
+> pendiente y la clave de APNs solo vale para desarrollo (ver §7). Detalle en [LIVE_TEST_RESULTS.md](LIVE_TEST_RESULTS.md).
 
 ## 1. Qué ha cambiado
 
@@ -88,7 +88,7 @@ En esos huecos no inventa cifras: lo dice y abre la búsqueda exacta.
 | Widgets, Live Activities, Siri, Wallet, Face ID, vídeo | **P** | Compilan (también en Release); **no probados en un iPhone** |
 | Reanudación de tareas tras reinicio | **M** | Test nuevo; no probado matando un worker real |
 | Despliegue fuera del Mac | **B** | Configuración lista, sin cuentas |
-| TestFlight | **B** | Ver §6 |
+| TestFlight | **P** | Build 1.0.0 (1) subido; ver §6 |
 
 ## 4. Criterios obligatorios
 
@@ -132,7 +132,9 @@ permisos, compilación Release.
 Preparado: icono final, ficha de la App Store en inglés y español, borrador de política de privacidad y seis capturas
 de 6,3" en [app-store/](app-store/LISTING.md); pasos exactos en [TESTFLIGHT.md](TESTFLIGHT.md).
 
-**No se ha subido nada a App Store Connect ni a TestFlight.**
+**24 dic 2026:** build **1.0.0 (1)** firmado y subido a App Store Connect desde Xcode como *TestFlight Internal Only*
+(sirve para probadores internos; para la App Store o probadores externos hace falta otro build). Todavía no se ha
+confirmado su instalación en un iPhone. El build no lleva servidor por defecto: se indica en *Perfil → Conexión*.
 
 ## 7. Lo que necesito de ti (todo junto)
 
@@ -149,9 +151,9 @@ puntos 5 y la parte de servidor del 6 (valores en `backend/.env.production`, ign
 | 3 | **Clave de afiliado de Viator** (aprobación de Viator) | partnerresources.viator.com → alta de afiliado → *Tools → Affiliate API* → generar clave → `TRIPLUNE_VIATOR_API_KEY` | Actividades de OSM/Wikipedia sin precio + enlaces |
 | 4 | ✅ **Clave de API de OpenAI** (de pago por uso) — hecho | platform.openai.com → *API keys* → clave de proyecto con límite mensual → `TRIPLUNE_OPENAI_API_KEY`; o desde la app, Perfil → IA (se guarda cifrada) | Modo manual con el intérprete de reglas (español e inglés) |
 | 5 | **Cuentas de alojamiento**: Neon (Postgres), Upstash (Redis), Cloudflare R2, Render | Pasos en [DEPLOYMENT.md](DEPLOYMENT.md); los planes gratuitos bastan para TestFlight | Backend en el Mac (`make api`) |
-| 6 | **App Store Connect**: crear la app y archivar | [TESTFLIGHT.md](TESTFLIGHT.md) §2 (necesita tu sesión de Apple; firmar y subir son pasos tuyos) | Instalar desde Xcode en tu iPhone (§1 de TESTFLIGHT.md) |
-| 7 | **Clave APNs** (.p8) para notificaciones push — Key ID y Team ID guardados; **falta el archivo .p8** (vuelve a ejecutar `scripts/setup_keys.sh` y arrástralo en el paso 6) | developer.apple.com → *Keys* → APNs → `TRIPLUNE_APNS_KEY_ID`, `TRIPLUNE_APNS_TEAM_ID`, `TRIPLUNE_APNS_PRIVATE_KEY` en el backend | Notificaciones locales |
-| 8 | ✅ **Secretos de GitHub** para el workflow live (entorno `live`: Ignav, Duffel, OpenAI) — hecho | Repo → *Settings → Environments* → crear `live` con revisor → secreto `TRIPLUNE_IGNAV_API_KEY` | Ejecutar `pytest -m live` en local |
+| 6 | **App Store Connect**: build subido; añadirte como probador interno | [TESTFLIGHT.md](TESTFLIGHT.md) §2.3 (necesita tu sesión de Apple) | Instalar desde Xcode en tu iPhone (§1 de TESTFLIGHT.md) |
+| 7 | **Clave APNs** (.p8) de **producción**. La guardada funciona solo en desarrollo: Apple la rechaza en producción (`BadEnvironmentKeyInToken`), así que no sirve para TestFlight. Crea una «Sandbox & Production» y repite el paso 6 de `scripts/setup_keys.sh` | developer.apple.com → *Keys* → APNs → `TRIPLUNE_APNS_KEY_ID`, `TRIPLUNE_APNS_TEAM_ID`, `TRIPLUNE_APNS_PRIVATE_KEY` en el backend | Notificaciones locales |
+| 8 | ✅ **Secretos de GitHub** para el workflow live (entorno `live`: Ignav, Duffel, LiteAPI, OpenAI) — hecho | Repo → *Settings → Environments* → crear `live` con revisor → secreto `TRIPLUNE_IGNAV_API_KEY` | Ejecutar `pytest -m live` en local |
 | 9 | **URL pública** de soporte y privacidad | Publicar `docs/app-store/PRIVACY_POLICY.md` (p. ej. GitHub Pages) | — (obligatorio para la App Store) |
 
 ## 8. Lo que queda pendiente

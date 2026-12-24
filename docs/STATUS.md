@@ -68,7 +68,7 @@ Leyenda: ✅ implementado y verificado · 🟡 implementado, falta verificación
 | 14. Extensión «Compartir» (Share Sheet) | ❌ | Pendiente (backlog). |
 | 15. Arquitectura, seguridad, RGPD | ✅ | Exportación y borrado probados en la API. |
 | 16. Escenarios A–H | A ✅ B ✅ C ⚪ D ✅ E ✅ F ✅ G ⚪ H ⚪ | C (road trip): el pipeline usa estimaciones de conducción y paradas; no hay API de rutas por carretera con paradas («Roadtrippers»). G: vídeo no exportado en pruebas. H: almacenamiento offline implementado, modo avión no probado a mano. |
-| 17. TestFlight | ⚪ | Compila en Release para dispositivo; **no se ha firmado ni subido** (requiere tu confirmación y registra App IDs en tu cuenta). Pasos en `TESTFLIGHT.md`. |
+| 17. TestFlight | ⚪ | Build 1.0.0 (1) firmado y **subido el 24 dic 2026** (solo pruebas internas); instalación en un iPhone sin confirmar. Pasos en `TESTFLIGHT.md`. |
 | Idiomas | ✅ / ⚪ | String Catalogs EN + **ES completo** (2.390 cadenas en app, widgets, permisos y atajos), verificado con un UI test en español; mensajes del backend en ES/EN. Traducción automática pendiente de revisión nativa; ver §4. |
 
 ## 3. Qué necesita de ti (dependencias externas)
@@ -78,8 +78,8 @@ Leyenda: ✅ implementado y verificado · 🟡 implementado, falta verificación
    Vigila el cupo gratuito de Ignav (1.000 peticiones; cada búsqueda nueva gasta una, se reutilizan 15 min).
 3. **Clave sandbox de LiteAPI** y **clave de afiliado de Viator** → hoteles y experiencias con precio.
 4. Acuerdos comerciales para Booking.com Demand, Expedia Rapid y GetYourGuide (opcionales).
-5. **Clave APNs (.p8)** para notificaciones push del servidor.
-6. Confirmación para **registrar los App IDs y subir a TestFlight** con tu equipo `SM3MGV3PY8`.
+5. **Clave APNs «Sandbox & Production»** para notificaciones push en TestFlight (la guardada solo vale para desarrollo).
+6. ~~Registrar los App IDs y subir a TestFlight~~ (hecho).
 7. Para producción: planes comerciales o instancias propias de Open-Meteo, Transitous y Overpass/Nominatim.
 
 ## 4. Limitaciones conocidas

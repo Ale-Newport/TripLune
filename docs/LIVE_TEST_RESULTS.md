@@ -81,7 +81,7 @@ re-checks; one research job may spend at most 12.
 | Duffel and LiteAPI **real** bookings | Sandbox only (see above); timeouts, refusals and uncertain outcomes are simulated | Real orders need payment setup and commercial agreements |
 | Real hotel prices from LiteAPI | Sandbox prices are not real | Needs a production key |
 | Viator activities | Simulated responses | No key yet (affiliate approval) |
-| Push notifications (APNs) | Signing checked with a throwaway key | The `.p8` file wasn't saved by the key wizard |
+| Push notifications (APNs) | Apple's sandbox accepts the saved key (made-up device: `BadDeviceToken`); production rejects it (`BadEnvironmentKeyInToken`) | TestFlight needs a "Sandbox & Production" key; no push has been received on a device yet |
 | Live-price reading in the in-app browser | Synthetic fixture page in a UI test | Real sites need a per-site terms review before automated reading |
 | R2 storage | SigV4 checked against AWS's published example; request flow simulated | No bucket yet |
 | Push, Wallet, Siri, widgets, Live Activities on a device | Built; not run on a physical iPhone | Needs the Apple Developer account and a device |
