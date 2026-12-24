@@ -28,15 +28,16 @@ nonisolated enum EventKind: String, Codable, CaseIterable, Identifiable, Sendabl
 
     var color: Color {
         switch self {
-        case .flight: Color(red: 0.23, green: 0.51, blue: 0.96)
-        case .stay: Color(red: 0.39, green: 0.40, blue: 0.95)
-        case .train, .bus, .ferry, .cruise, .transfer, .car_rental, .drive: Color(red: 0.08, green: 0.72, blue: 0.65)
-        case .activity, .tour: Color(red: 0.98, green: 0.45, blue: 0.09)
-        case .restaurant: Color(red: 0.96, green: 0.25, blue: 0.37)
-        case .nightlife: Color(red: 0.66, green: 0.33, blue: 0.97)
-        case .shopping: Color(red: 0.93, green: 0.28, blue: 0.60)
-        case .rest: Color(red: 0.55, green: 0.47, blue: 0.40)
-        case .insurance, .note, .other: .gray
+        // Category tiles: white symbol on a deep fill (≥ 6:1 in light mode); always paired with the symbol.
+        case .flight: Color("LuneInfo")
+        case .stay: Color("LuneSage")
+        case .train, .bus, .ferry, .cruise, .transfer, .car_rental, .drive: Color("LuneLagoon")
+        case .activity, .tour: Color("LuneCoral")
+        case .restaurant: Color(red: 0.48, green: 0.23, blue: 0.36)
+        case .nightlife: Color("LuneAtlas")
+        case .shopping: Color("LuneGold")
+        case .rest: Color("LuneSecondaryText")
+        case .insurance, .note, .other: Color("LuneSecondaryText")
         }
     }
 
@@ -70,8 +71,8 @@ nonisolated enum BookingStatus: String, Codable, CaseIterable, Identifiable, Sen
     }
     var color: Color {
         switch self {
-        case .proposal: .secondary; case .selected: Lune.accent; case .pending: Lune.gold; case .in_progress: .orange
-        case .confirmed: Lune.lagoon; case .cancelled: .red
+        case .proposal: .secondary; case .selected: Lune.accent; case .pending: Lune.warning; case .in_progress: Lune.info
+        case .confirmed: Lune.success; case .cancelled: Lune.danger
         }
     }
 }
@@ -93,7 +94,42 @@ nonisolated enum Verification: String, Codable, Sendable {
     }
     var color: Color {
         switch self {
-        case .live: Lune.lagoon; case .cached: Lune.accent; case .observed: .teal; case .estimate: Lune.gold; case .unverified: .secondary
+        case .live: Lune.success; case .cached: Lune.info; case .observed: Lune.info; case .estimate: Lune.warning; case .unverified: .secondary
+        }
+    }
+}
+
+/// Travel Evidence Protocol level for a price (backend `app/services/evidence.py`), evaluated by the server when sent.
+nonisolated enum EvidenceLevel: String, Codable, Sendable {
+    case booked, quoteConfirmed = "quote_confirmed", availabilityVerified = "availability_verified"
+    case priceChecked = "price_checked", priceReported = "price_reported", observed, noPrice = "no_price"
+    case planningEstimate = "planning_estimate", expired, unavailable
+    /// From a provider's test environment (Duffel test mode, LiteAPI sandbox): not a real price, never in budgets.
+    case sandbox
+
+    /// Checked with a provider for these exact dates and travellers (counts as verified in budgets).
+    var isVerified: Bool { [.booked, .quoteConfirmed, .availabilityVerified, .priceChecked].contains(self) }
+    var label: LocalizedStringKey {
+        switch self {
+        case .booked: "Booked"; case .quoteConfirmed: "Price confirmed"; case .availabilityVerified: "Available"
+        case .priceChecked: "Price checked"; case .priceReported: "Reported price"; case .observed: "Seen on site"
+        case .noPrice: "No price"; case .planningEstimate: "Estimate"; case .expired: "Expired"; case .unavailable: "Unavailable"
+        case .sandbox: "Test price"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .booked: "checkmark.seal.fill"; case .quoteConfirmed, .availabilityVerified: "checkmark.shield.fill"
+        case .priceChecked: "bolt.fill"; case .priceReported: "clock.arrow.circlepath"; case .observed: "eye.fill"
+        case .noPrice: "questionmark.circle"; case .planningEstimate: "function"; case .expired: "hourglass.bottomhalf.filled"
+        case .unavailable: "xmark.circle"; case .sandbox: "testtube.2"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .booked, .quoteConfirmed, .availabilityVerified, .priceChecked: Lune.success
+        case .priceReported, .observed: Lune.info; case .planningEstimate: Lune.warning
+        case .expired, .unavailable: Lune.danger; case .noPrice: .secondary; case .sandbox: Lune.warning
         }
     }
 }

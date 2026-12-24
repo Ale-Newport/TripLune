@@ -195,7 +195,7 @@ struct TravelConnector: View {
     var body: some View {
         HStack(spacing: 10) {
             Rectangle()
-                .fill(tight ? Color.orange : Color.secondary.opacity(0.35))
+                .fill(tight ? Lune.warning : Color.secondary.opacity(0.35))
                 .frame(width: 2, height: 26)
                 .padding(.leading, 82)
                 .accessibilityHidden(true)
@@ -212,7 +212,7 @@ struct TravelConnector: View {
                     if leg.source != "mapkit" { Text("est.").italic() }
                 }
                 .font(.caption.weight(.medium))
-                .foregroundStyle(tight ? .orange : .secondary)
+                .foregroundStyle(tight ? Lune.warning : .secondary)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(accessibilityText))

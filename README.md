@@ -19,6 +19,8 @@ App nativa SwiftUI (iOS 26+) + backend FastAPI con investigación autónoma sobr
 make setup      # dependencias, bases de datos, migraciones, proyecto Xcode
 make api        # backend en http://127.0.0.1:8000  (docs: /docs)
 open ios/TripLune.xcodeproj   # ejecutar en simulador o iPhone
+scripts/setup_keys.sh         # asistente: claves de proveedores, comprobadas y guardadas en backend/.env
+scripts/setup_keys.sh --cloud # además Neon, Upstash, R2 y Render para el servidor en la nube
 ```
 
 Guía completa: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).

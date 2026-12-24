@@ -375,7 +375,7 @@ struct TripVersionsView: View {
                     Text("Versions are stored on this device. Restoring one saves your current plan first.")
                 }
                 if let errorText {
-                    Text(errorText).foregroundStyle(.red).font(.footnote)
+                    Text(errorText).foregroundStyle(Lune.danger).font(.footnote)
                 }
                 if snapshots.isEmpty {
                     ContentUnavailableView("No versions yet", systemImage: "clock.arrow.circlepath",

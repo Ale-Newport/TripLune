@@ -7,6 +7,32 @@ import Testing
 /// tests/test_api.py) and the documented OpenAI shapes (docs/OPENAI_INTEGRATION_RESEARCH.md).
 @MainActor
 struct AssistantTests {
+    // MARK: Sandbox bookings
+
+    /// A hotel lead guest sends no passport fields (none are asked); a flight passenger sends them all.
+    @Test func guestFormSendsOnlyNameAndContact() {
+        var guest = PassengerForm(passengerID: nil)
+        guest.isGuest = true
+        guest.givenName = "Ana"; guest.familyName = "Prueba"; guest.email = "ana@example.com"; guest.phone = "+44 20 8016 0509"
+        guest.bornOn = .now.addingTimeInterval(86_400)  // would be invalid for a flight
+        #expect(guest.isValid)
+        #expect(guest.json["born_on"] == nil && guest.json["gender"] == nil && guest.json["title"] == nil)
+        #expect(guest.json["phone_number"]?.string == "+442080160509" && guest.json["id"] == nil)
+
+        var passenger = guest
+        passenger.isGuest = false
+        passenger.passengerID = "pas_0001"
+        #expect(!passenger.isValid)  // a flight needs a real date of birth
+        passenger.bornOn = Calendar.current.date(byAdding: .year, value: -30, to: .now)!
+        #expect(passenger.isValid && passenger.json["born_on"] != nil && passenger.json["id"]?.string == "pas_0001")
+    }
+
+    /// The backend's level for provider test environments decodes and is never counted as verified.
+    @Test func sandboxEvidenceIsNeverVerified() {
+        let level = EvidenceLevel(rawValue: "sandbox")
+        #expect(level == .sandbox && level?.isVerified == false)
+    }
+
     // MARK: Fixtures
 
     static func json(_ s: String) -> JSON {
@@ -134,9 +160,12 @@ struct AssistantTests {
               {"kind":"activity","title":"Pantheon","start_at":"2027-03-13T09:00:00+01:00","stop":"Rome",
                "travel_from_previous":{"mode":"walk","minutes":12,"meters":900,"verification":"estimate"}}]},
          "budget":{"items":[{"slot":"leg:0","ref":"offer:1","title":"Duffel Airways · LHR → FCO","amount":193.2,"currency":"EUR",
-             "verification":"live","includes_transfer_estimate":true}],
-           "total_known":193.2,"currency":"EUR","unknown":["Accommodation in Rome"],"budget":600,"within_budget":true,"gap":406.8,
-           "note":"Totals include only verified prices; activities, food and local transport are not included."},
+             "verification":"live","verification_level":"price_checked","verified":true,"price_completeness":"complete"}],
+           "subtotal":193.2,"verified_subtotal":193.2,"reported_subtotal":0,"total_known":193.2,"currency":"EUR",
+           "taxes_pending":[],"unpriced":[{"slot":"stay:0","label":"Accommodation in Rome","kind":"stay"}],
+           "unknown":["Accommodation in Rome"],"budget":600,"status":"within_so_far","within_budget":null,"gap":406.8,
+           "planning_estimates":[{"label":"Airport transfers for Rome","amount":18.4,"currency":"EUR","verification":"estimate"}],
+           "note":"Only prices checked with a provider or seen on a seller's page are added; nothing is estimated."},
          "conflicts":[{"type":"overloaded_day","severity":"info","event_ids":["a"],"message":"Busy day.","suggestion":"Relax."}],
          "notes":[],"sources":["open_meteo","wikipedia"],"errors":[{"provider":"overpass","kind":"http","message":"at capacity"}],
          "generated_at":"2026-11-29T10:00:00Z"}
@@ -152,10 +181,14 @@ struct AssistantTests {
         #expect(stop.image?.license == "CC BY-SA 4.0")
         let leg = try #require(plan.legs.first)
         #expect(leg.alternativeRefs == ["offer:2"])
-        #expect(plan.budget.item(slot: "leg:0")?.includesTransferEstimate == true)
+        let flight = try #require(plan.budget.item(slot: "leg:0"))
+        #expect(flight.level == .priceChecked && flight.level?.isVerified == true && !flight.taxesMayBeExtra)
         #expect(plan.budget.item(slot: "stay:0") == nil)
         #expect(plan.budget.unknown == ["Accommodation in Rome"])
-        #expect(plan.budget.withinBudget == true)
+        // Accommodation has no price yet, so the plan is not declared within budget.
+        #expect(plan.budget.withinBudget == nil && plan.budget.status == .withinSoFar)
+        #expect(plan.budget.totalKnown == 193.2 && plan.budget.verifiedSubtotal == 193.2)
+        #expect(plan.budget.planningEstimates.first?.amount == 18.4)  // listed apart, never in the total
         #expect(plan.days.count == 1)
         #expect(plan.days[0].events.map(\.title) == ["Pantheon", "Colosseum"])  // sorted by start time
         #expect(plan.days[0].events[0].localTime == "09:00")

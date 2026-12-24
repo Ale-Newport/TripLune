@@ -21,6 +21,7 @@ struct TripPlanCard: View {
     @State private var error: String?
     @State private var showDays = false
     @State private var mapExpanded = false
+    @State private var alternative: String?
 
     init(plan: AIPlan) {
         self.plan = plan
@@ -33,6 +34,7 @@ struct TripPlanCard: View {
             VStack(alignment: .leading, spacing: Lune.Space.xl) {
                 if !stopPoints.isEmpty { routeMap }
                 if !plan.budget.isEmpty { section("Budget", symbol: "chart.pie.fill") { PlanBudgetView(budget: plan.budget) } }
+                if plan.alternatives.count > 1 { section("Proposals", symbol: "square.stack.3d.up.fill") { proposals } }
                 if !plan.legs.isEmpty { section("Getting there and around", symbol: "arrow.triangle.swap") { legs } }
                 if !plan.stops.isEmpty { section("Where to stay", symbol: "bed.double.fill") { stays } }
                 if plan.stops.contains(where: { !$0.weather.isEmpty }) { section("Weather", symbol: "cloud.sun.fill") { weather } }
@@ -121,7 +123,7 @@ struct TripPlanCard: View {
             .clipShape(.rect(cornerRadius: Lune.Radius.m, style: .continuous))
             .overlay(alignment: .bottomTrailing) {
                 Button { mapExpanded = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
-                    .buttonStyle(.glass).padding(8)
+                    .buttonStyle(.luneQuiet).padding(8)
                     .accessibilityLabel(Text("Expand map"))
             }
             .onTapGesture { mapExpanded = true }
@@ -246,7 +248,7 @@ struct TripPlanCard: View {
                     ForEach(plan.errors) { e in
                         Label {
                             Text("\(e.provider.map(AIOffer.prettyProvider) ?? String(localized: "Provider")): \(e.message)")
-                        } icon: { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange) }
+                        } icon: { Image(systemName: "exclamationmark.circle").foregroundStyle(Lune.warning) }
                         .font(.caption)
                     }
                     if let at = plan.generatedAt {
@@ -267,7 +269,7 @@ struct TripPlanCard: View {
     private var createButton: some View {
         VStack(spacing: 8) {
             if let error {
-                Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.red)
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(Lune.danger)
             }
             if let id = UUID(uuidString: createdTripID) {
                 Button { appState.openTrip(id) } label: { Label("Open your trip", systemImage: "suitcase.fill") }
@@ -297,7 +299,8 @@ struct TripPlanCard: View {
         do {
             let trip: Trip?
             if let job = ctx.jobID, let ref = plan.ref {
-                let bundle = try await AssistantAPI.acceptPlan(jobID: job, ref: ref)
+                let chosen = alternative.flatMap { id in plan.alternatives.first { $0.id == id && !$0.isBestValue }?.id }
+                let bundle = try await AssistantAPI.acceptPlan(jobID: job, ref: ref, alternative: chosen)
                 trip = SyncEngine.shared.importBundle(bundle, context: context)
             } else {
                 // On-device answers have no server job: build the trip here from the plan and its artifacts.
@@ -310,6 +313,46 @@ struct TripPlanCard: View {
             appState.openTrip(trip.id)
         } catch {
             self.error = AssistantRunner.describe(error)
+        }
+    }
+
+    // MARK: Proposals
+
+    /// Alternative combinations from the server; picking one changes what "Create this trip" uses.
+    private var proposals: some View {
+        VStack(spacing: 8) {
+            ForEach(plan.alternatives) { alt in
+                let selected = (alternative ?? plan.alternatives.first(where: \.isBestValue)?.id) == alt.id
+                Button { alternative = alt.id } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(selected ? Lune.accent : .secondary).font(.title3)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(alt.label).font(.subheadline.weight(.semibold))
+                            Text(alt.titles.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            if alt.overBudget {
+                                Text("Over budget").font(.caption2.weight(.semibold)).foregroundStyle(Lune.warning)
+                            } else if !alt.taxesPending.isEmpty {
+                                Text("Taxes may be extra on \(alt.taxesPending.count) item(s)").font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer(minLength: 4)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(AIFormat.money(alt.subtotal, alt.currency)).font(.headline).monospacedDigit()
+                            if let minutes = alt.travelMinutes, minutes > 0 {
+                                Text("\(minutes / 60)h \(minutes % 60)m travel").font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .padding(10)
+                    .background(selected ? Lune.accent.opacity(0.10) : Color.clear, in: .rect(cornerRadius: 12, style: .continuous))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+            Text("Prices checked or reported by providers; transfers and taxes listed in the budget are not included.")
+                .font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -452,11 +495,11 @@ private struct ChosenBudgetRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Chosen").font(.caption2.weight(.bold)).textCase(.uppercase).foregroundStyle(.secondary)
                 Text(item.title).font(.subheadline.weight(.semibold))
-                if let v = item.verification { VerificationBadge(verification: v) }
+                if let level = item.level { EvidenceBadge(level: level) } else if let v = item.verification { VerificationBadge(verification: v) }
             }
             Spacer()
             AIPrice(amount: item.amount, currency: item.currency,
-                    basis: item.includesTransferEstimate ? String(localized: "incl. est. transfers") : String(localized: "total"), font: .headline)
+                    basis: item.taxesMayBeExtra ? String(localized: "taxes may be extra") : String(localized: "total"), font: .headline)
         }
         .accessibilityElement(children: .combine)
     }
@@ -480,7 +523,7 @@ private struct PlanDayEventRow: View {
                     Text(event.title).font(.subheadline.weight(.medium))
                     HStack(spacing: 6) {
                         if event.indoor == true { Text("Indoor").font(.caption2.weight(.semibold)).foregroundStyle(Lune.lagoon) }
-                        if let notes = event.notes { Text(notes).font(.caption2).foregroundStyle(.orange) }
+                        if let notes = event.notes { Text(notes).font(.caption2).foregroundStyle(Lune.warning) }
                     }
                 }
                 Spacer(minLength: 0)

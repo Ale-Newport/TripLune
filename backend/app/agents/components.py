@@ -30,6 +30,8 @@ COMPONENT_TYPES: dict[str, set[str]] = {
     "conflicts": {"conflicts"},
     "budget_chart": {"plan"},
     "day_timeline": set(),  # rendered from the trip on device; needs only a date
+    "price_calendar": {"price_calendar"},  # flexible dates: fare per departure day (and per destination)
+    "airport_comparison": {"plan"},  # arrival airports of a plan's legs: fare vs. time to the destination
 }
 REF_FREE = {"day_timeline", "budget_chart", "trip_map"}
 
@@ -82,8 +84,16 @@ def _known_amounts(artifacts: dict[str, dict[str, Any]]) -> list[float]:
             if n is not None:
                 known.append(n)
 
-    walk(artifacts)
+    # A provider test-environment price is not real, so it never makes an amount in the model's text "known".
+    walk({ref: a for ref, a in artifacts.items() if not _sandbox_artifact(a)})
     return known
+
+
+def _sandbox_artifact(a: Any) -> bool:
+    if not isinstance(a, dict):
+        return False
+    d = a.get("data") or {}
+    return bool(d.get("test_mode") or d.get("sandbox") or (a.get("evidence") or {}).get("verification_level") == "sandbox")
 
 
 def guard_amounts(text: str, ctx: JobContext, extra: list[float] | None = None) -> tuple[str, list[str]]:
@@ -133,6 +143,11 @@ def auto_components(ctx: JobContext) -> list[dict[str, Any]]:
     comps: list[dict[str, Any]] = []
     for ref in ctx.refs("plan"):
         comps.append({"type": "trip_plan", "refs": [ref]})
+        if any(leg.get("airport_matrix") and len(leg["airport_matrix"]) > 1 for leg in ctx.artifacts[ref].get("legs", [])):
+            comps.append({"type": "airport_comparison", "refs": [ref]})
+    if calendars := ctx.refs("price_calendar"):
+        calendars.sort(key=lambda r: ctx.artifacts[r]["cheapest"]["amount"])
+        comps.append({"type": "price_calendar", "refs": calendars})
     dests = ctx.refs("destination")
     if dests:
         comps.append({"type": "destination_cards", "refs": dests})

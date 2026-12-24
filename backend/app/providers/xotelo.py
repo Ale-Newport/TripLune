@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import asyncio
 import math
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
 from app.config import get_settings
-from app.providers import links, wiki
+from app.providers import control, links, wiki
 from app.providers.base import ImageRef, OfferData, ProviderError, ProviderErrorKind
 from app.providers.geo import haversine_m
 from app.providers.http import http
@@ -48,13 +48,19 @@ def _sem() -> asyncio.Semaphore:
     return _slots
 
 
-async def _get(path: str, params: dict[str, Any], ttl: int) -> dict[str, Any]:
+async def _get_timed(path: str, params: dict[str, Any], ttl: int) -> tuple[dict[str, Any], datetime]:
+    """Result plus when it was fetched. A re-check before booking (purpose "recheck") never reads the cache."""
     async with _sem():
-        data = await http.get_json(PROVIDER, f"{get_settings().xotelo_base_url}/{path}", params=params, ttl=ttl, timeout=30)
+        data, fetched_at = await http.get_json_timed(PROVIDER, f"{get_settings().xotelo_base_url}/{path}", params=params,
+                                                     ttl=ttl, timeout=30, fresh=control.current_purpose() == "recheck")
     if data.get("error"):
         message = (data["error"] or {}).get("message") if isinstance(data["error"], dict) else str(data["error"])
         raise ProviderError(PROVIDER, ProviderErrorKind.invalid_response, message or "Xotelo error")
-    return data.get("result") or {}
+    return data.get("result") or {}, fetched_at
+
+
+async def _get(path: str, params: dict[str, Any], ttl: int) -> dict[str, Any]:
+    return (await _get_timed(path, params, ttl))[0]
 
 
 async def location_key(city: str, lang: str = "en") -> str | None:
@@ -74,12 +80,17 @@ async def list_hotels(loc_key: str, *, limit: int = 30, sort: str = "best_value"
     return result.get("list") or []
 
 
-async def rates(hotel_key: str, checkin: date, checkout: date, *, adults: int, rooms: int, currency: str) -> list[dict[str, Any]]:
-    result = await _get("rates", {
+async def rates_timed(hotel_key: str, checkin: date, checkout: date, *, adults: int, rooms: int,
+                      currency: str) -> tuple[list[dict[str, Any]], datetime]:
+    result, fetched_at = await _get_timed("rates", {
         "hotel_key": hotel_key, "chk_in": checkin.isoformat(), "chk_out": checkout.isoformat(),
         "adults": adults, "rooms": rooms, "currency": currency,
     }, ttl=30 * 60)
-    return [r for r in result.get("rates") or [] if isinstance(r.get("rate"), int | float) and r["rate"] > 0]
+    return [r for r in result.get("rates") or [] if isinstance(r.get("rate"), int | float) and r["rate"] > 0], fetched_at
+
+
+async def rates(hotel_key: str, checkin: date, checkout: date, *, adults: int, rooms: int, currency: str) -> list[dict[str, Any]]:
+    return (await rates_timed(hotel_key, checkin, checkout, adults=adults, rooms=rooms, currency=currency))[0]
 
 
 async def price_calendar(hotel_key: str, checkout: date) -> dict[str, list[str]]:
@@ -104,7 +115,8 @@ def _inclusions(hotel: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def to_offer(hotel: dict[str, Any], hotel_rates: list[dict[str, Any]], *, city: str, checkin: date, checkout: date,
-             adults: int, rooms: int, currency: str, center: tuple[float, float] | None) -> OfferData:
+             adults: int, rooms: int, currency: str, center: tuple[float, float] | None,
+             fetched_at: datetime | None = None) -> OfferData:
     nights = max(1, (checkout - checkin).days)
     geo = hotel.get("geo") or {}
     lat, lon = geo.get("latitude"), geo.get("longitude")
@@ -132,11 +144,15 @@ def to_offer(hotel: dict[str, Any], hotel_rates: list[dict[str, Any]], *, city: 
             "per_night": float(per_night) if per_night is not None else None, "nights": nights, "rooms": rooms,
             "basis": "per room per night as listed on Tripadvisor; taxes and fees may be extra",
             "sites": site_rows,
+            # Xotelo gives the tax per room-night separately when it knows it; the rate then excludes it.
+            **({"tax_amount": float(Decimal(str(best["tax"])) * nights * rooms)} if best and best.get("tax") is not None else {}),
         },
-        taxes_included=False if best and best.get("tax") is None else None,
+        # None = the source does not say (taxes may be extra); False = it lists taxes on top of the rate.
+        taxes_included=False if best and best.get("tax") is not None else None,
         party_size=adults,
         verification="live" if best else "unverified",
         availability="available" if best else "sold_out",
+        **({"checked_at": fetched_at} if fetched_at else {}),
         cancellation=None,
         inclusions=_inclusions(hotel),
         data={
@@ -173,14 +189,15 @@ async def search(*, city: str, lat: float | None, lon: float | None, checkin: da
         hotels = near or hotels
     hotels = hotels[:max_hotels]
     rooms = max(1, math.ceil(adults / 2))
-    results = await asyncio.gather(*(rates(h["key"], checkin, checkout, adults=adults, rooms=rooms, currency=currency)
+    results = await asyncio.gather(*(rates_timed(h["key"], checkin, checkout, adults=adults, rooms=rooms, currency=currency)
                                      for h in hotels), return_exceptions=True)
     offers = []
-    for hotel, rate_list in zip(hotels, results, strict=True):
-        if isinstance(rate_list, BaseException):
+    for hotel, outcome in zip(hotels, results, strict=True):
+        if isinstance(outcome, BaseException):
             continue
+        rate_list, fetched_at = outcome
         offers.append(to_offer(hotel, rate_list, city=city, checkin=checkin, checkout=checkout, adults=adults,
-                               rooms=rooms, currency=currency, center=center))
+                               rooms=rooms, currency=currency, center=center, fetched_at=fetched_at))
     priced = sorted((o for o in offers if o.price_total is not None), key=lambda o: o.price_total or 0)
     unavailable = [o for o in offers if o.price_total is None]
     return priced + unavailable
@@ -196,8 +213,10 @@ async def refresh(offer_title: str, data: dict[str, Any], currency: str) -> Offe
         "geo": {"latitude": data.get("lat"), "longitude": data.get("lon")},
         "review_summary": {"rating": (data["rating"] / 2) if data.get("rating") else None, "count": data.get("review_count")},
     }
-    fresh_rates = await rates(data["hotel_key"], checkin, checkout, adults=adults, rooms=rooms, currency=currency)
+    with control.purpose("recheck"):  # never answered from the cache
+        fresh_rates, fetched_at = await rates_timed(data["hotel_key"], checkin, checkout, adults=adults, rooms=rooms,
+                                                    currency=currency)
     offer = to_offer(hotel, fresh_rates, city=data.get("city") or "", checkin=checkin, checkout=checkout, adults=adults,
-                     rooms=rooms, currency=currency, center=None)
+                     rooms=rooms, currency=currency, center=None, fetched_at=fetched_at)
     offer.data["distance_to_center_km"] = data.get("distance_to_center_km")
     return offer

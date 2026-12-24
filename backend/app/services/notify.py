@@ -21,13 +21,19 @@ from app.models import Device, Notification
 _token_cache: dict[str, Any] = {"token": None, "at": 0.0}
 
 
+def pem_from_env(value: str) -> str:
+    """Accept the .p8 key either as the original multi-line PEM or on one line with literal \\n (as .env files and
+    hosting dashboards store it)."""
+    return value.replace("\\n", "\n") if "\\n" in value and "\n" not in value.strip() else value
+
+
 def _apns_jwt() -> str | None:
     s = get_settings()
     if not (s.apns_key_id and s.apns_team_id and s.apns_private_key):
         return None
     if _token_cache["token"] and time.time() - _token_cache["at"] < 50 * 60:
         return _token_cache["token"]
-    token = jwt.encode({"iss": s.apns_team_id, "iat": int(time.time())}, s.apns_private_key.get_secret_value(),
+    token = jwt.encode({"iss": s.apns_team_id, "iat": int(time.time())}, pem_from_env(s.apns_private_key.get_secret_value()),
                        algorithm="ES256", headers={"kid": s.apns_key_id})
     _token_cache.update(token=token, at=time.time())
     return token

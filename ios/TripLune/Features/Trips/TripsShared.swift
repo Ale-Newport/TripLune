@@ -145,7 +145,7 @@ enum TripsUI {
 
     static func gradient(hue: Double) -> LinearGradient {
         LinearGradient(colors: [Lune.tripColor(hue: hue), Lune.tripColor(hue: (hue + 0.08).truncatingRemainder(dividingBy: 1)).opacity(0.9),
-                                Color(red: 0.13, green: 0.10, blue: 0.33)],
+                                Color(red: 0.12, green: 0.23, blue: 0.37)],
                        startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
@@ -643,7 +643,7 @@ struct ConflictsBanner: View {
 
 enum ConflictStyle {
     static func color(_ s: ItineraryLogic.Conflict.Severity) -> Color {
-        switch s { case .error: .red; case .warning: .orange; case .info: Lune.gold }
+        switch s { case .error: Lune.danger; case .warning: Lune.warning; case .info: Lune.gold }
     }
     static func symbol(_ s: ItineraryLogic.Conflict.Severity) -> String {
         switch s { case .error: "exclamationmark.octagon.fill"; case .warning: "exclamationmark.triangle.fill"; case .info: "info.circle.fill" }
@@ -671,7 +671,7 @@ struct ServerRequiredView: View {
                 dismiss()
                 appState.tab = .profile
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.luneProminent)
         }
     }
 }

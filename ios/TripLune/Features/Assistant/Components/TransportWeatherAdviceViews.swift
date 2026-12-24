@@ -85,7 +85,7 @@ struct TransportItineraryRow: View {
                         Label(item.isEstimate ? "Compare routes" : "Fares & tickets", systemImage: "ticket")
                             .font(.subheadline.weight(.semibold))
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                 }
             }
             if !item.isEstimate {
@@ -135,14 +135,14 @@ struct WeatherStrip: View {
                             if let hi = d.tempMax { Text(AIFormat.temperature(hi)).font(.subheadline.weight(.semibold)) }
                             if let lo = d.tempMin { Text(AIFormat.temperature(lo)).font(.caption).foregroundStyle(.secondary) }
                             if let p = d.precipitationProbability {
-                                Text("\(p)%").font(.caption2.weight(.semibold)).foregroundStyle(p >= 60 ? .blue : .secondary)
+                                Text("\(p)%").font(.caption2.weight(.semibold)).foregroundStyle(p >= 60 ? Lune.info : .secondary)
                             } else if let mm = d.precipitationMM, mm > 0 {
                                 Text("\(mm.formatted(.number.precision(.fractionLength(0...1)))) mm").font(.caption2).foregroundStyle(.secondary)
                             }
                         }
                         .frame(width: tileWidth)
                         .padding(.vertical, 10)
-                        .background(d.isWet ? Color.blue.opacity(0.08) : Color.primary.opacity(0.03), in: .rect(cornerRadius: 14, style: .continuous))
+                        .background(d.isWet ? Lune.info.opacity(0.08) : Color.primary.opacity(0.03), in: .rect(cornerRadius: 14, style: .continuous))
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text(accessibility(d)))
                     }
@@ -182,7 +182,7 @@ private struct AdviceCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "building.columns.fill").font(.headline).foregroundStyle(.white)
-                    .frame(width: 34, height: 34).background(Color.indigo.gradient, in: .rect(cornerRadius: 10, style: .continuous))
+                    .frame(width: 34, height: 34).background(Lune.atlas.gradient, in: .rect(cornerRadius: 10, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Official travel advice: \(advice.country)").font(.luneHeadline)
@@ -196,7 +196,7 @@ private struct AdviceCard: View {
                   systemImage: "person.text.rectangle")
                 .font(.caption).foregroundStyle(.secondary)
                 .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.indigo.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
+                .background(Lune.atlas.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
 
             if let updated = advice.updatedAt {
                 Text("Updated \(updated.formatted(date: .long, time: .omitted))").font(.caption.weight(.semibold))
@@ -206,7 +206,7 @@ private struct AdviceCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(advice.alerts, id: \.self) { a in
                         Label(a.replacingOccurrences(of: "_", with: " ").capitalized, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption.weight(.semibold)).foregroundStyle(.orange)
+                            .font(.caption.weight(.semibold)).foregroundStyle(Lune.warning)
                     }
                 }
             }
@@ -233,7 +233,7 @@ private struct AdviceCard: View {
                 } label: {
                     Label("Read the full advice on GOV.UK", systemImage: "arrow.up.right.square").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(.luneQuiet)
             }
             if let licence = advice.licence { Text(licence).font(.caption2).foregroundStyle(.tertiary) }
         }

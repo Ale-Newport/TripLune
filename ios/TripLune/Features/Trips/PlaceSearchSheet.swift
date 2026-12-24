@@ -39,7 +39,7 @@ struct PlaceSearchSheet: View {
             List {
                 if let errorText {
                     Label(errorText, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Lune.warning)
                         .font(.subheadline)
                 }
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {

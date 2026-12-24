@@ -166,12 +166,12 @@ struct MemoryJournalEditor: View {
     private var voiceSection: some View {
         if recorder.isRecording {
             HStack(spacing: Lune.Space.m) {
-                Circle().fill(.red).frame(width: 10, height: 10)
+                Circle().fill(Lune.danger).frame(width: 10, height: 10)
                     .opacity(recorder.elapsed.truncatingRemainder(dividingBy: 1) < 0.5 ? 1 : 0.3)
                 Text(Duration.seconds(recorder.elapsed), format: .time(pattern: .minuteSecond)).monospacedDigit()
                 MemoryLevelMeter(levels: recorder.levels).frame(height: 28)
                 Button { voice = recorder.stop() } label: {
-                    Image(systemName: "stop.circle.fill").font(.system(size: 34)).foregroundStyle(.red)
+                    Image(systemName: "stop.circle.fill").font(.system(size: 34)).foregroundStyle(Lune.danger)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Stop recording"))

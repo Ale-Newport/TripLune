@@ -77,6 +77,33 @@ def nearest(lat: float, lon: float, *, limit: int = 3, max_km: float = 150, larg
     return out[:limit]
 
 
+def metro_of(iata: str) -> str:
+    """City code for an airport that shares one (LGW → LON); itself otherwise."""
+    for metro, codes in METRO_CODES.items():
+        if iata in codes and len(codes) > 1:
+            return metro
+    return iata
+
+
+def candidates(lat: float, lon: float, *, limit: int = 2, max_km: float = 160) -> list[tuple[str, Airport]]:
+    """Distinct airports (or city codes) worth searching for a place, nearest first.
+
+    Large airports within ``max_km``; a city code (LON, ROM, MIL…) stands for all its airports in one search. Falls back
+    to the nearest airport of any size when no large one is in range.
+    """
+    seen: set[str] = set()
+    out: list[tuple[str, Airport]] = []
+    for a in nearest(lat, lon, limit=8, max_km=max_km, large_only=True) or nearest(lat, lon, limit=1, max_km=max_km * 2):
+        code = metro_of(a.iata)
+        if code in seen:
+            continue
+        seen.add(code)
+        out.append((code, a))
+        if len(out) >= limit:
+            break
+    return out
+
+
 def search(query: str, limit: int = 10) -> list[Airport]:
     q = query.strip().lower()
     if not q:

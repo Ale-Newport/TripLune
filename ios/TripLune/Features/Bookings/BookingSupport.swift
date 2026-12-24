@@ -199,7 +199,7 @@ struct BookingPipelineBar: View {
         HStack(spacing: 3) {
             ForEach(Array(BookingLinker.pipeline.enumerated()), id: \.offset) { i, _ in
                 Capsule()
-                    .fill(status == .cancelled ? Color.red.opacity(0.35) : (i <= index ? status.color : Color.primary.opacity(0.08)))
+                    .fill(status == .cancelled ? Lune.danger.opacity(0.35) : (i <= index ? status.color : Color.primary.opacity(0.08)))
                     .frame(height: 4)
             }
         }

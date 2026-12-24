@@ -23,6 +23,8 @@ nonisolated enum AIComponentKind: String, CaseIterable, Sendable {
     case conflicts
     case budgetChart = "budget_chart"
     case dayTimeline = "day_timeline"
+    case priceCalendar = "price_calendar"
+    case airportComparison = "airport_comparison"
 }
 
 /// One hydrated component: `{type, title, date, items: [{ref, kind, …artifact}], trip_id}`. Partial components streamed
@@ -230,6 +232,12 @@ nonisolated struct AIOffer: Identifiable, Hashable, Sendable {
     var priceTotal: Double? { json["price_total"]?.number ?? json["price"]?.number }
     var currency: String? { json["currency"]?.string.nonEmpty }
     var verification: Verification? { json["verification"]?.string.flatMap(Verification.init(rawValue:)) }
+    /// Server-built evidence (never produced by the model): level, unit, completeness and availability of the price.
+    var evidence: JSON { json["evidence"] ?? .null }
+    var evidenceLevel: EvidenceLevel? { evidence["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)) }
+    var pricingUnit: String? { evidence["pricing_unit"]?.string }
+    var taxesMayBeExtra: Bool { (evidence["price_completeness"]?.string).map { $0 != "complete" } ?? (json["taxes_included"]?.bool != true) }
+    var availabilityStatus: String? { evidence["availability_status"]?.string }
     var freshness: String? { json["freshness"]?.string }
     var checkedAt: Date? { json["checked_at"]?.date }
     var validUntil: Date? { json["valid_until"]?.date }
@@ -690,6 +698,64 @@ nonisolated struct AIPlanLeg: Identifiable, Hashable, Sendable {
     var airports: [String] { json["airports"]?.strings ?? [] }
     var notes: [String] { json["notes"]?.strings ?? [] }
     var alternativeRefs: [String] { (flightRefs + groundRefs).filter { $0 != choice } }
+    /// Real public-transport journey from the arrival airport (timetable only; fare unknown).
+    var transferRef: String? { json["transfer_ref"]?.string.nonEmpty }
+    var airportMatrix: [AIAirportOption] {
+        json["airport_matrix"]?.array.compactMap { j in
+            guard let route = j["route"]?.string, let cheapest = j["cheapest"]?.number else { return nil }
+            return AIAirportOption(route: route, from: j["from"]?.string ?? "", to: j["to"]?.string ?? "", cheapest: cheapest,
+                                   currency: j["currency"]?.string, accessMinutes: j["access_minutes"]?.int,
+                                   level: j["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)))
+        } ?? []
+    }
+}
+
+nonisolated struct AIAirportOption: Identifiable, Hashable, Sendable {
+    let route: String
+    let from: String
+    let to: String
+    let cheapest: Double
+    let currency: String?
+    /// Time estimate from the airport to the destination centre (never a fare).
+    let accessMinutes: Int?
+    let level: EvidenceLevel?
+    var id: String { route }
+}
+
+/// Flexible-dates result for one destination: whole-trip fare for the party per departure day.
+nonisolated struct AIPriceCalendar: Identifiable, Hashable, Sendable {
+    let json: JSON
+    init(_ json: JSON) { self.json = json }
+    var id: String { json["ref"]?.string ?? destination }
+    var origin: String { json["origin"]?.string ?? "" }
+    var destination: String { json["destination"]?.string ?? "" }
+    var destinationName: String { json["destination_name"]?.string.nonEmpty ?? destination }
+    var nights: Int { json["nights"]?.int ?? 2 }
+    var adults: Int { json["adults"]?.int ?? 1 }
+    var currency: String? { json["currency"]?.string.nonEmpty }
+    var maxPrice: Double? { json["max_price"]?.number }
+    var basis: String? { json["price_basis"]?.string }
+    var note: String? { json["note"]?.string }
+    var days: [Day] {
+        json["days"]?.array.compactMap { j in
+            guard let dep = j["departure_date"]?.string, let amount = j["amount"]?.number else { return nil }
+            return Day(departure: dep, date: j["departure_date"]?.date, returnDate: j["return_date"]?.string, amount: amount,
+                       currency: j["currency"]?.string, withinCap: j["within_cap"]?.bool ?? true,
+                       level: j["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)))
+        } ?? []
+    }
+    var cheapest: Day? { days.min { $0.amount < $1.amount } }
+
+    nonisolated struct Day: Identifiable, Hashable, Sendable {
+        let departure: String
+        let date: Date?
+        let returnDate: String?
+        let amount: Double
+        let currency: String?
+        let withinCap: Bool
+        let level: EvidenceLevel?
+        var id: String { departure }
+    }
 }
 
 nonisolated struct AIBudgetItem: Identifiable, Hashable, Sendable {
@@ -699,7 +765,10 @@ nonisolated struct AIBudgetItem: Identifiable, Hashable, Sendable {
     let amount: Double
     let currency: String?
     let verification: Verification?
-    let includesTransferEstimate: Bool
+    let level: EvidenceLevel?
+    /// "complete" when the provider states taxes and fees are included; otherwise they may be extra.
+    let priceCompleteness: String?
+    var taxesMayBeExtra: Bool { priceCompleteness != nil && priceCompleteness != "complete" }
     var id: String { slot }
     var isTransport: Bool { slot.hasPrefix("leg:") }
     var slotIndex: Int? { slot.split(separator: ":").last.flatMap { Int($0) } }
@@ -712,10 +781,33 @@ nonisolated struct AIPlanBudget: Hashable, Sendable {
             guard let slot = j["slot"]?.string, let amount = j["amount"]?.number else { return nil }
             return AIBudgetItem(slot: slot, ref: j["ref"]?.string, title: j["title"]?.string ?? slot, amount: amount,
                                 currency: j["currency"]?.string, verification: j["verification"]?.string.flatMap(Verification.init(rawValue:)),
-                                includesTransferEstimate: j["includes_transfer_estimate"]?.bool == true)
+                                level: j["verification_level"]?.string.flatMap(EvidenceLevel.init(rawValue:)),
+                                priceCompleteness: j["price_completeness"]?.string)
         } ?? []
     }
-    var totalKnown: Double? { json["total_known"]?.number }
+    /// Sum of every priced item (checked, reported or seen on a site). Never includes estimates.
+    var totalKnown: Double? { json["subtotal"]?.number ?? json["total_known"]?.number }
+    var verifiedSubtotal: Double? { json["verified_subtotal"]?.number }
+    var reportedSubtotal: Double? { json["reported_subtotal"]?.number }
+    var taxesPending: [String] { json["taxes_pending"]?.strings ?? [] }
+    var status: Status { json["status"]?.string.flatMap(Status.init(rawValue:)) ?? .undetermined }
+    var planningEstimates: [PlanningEstimate] {
+        json["planning_estimates"]?.array.compactMap { j in
+            guard let label = j["label"]?.string, let amount = j["amount"]?.number else { return nil }
+            return PlanningEstimate(label: label, amount: amount, currency: j["currency"]?.string, basis: j["basis"]?.string)
+        } ?? []
+    }
+
+    nonisolated enum Status: String, Sendable {
+        case within, withinSoFar = "within_so_far", over, likelyOver = "likely_over", undetermined, noBudget = "no_budget"
+    }
+
+    nonisolated struct PlanningEstimate: Hashable, Sendable {
+        let label: String
+        let amount: Double
+        let currency: String?
+        let basis: String?
+    }
     var currency: String? { json["currency"]?.string.nonEmpty }
     var isMixedCurrency: Bool { currency == "mixed" }
     var unknown: [String] { json["unknown"]?.strings ?? [] }
@@ -778,6 +870,8 @@ nonisolated struct AIPlan: Identifiable, Hashable, Sendable {
     var stops: [AIPlanStop] { (json["stops"]?.array ?? []).enumerated().map { AIPlanStop(index: $0.offset, json: $0.element) } }
     var legs: [AIPlanLeg] { (json["legs"]?.array ?? []).enumerated().map { AIPlanLeg(index: $0.offset, json: $0.element) } }
     var budget: AIPlanBudget { AIPlanBudget(json: json["budget"] ?? .null) }
+    /// Other priced combinations (cheapest, most comfortable, least travel time…), each with its own subtotal.
+    var alternatives: [AIPlanAlternative] { json["alternatives"]?.array.compactMap(AIPlanAlternative.init) ?? [] }
     var conflicts: [AIConflict] { AIConflict.list(json["conflicts"]) }
     var notes: [String] { json["notes"]?.strings ?? [] }
     var sources: [String] { json["sources"]?.strings ?? [] }
@@ -809,4 +903,35 @@ nonisolated struct AIPlan: Identifiable, Hashable, Sendable {
         let n = stops.compactMap(\.nights)
         return n.count == stops.count && !n.isEmpty ? n.reduce(0, +) : nil
     }
+}
+
+
+nonisolated struct AIPlanAlternative: Identifiable, Hashable, Sendable {
+    let id: String
+    let label: String
+    let profiles: [String]
+    let subtotal: Double
+    let verifiedSubtotal: Double
+    let currency: String?
+    let fitsBudget: Bool?
+    let overBudget: Bool
+    let taxesPending: [String]
+    let titles: [String]
+    let travelMinutes: Int?
+
+    init?(_ j: JSON) {
+        guard let id = j["id"]?.string, let subtotal = j["subtotal"]?.number else { return nil }
+        self.id = id
+        label = j["label"]?.string ?? id
+        profiles = j["profiles"]?.strings ?? [id]
+        self.subtotal = subtotal
+        verifiedSubtotal = j["verified_subtotal"]?.number ?? 0
+        currency = j["currency"]?.string
+        fitsBudget = j["fits_budget"]?.bool
+        overBudget = j["over_budget"]?.bool == true
+        taxesPending = j["taxes_pending"]?.strings ?? []
+        titles = (j["titles"]?.object ?? [:]).sorted { $0.key < $1.key }.compactMap { $0.value.string }
+        travelMinutes = j["travel_minutes"]?.int
+    }
+    var isBestValue: Bool { profiles.contains("best_value") }
 }

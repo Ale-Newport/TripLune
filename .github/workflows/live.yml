@@ -1,0 +1,39 @@
+name: Live provider tests
+
+# Calls real provider APIs with real keys and spends quota (Ignav has 1,000 free requests in total), so it never runs
+# on push or pull requests: start it by hand from the Actions tab. Put the keys in a GitHub environment named "live"
+# (Settings → Environments) and add yourself as a required reviewer there.
+on:
+  workflow_dispatch:
+    inputs:
+      include_ignav:
+        description: "Also run the Ignav fare test (spends about 2 of the 1,000 free requests)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Live providers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: live
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      TRIPLUNE_ENV: test
+      TRIPLUNE_IGNAV_API_KEY: ${{ inputs.include_ignav && secrets.TRIPLUNE_IGNAV_API_KEY || '' }}
+      TRIPLUNE_DUFFEL_ACCESS_TOKEN: ${{ secrets.TRIPLUNE_DUFFEL_ACCESS_TOKEN }}
+      TRIPLUNE_OPENAI_API_KEY: ${{ secrets.TRIPLUNE_OPENAI_API_KEY }}
+      TRIPLUNE_LITEAPI_KEY: ${{ secrets.TRIPLUNE_LITEAPI_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          working-directory: backend
+      - run: uv sync --locked
+      # Tests whose key is missing skip themselves; results are summarised in docs/LIVE_TEST_RESULTS.md by hand.
+      - run: uv run pytest -m live -q -rs

@@ -38,7 +38,7 @@ struct OfferActionButtons: View {
                         Label("Live prices on \(offer.providerName ?? String(localized: "provider"))", systemImage: "eye")
                             .frame(maxWidth: compact ? nil : .infinity)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                     .accessibilityHint(Text("Opens the site in TripLune and reads the prices it shows."))
                 }
             } else {
@@ -49,7 +49,7 @@ struct OfferActionButtons: View {
                         Label(added ? "Added" : "Add to trip", systemImage: added ? "checkmark" : "plus")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                     .disabled(added)
                     if offer.offerID != nil {
                         Button {
@@ -57,7 +57,7 @@ struct OfferActionButtons: View {
                         } label: {
                             Label(bookTitle, systemImage: "creditcard").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.luneProminent)
                         .accessibilityHint(Text("Re-checks the price before you confirm anything."))
                     }
                 }
@@ -133,7 +133,7 @@ struct LinkOnlyOffers: View {
                                 Label(o.providerName ?? String(localized: "provider"), systemImage: "eye")
                                     .font(.footnote.weight(.semibold))
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.luneQuiet)
                             .accessibilityLabel(Text("Live prices on \(o.providerName ?? String(localized: "provider"))"))
                         }
                     }
@@ -158,7 +158,8 @@ struct FlightOfferCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(offer.airline ?? offer.title).font(.headline).lineLimit(1)
                     if !offer.badges.isEmpty {
-                        HStack(spacing: 6) {
+                        // Wrap whole tags onto a new line rather than breaking a word inside a tag.
+                        FlowLayout(spacing: 6) {
                             ForEach(Array(offer.badges.prefix(3).enumerated()), id: \.offset) { i, b in
                                 Pill(text: LocalizedStringKey(b), tint: i == 0 ? Lune.coral : Lune.accent, filled: i == 0)
                             }
@@ -173,7 +174,7 @@ struct FlightOfferCard: View {
 
             FlowLayout(spacing: 6) {
                 if let checked = offer.checkedBags {
-                    fact(checked > 0 ? "\(checked) checked bag" : "No checked bag", "suitcase.rolling.fill", checked > 0 ? Lune.lagoon : .orange)
+                    fact(checked > 0 ? "\(checked) checked bag" : "No checked bag", "suitcase.rolling.fill", checked > 0 ? Lune.lagoon : Lune.warning)
                 }
                 if let carry = offer.carryOnBags, carry > 0 { fact("Cabin bag", "bag.fill", Lune.lagoon) }
                 if let refundable = offer.refundable {
@@ -222,7 +223,7 @@ struct FlightOfferCard: View {
                 AIProvenance(provider: offer.providerName, verification: offer.verification, freshness: offer.freshness,
                              checkedAt: offer.checkedAt)
                 Spacer()
-                if offer.isTestMode { Pill(text: "Test mode", systemImage: "testtube.2", tint: .orange) }
+                if offer.isTestMode { Pill(text: "Test mode", systemImage: "testtube.2", tint: Lune.warning) }
             }
             if showActions { OfferActionButtons(offer: offer) }
         }
@@ -263,20 +264,20 @@ struct SliceRow: View {
                     Capsule().fill(Color.primary.opacity(0.15)).frame(height: 2)
                     HStack(spacing: 10) {
                         ForEach(0..<min(slice.stops ?? 0, 3), id: \.self) { _ in
-                            Circle().fill(.orange).frame(width: 6, height: 6)
+                            Circle().fill(Lune.warning).frame(width: 6, height: 6)
                         }
                     }
                     Image(systemName: "airplane").font(.caption2).foregroundStyle(EventKind.flight.color)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                Text(stopsText).font(.caption2.weight(.semibold)).foregroundStyle((slice.stops ?? 0) == 0 ? Lune.lagoon : .orange)
+                Text(stopsText).font(.caption2.weight(.semibold)).foregroundStyle((slice.stops ?? 0) == 0 ? Lune.lagoon : Lune.warning)
             }
             .frame(maxWidth: .infinity)
             VStack(alignment: .trailing, spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(slice.arrival.map(AIFormat.time) ?? "—").font(.title3.weight(.semibold)).monospacedDigit()
                     if let shift = slice.dayShift, shift > 0 {
-                        Text("+\(shift)").font(.caption2.weight(.bold)).foregroundStyle(.orange)
+                        Text("+\(shift)").font(.caption2.weight(.bold)).foregroundStyle(Lune.warning)
                     }
                 }
                 Text(slice.destination ?? "").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -312,7 +313,7 @@ struct ProsCons: View {
                 Label { Text(p) } icon: { Image(systemName: "plus.circle.fill").foregroundStyle(Lune.lagoon) }.font(.caption)
             }
             ForEach(cons, id: \.self) { c in
-                Label { Text(c) } icon: { Image(systemName: "minus.circle.fill").foregroundStyle(.orange) }.font(.caption)
+                Label { Text(c) } icon: { Image(systemName: "minus.circle.fill").foregroundStyle(Lune.warning) }.font(.caption)
             }
         }
     }

@@ -38,7 +38,7 @@ private struct ChangeProposalCard: View {
                     ForEach(change.risks) { r in
                         Label {
                             Text("\(r.title ?? String(localized: "Outdoor plan")) · \(r.date.flatMap(ISO8601.parse).map(AIFormat.day) ?? r.date ?? "")\(r.summary.map { " · \($0)" } ?? "")\(r.rainProbability.map { " · \($0)% rain" } ?? "")")
-                        } icon: { Image(systemName: "cloud.rain.fill").foregroundStyle(.blue) }
+                        } icon: { Image(systemName: "cloud.rain.fill").foregroundStyle(Lune.info) }
                         .font(.caption)
                     }
                     Text("Forecast from Open-Meteo.").font(.caption2).foregroundStyle(.tertiary)
@@ -50,15 +50,15 @@ private struct ChangeProposalCard: View {
             if change.affectsBookings {
                 Label("Some of these items are booked. Approving updates your itinerary only — reservations aren't changed or cancelled. Contact the provider to modify them.",
                       systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption.weight(.medium)).foregroundStyle(.orange)
+                    .font(.caption.weight(.medium)).foregroundStyle(Lune.warning)
                     .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.orange.opacity(0.1), in: .rect(cornerRadius: 12, style: .continuous))
+                    .background(Lune.warning.opacity(0.1), in: .rect(cornerRadius: 12, style: .continuous))
             }
             if let warning {
-                Label(warning, systemImage: "info.circle.fill").font(.caption).foregroundStyle(.orange)
+                Label(warning, systemImage: "info.circle.fill").font(.caption).foregroundStyle(Lune.warning)
             }
             if let error {
-                Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(.red)
+                Label(error, systemImage: "xmark.octagon.fill").font(.caption).foregroundStyle(Lune.danger)
             }
             switch decision {
             case "applied":
@@ -73,14 +73,14 @@ private struct ChangeProposalCard: View {
                 if change.changeID != nil {
                     HStack(spacing: 10) {
                         Button { Task { await reject() } } label: { Text("Keep my plan").frame(maxWidth: .infinity) }
-                            .buttonStyle(.glass)
+                            .buttonStyle(.luneQuiet)
                         Button { Task { await approve() } } label: {
                             Group {
                                 if working { ProgressView() } else { Label("Approve", systemImage: "checkmark") }
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glassProminent)
+                        .buttonStyle(.luneProminent)
                     }
                     .disabled(working)
                     Text("Nothing changes until you approve.").font(.caption2).foregroundStyle(.secondary)
@@ -145,7 +145,7 @@ private struct OperationRow: View {
                 Image(systemName: "arrow.right").font(.caption.weight(.bold)).foregroundStyle(Lune.accent).accessibilityHidden(true)
             }
             if op.op == "remove_event" {
-                Label("Removed", systemImage: "trash").font(.subheadline.weight(.semibold)).foregroundStyle(.red)
+                Label("Removed", systemImage: "trash").font(.subheadline.weight(.semibold)).foregroundStyle(Lune.danger)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 side(title: op.title ?? swap?.alternative ?? before?.title, time: op.startAt ?? before?.startAt,
@@ -195,7 +195,7 @@ struct ConflictsComponent: View {
             AICard(title: component.title ?? String(localized: "Itinerary check"),
                    subtitle: conflicts.isEmpty && risks.isEmpty ? String(localized: "No problems found") : String(localized: "\(conflicts.count + risks.count) things to look at"),
                    symbol: conflicts.isEmpty && risks.isEmpty ? "checkmark.seal.fill" : "exclamationmark.triangle.fill",
-                   tint: conflicts.isEmpty && risks.isEmpty ? Lune.lagoon : .orange) {
+                   tint: conflicts.isEmpty && risks.isEmpty ? Lune.lagoon : Lune.warning) {
                 ConflictList(conflicts: conflicts)
                 ForEach(risks) { r in
                     Label {
@@ -204,7 +204,7 @@ struct ConflictsComponent: View {
                             Text([r.date.flatMap(ISO8601.parse).map(AIFormat.day), r.summary, r.rainProbability.map { String(localized: "\($0)% chance of rain") }]
                                 .compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                         }
-                    } icon: { Image(systemName: "cloud.rain.fill").foregroundStyle(.blue) }
+                    } icon: { Image(systemName: "cloud.rain.fill").foregroundStyle(Lune.info) }
                 }
             }
         }
@@ -238,7 +238,7 @@ struct ConflictList: View {
     }
 
     private func color(_ c: AIConflict) -> Color {
-        switch c.severity { case "error": .red; case "info": .secondary; default: .orange }
+        switch c.severity { case "error": Lune.danger; case "info": .secondary; default: Lune.warning }
     }
 }
 
@@ -265,7 +265,8 @@ struct BudgetChartComponent: View {
     }
 }
 
-/// Verified-total-vs-budget view for a researched plan. Only priced (provider) items are summed; unknowns are listed.
+/// Money for a researched plan, as the server reports it: what is checked, what is only reported, what may add
+/// taxes and what has no price yet. Nothing is estimated; orientative figures appear apart only when asked for.
 struct PlanBudgetView: View {
     let budget: AIPlanBudget
 
@@ -273,13 +274,13 @@ struct PlanBudgetView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Verified so far").font(.caption).foregroundStyle(.secondary)
+                    Text("Priced so far").font(.caption).foregroundStyle(.secondary)
                     if budget.isMixedCurrency {
                         Text("Mixed currencies").font(.title3.weight(.bold))
                     } else if let total = budget.totalKnown {
                         Text(AIFormat.money(total, budget.currency)).font(.display(28)).monospacedDigit()
                     } else {
-                        Text("No verified prices yet").font(.headline).foregroundStyle(.secondary)
+                        Text("No prices yet").font(.headline).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
@@ -290,17 +291,16 @@ struct PlanBudgetView: View {
                     }
                 }
             }
+            if let reported = budget.reportedSubtotal, reported > 0, let verified = budget.verifiedSubtotal {
+                Text("\(AIFormat.money(verified, budget.currency)) checked with providers · \(AIFormat.money(reported, budget.currency)) reported, not re-checked")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if let b = budget.budget, let total = budget.totalKnown, !budget.isMixedCurrency, b > 0 {
                 Gauge(value: min(total, b * 1.5), in: 0...(b * 1.5)) { EmptyView() }
                     .gaugeStyle(.accessoryLinearCapacity)
-                    .tint(budget.withinBudget == false ? .orange : Lune.lagoon)
-                    .accessibilityLabel(Text("Verified total compared with budget"))
-                if let gap = budget.gap {
-                    Label(gap >= 0 ? String(localized: "\(AIFormat.money(gap, budget.currency)) left for what isn't priced yet")
-                                   : String(localized: "\(AIFormat.money(-gap, budget.currency)) over budget"),
-                          systemImage: gap >= 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                        .font(.caption.weight(.semibold)).foregroundStyle(gap >= 0 ? Lune.lagoon : .orange)
-                }
+                    .tint(statusColor)
+                    .accessibilityLabel(Text("Priced total compared with budget"))
+                statusLabel
             }
             let items = budget.items
             if !items.isEmpty {
@@ -324,12 +324,12 @@ struct PlanBudgetView: View {
                                 .frame(width: 8, height: 8).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.title).font(.caption.weight(.semibold)).lineLimit(1)
-                                if item.includesTransferEstimate {
-                                    Text("incl. estimated airport transfers").font(.caption2).foregroundStyle(.secondary)
+                                if item.taxesMayBeExtra {
+                                    Text("Taxes and fees may be extra").font(.caption2).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()
-                            if let v = item.verification { VerificationBadge(verification: v) }
+                            if let level = item.level { EvidenceBadge(level: level) } else if let v = item.verification { VerificationBadge(verification: v) }
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -343,7 +343,50 @@ struct PlanBudgetView: View {
                     }
                 }
             }
+            if !budget.planningEstimates.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Orientative estimates (not included above)").font(.caption.weight(.semibold)).foregroundStyle(Lune.gold)
+                    ForEach(budget.planningEstimates, id: \.self) { e in
+                        HStack {
+                            Label(e.label, systemImage: "function").font(.caption)
+                            Spacer()
+                            Text("≈ \(AIFormat.money(e.amount, e.currency))").font(.caption).monospacedDigit()
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                }
+            }
             if let note = budget.note { Text(note).font(.caption2).foregroundStyle(.tertiary) }
+        }
+    }
+
+    private var statusColor: Color {
+        switch budget.status {
+        case .over, .likelyOver: Lune.warning
+        case .within: Lune.lagoon
+        default: Lune.accent
+        }
+    }
+
+    @ViewBuilder private var statusLabel: some View {
+        let pending = budget.unknown.count + budget.taxesPending.count
+        switch budget.status {
+        case .within:
+            Label("Within budget: every item has a checked price", systemImage: "checkmark.circle.fill")
+                .font(.caption.weight(.semibold)).foregroundStyle(Lune.lagoon)
+        case .over, .likelyOver:
+            if let gap = budget.gap {
+                Label(budget.status == .over ? String(localized: "\(AIFormat.money(-gap, budget.currency)) over budget")
+                                             : String(localized: "About \(AIFormat.money(-gap, budget.currency)) over budget (some prices not re-checked)"),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption.weight(.semibold)).foregroundStyle(Lune.warning)
+            }
+        case .withinSoFar:
+            Label(String(localized: "Priced items fit, but \(pending) item(s) are still pending, so the full cost isn't known yet"),
+                  systemImage: "hourglass")
+                .font(.caption.weight(.semibold)).foregroundStyle(Lune.accent)
+        case .undetermined, .noBudget:
+            EmptyView()
         }
     }
 }
@@ -378,7 +421,7 @@ struct TripBudgetSnapshot: View {
                         Text("Planned").font(.caption).foregroundStyle(.secondary)
                         Text(AIFormat.money(total, trip.currency)).font(.display(24)).monospacedDigit()
                         if let b = trip.budgetTotal {
-                            Text("of \(AIFormat.money(b, trip.currency)) budget").font(.caption).foregroundStyle(total > b ? .orange : .secondary)
+                            Text("of \(AIFormat.money(b, trip.currency)) budget").font(.caption).foregroundStyle(total > b ? Lune.warning : .secondary)
                         }
                     }
                 }
@@ -459,7 +502,7 @@ struct DayTimelineComponent: View {
                     }
                 }
                 Button { appState.openTrip(trip.id) } label: { Label("Open in trip", systemImage: "arrow.right.circle").frame(maxWidth: .infinity) }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
             }
         }
     }

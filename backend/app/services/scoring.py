@@ -16,10 +16,12 @@ from app.providers.base import OfferData
 
 PROFILES: dict[str, dict[str, dict[str, float]]] = {
     "flight": {
-        "best_value": {"price": 0.45, "duration": 0.2, "stops": 0.15, "schedule": 0.1, "flexibility": 0.05, "baggage": 0.05},
+        "best_value": {"price": 0.45, "duration": 0.15, "stops": 0.15, "schedule": 0.1, "access": 0.05, "flexibility": 0.05,
+                       "baggage": 0.05},
         "cheapest": {"price": 0.85, "duration": 0.05, "stops": 0.05, "schedule": 0.05},
-        "fastest": {"duration": 0.6, "stops": 0.25, "price": 0.15},
-        "comfort": {"stops": 0.3, "schedule": 0.25, "duration": 0.2, "baggage": 0.1, "flexibility": 0.05, "price": 0.1},
+        "fastest": {"duration": 0.5, "access": 0.1, "stops": 0.25, "price": 0.15},
+        "comfort": {"stops": 0.3, "schedule": 0.25, "duration": 0.15, "access": 0.05, "baggage": 0.1, "flexibility": 0.05,
+                    "price": 0.1},
     },
     "stay": {
         "best_value": {"price": 0.4, "rating": 0.3, "location": 0.2, "flexibility": 0.1},
@@ -78,11 +80,13 @@ def _schedule_score(offer: OfferData) -> float | None:
     return max(0.0, score)
 
 
-def _flight_features(o: OfferData, total_cost: float | None) -> dict[str, float | None]:
+def _flight_features(o: OfferData, access_minutes: float | None) -> dict[str, float | None]:
+    """Price is the ticket price only; airport access is a separate (time) criterion, never added to the price."""
     slices = o.data.get("slices") or []
     bags = (o.inclusions or {}).get("baggage") or {}
     return {
-        "price": total_cost if total_cost is not None else (float(o.price_total) if o.price_total is not None else None),
+        "price": float(o.price_total) if o.price_total is not None else None,
+        "access": access_minutes,
         "duration": float(sum(s.get("duration_minutes") or 0 for s in slices)) if slices else None,
         "stops": float(sum(s.get("stops", 0) for s in slices)) if slices else None,
         "schedule": _schedule_score(o),
@@ -112,7 +116,7 @@ def _experience_features(o: OfferData) -> dict[str, float | None]:
     }
 
 
-LOWER_IS_BETTER = {"price", "duration", "stops", "location"}
+LOWER_IS_BETTER = {"price", "duration", "stops", "location", "access"}
 
 
 def rank(
@@ -121,7 +125,7 @@ def rank(
     profile: str = "best_value",
     *,
     weights: dict[str, float] | None = None,
-    total_costs: dict[str, float] | None = None,
+    access_minutes: dict[str, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Return offers (priced ones first) with scores, badges and pros/cons. Link-only results are appended unscored."""
     priced = [o for o in offers if o.verification != "unverified"]
@@ -129,7 +133,7 @@ def rank(
     weights = weights or PROFILES.get(category, {}).get(profile) or PROFILES.get(category, {}).get("best_value", {})
     extract: Callable[[OfferData], dict[str, float | None]]
     if category == "flight":
-        extract = lambda o: _flight_features(o, (total_costs or {}).get(o.external_id or ""))  # noqa: E731
+        extract = lambda o: _flight_features(o, (access_minutes or {}).get(o.external_id or ""))  # noqa: E731
     elif category == "stay":
         extract = _stay_features
     else:

@@ -27,6 +27,8 @@ struct AIComponentView: View {
                 case .conflicts: ConflictsComponent(component: component)
                 case .budgetChart: BudgetChartComponent(component: component)
                 case .dayTimeline: DayTimelineComponent(component: component)
+                case .priceCalendar: PriceCalendarComponent(component: component)
+                case .airportComparison: AirportComparisonComponent(component: component)
                 case nil: EmptyView()
                 }
             }
@@ -111,13 +113,13 @@ struct DestinationCardsComponent: View {
                     } label: {
                         Label("Plan this", systemImage: "sparkles").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.luneProminent)
                     Button {
                         save(d)
                     } label: {
                         Label(saved.contains(d.id) ? "Saved" : "Save", systemImage: saved.contains(d.id) ? "heart.fill" : "heart")
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(.luneQuiet)
                     .disabled(saved.contains(d.id))
                     .accessibilityLabel(saved.contains(d.id) ? Text("Saved to wishlist") : Text("Save \(d.name) to wishlist"))
                 }

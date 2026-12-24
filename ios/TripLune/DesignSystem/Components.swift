@@ -120,11 +120,26 @@ struct VerificationBadge: View {
     }
 
     private var stale: Bool { freshness == "stale" || freshness == "expired" }
-    private var color: Color { stale ? .orange : verification.color }
+    private var color: Color { stale ? Lune.warning : verification.color }
     private var text: LocalizedStringKey {
         if freshness == "expired" { return "Expired" }
         if stale { return "Needs re-check" }
         return verification.label
+    }
+}
+
+/// Badge for a server-built evidence level ("Price checked", "Reported price", "Seen on site", "Expired"…).
+struct EvidenceBadge: View {
+    let level: EvidenceLevel
+
+    var body: some View {
+        Label { Text(level.label) } icon: { Image(systemName: level.symbol) }
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .foregroundStyle(level.color)
+            .background(level.color.opacity(0.14), in: .capsule)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(level.label))
     }
 }
 
@@ -137,8 +152,9 @@ struct Pill: View {
     var body: some View {
         HStack(spacing: 4) {
             if let systemImage { Image(systemName: systemImage) }
-            Text(text)
+            Text(text).lineLimit(1)
         }
+        .fixedSize()
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 10).padding(.vertical, 5)
         .foregroundStyle(filled ? .white : tint)
@@ -154,7 +170,7 @@ struct CategoryIcon: View {
             .font(.system(size: size * 0.45, weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(kind.color.gradient, in: .rect(cornerRadius: size * 0.32, style: .continuous))
+            .background(kind.color, in: .rect(cornerRadius: size * 0.32, style: .continuous))  // solid: a gradient would drop contrast at the top
             .accessibilityHidden(true)
     }
 }
@@ -225,7 +241,7 @@ struct EmptyStateView: View {
             Text(message)
         } actions: {
             if let actionTitle, let action {
-                Button(actionTitle, action: action).buttonStyle(.glassProminent)
+                Button(actionTitle, action: action).buttonStyle(.luneProminent)
             }
         }
     }
@@ -350,7 +366,7 @@ struct ResearchProgressView: View {
                         switch step.state {
                         case .running: ProgressView().controlSize(.small)
                         case .done: Image(systemName: "checkmark.circle.fill").foregroundStyle(Lune.lagoon)
-                        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Lune.warning)
                         }
                     }
                     .frame(width: 20)

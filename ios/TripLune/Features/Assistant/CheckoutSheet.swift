@@ -21,8 +21,10 @@ struct CheckoutSheet: View {
     @State private var working = false
     @State private var safari: IdentifiedURL?
     @State private var showPassengerErrors = false
+    /// One key per confirmation attempt: a repeated tap or network retry reuses it, so the server books once.
+    @State private var attemptKey = UUID().uuidString
 
-    enum Phase: Equatable { case loading, ready, needsSignIn, notSynced, failed, booked(String?), inProgress }
+    enum Phase: Equatable { case loading, ready, needsSignIn, notSynced, failed, booked(String?), inProgress, unresolved(String) }
 
     struct Quote: Equatable {
         let json: JSON
@@ -38,6 +40,9 @@ struct CheckoutSheet: View {
         var testMode: Bool { json["test_mode"]?.bool == true }
         var requiresPassengers: Bool { json["requires_passengers"]?.bool == true }
         var passengerIDs: [String?] { json["passenger_ids"]?.array.map(\.string) ?? [] }
+        /// A hotel needs only the lead guest's name and contact; a flight needs every passenger as on the passport.
+        var guestsOnly: Bool { json["passenger_kind"]?.string == "guest" }
+        var isLiteAPI: Bool { json["provider"]?.string == "liteapi" }
         var message: String? { json["message"]?.string }
         var refundable: Bool? { json["cancellation"]?["refundable"]?.bool }
         var refundPenalty: Double? { json["cancellation"]?["refund_penalty"]?.number }
@@ -122,6 +127,9 @@ struct CheckoutSheet: View {
             }
         case .booked(let code):
             bookedView(code: code)
+        case .unresolved(let message):
+            EmptyStateView(symbol: "questionmark.circle", title: "Booking not confirmed yet",
+                           message: LocalizedStringKey(message), actionTitle: "Done") { dismiss() }
         case .inProgress:
             inProgressView
         case .ready:
@@ -133,10 +141,12 @@ struct CheckoutSheet: View {
 
     @ViewBuilder private func readyView(_ q: Quote) -> some View {
         if q.testMode {
-            Label("Test mode — this creates a test booking. No ticket is issued and nothing is charged.", systemImage: "testtube.2")
-                .font(.footnote.weight(.semibold)).foregroundStyle(.orange)
+            Label(q.guestsOnly ? "Test mode — this creates a test booking. The hotel isn't reserved and nothing is charged."
+                               : "Test mode — this creates a test booking. No ticket is issued and nothing is charged.",
+                  systemImage: "testtube.2")
+                .font(.footnote.weight(.semibold)).foregroundStyle(Lune.warning)
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.orange.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
+                .background(Lune.warning.opacity(0.12), in: .rect(cornerRadius: Lune.Radius.m, style: .continuous))
         }
         if let notice {
             Label(notice, systemImage: "arrow.triangle.2.circlepath").font(.footnote.weight(.semibold)).foregroundStyle(Lune.coral)
@@ -146,7 +156,7 @@ struct CheckoutSheet: View {
         priceCard(q)
         conditions(q)
         if q.mode == "in_app" {
-            if q.requiresPassengers { passengerSection }
+            if q.requiresPassengers { passengerSection(q) }
             confirmSection(q)
         } else if q.mode == "provider_unavailable" {
             Label("In-app booking isn't available for this offer right now. You can still keep it in your trip and book later.",
@@ -156,7 +166,7 @@ struct CheckoutSheet: View {
             providerLinkSection(q)
         }
         if let error {
-            Label(error, systemImage: "xmark.octagon.fill").font(.footnote).foregroundStyle(.red)
+            Label(error, systemImage: "xmark.octagon.fill").font(.footnote).foregroundStyle(Lune.danger)
         }
     }
 
@@ -230,7 +240,7 @@ struct CheckoutSheet: View {
         }
         if let bags = q.checkedBags {
             rows.append(ConditionRow(text: bags > 0 ? String(localized: "\(bags) checked bag included") : String(localized: "No checked bag"),
-                                     symbol: "suitcase.rolling", tint: bags > 0 ? Lune.lagoon : .orange))
+                                     symbol: "suitcase.rolling", tint: bags > 0 ? Lune.lagoon : Lune.warning))
         }
         if let carry = q.carryOn, carry > 0 {
             rows.append(ConditionRow(text: String(localized: "Cabin bag included"), symbol: "bag", tint: Lune.lagoon))
@@ -258,10 +268,15 @@ struct CheckoutSheet: View {
 
     // MARK: Passengers
 
-    private var passengerSection: some View {
+    private func passengerSection(_ q: Quote) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(passengers.count == 1 ? "Passenger" : "Passengers").font(.luneHeadline)
-            Text("Exactly as on the passport. Sent only to the airline's booking system.").font(.caption).foregroundStyle(.secondary)
+            if q.guestsOnly {
+                Text("Lead guest").font(.luneHeadline)
+                Text("Name and contact for the reservation. Sent only to the hotel's booking system.").font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text(passengers.count == 1 ? "Passenger" : "Passengers").font(.luneHeadline)
+                Text("Exactly as on the passport. Sent only to the airline's booking system.").font(.caption).foregroundStyle(.secondary)
+            }
             ForEach($passengers) { $p in
                 PassengerFormView(form: $p, index: passengers.firstIndex { $0.id == p.id } ?? 0, total: passengers.count,
                                   showErrors: showPassengerErrors)
@@ -288,7 +303,9 @@ struct CheckoutSheet: View {
                 .disabled(working)
                 .accessibilityHint(Text(q.testMode ? "Creates a test booking" : "Books and charges this amount"))
             }
-            Text(q.testMode ? "Test booking through Duffel's sandbox." : "You're booking directly with the airline through Duffel. TripLune never stores card details.")
+            Text(q.isLiteAPI
+                 ? (q.testMode ? "Test booking in LiteAPI's sandbox." : "You're booking the hotel through LiteAPI. TripLune never stores card details.")
+                 : (q.testMode ? "Test booking through Duffel's sandbox." : "You're booking directly with the airline through Duffel. TripLune never stores card details."))
                 .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
     }
@@ -346,12 +363,12 @@ struct CheckoutSheet: View {
 
     private var inProgressView: some View {
         VStack(spacing: 16) {
-            Image(systemName: "arrow.triangle.2.circlepath.circle.fill").font(.system(size: 60)).foregroundStyle(.orange)
+            Image(systemName: "arrow.triangle.2.circlepath.circle.fill").font(.system(size: 60)).foregroundStyle(Lune.warning)
             Text("Booking in progress").font(.luneTitle2)
             Text("Finish the purchase on the provider's site. When the confirmation email arrives, import it in the trip's Bookings to mark this item as confirmed.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let url = quote?.url {
-                Button("Reopen provider page") { safari = IdentifiedURL(url: url) }.buttonStyle(.glass)
+                Button("Reopen provider page") { safari = IdentifiedURL(url: url) }.buttonStyle(.luneQuiet)
             }
             Button("Done") { dismiss() }.buttonStyle(.lunePrimary)
         }
@@ -393,6 +410,7 @@ struct CheckoutSheet: View {
         let others = trip.liveTravelers.filter { !$0.isMe && !$0.isChild }
         passengers = ids.enumerated().map { i, id in
             var form = PassengerForm(passengerID: id)
+            form.isGuest = q.guestsOnly
             let name = i == 0 ? profile.displayName : (others.indices.contains(i - 1) ? others[i - 1].name : "")
             let parts = name.split(separator: " ", maxSplits: 1).map(String.init)
             form.givenName = parts.first ?? ""
@@ -414,16 +432,21 @@ struct CheckoutSheet: View {
         do {
             let res = try await AssistantAPI.confirmCheckout(quoteID: q.quoteID, tripID: trip.id, eventID: syncedEventID,
                                                              expectedTotal: q.expectedTotal, currency: q.currency ?? "",
-                                                             passengers: passengers.map(\.json))
+                                                             passengers: passengers.map(\.json), idempotencyKey: attemptKey)
             let code = res["booking"]?["confirmation_code"]?.string
             await SyncEngine.shared.sync(context)
             phase = .booked(code)
             appState.show(code.map { String(localized: "Booked · \($0)") } ?? String(localized: "Booked"), symbol: "checkmark.seal.fill")
+        } catch APIError.bookingUnresolved(let message) {
+            // The provider may have booked it: never retry automatically.
+            phase = .unresolved(message)
         } catch APIError.conflict(let message) {
-            // Price changed or the check expired: fetch the new price and ask again.
+            // Price changed or the check expired: fetch the new price and ask again (a new attempt).
             notice = message
+            attemptKey = UUID().uuidString
             await prepare(keepPassengers: true)
         } catch {
+            attemptKey = UUID().uuidString  // refused by the provider: a later confirmation is a new attempt
             self.error = AssistantRunner.describe(error)
         }
     }
@@ -473,7 +496,7 @@ private struct ValidityCountdown: View {
                 Image(systemName: remaining > 0 ? "timer" : "exclamationmark.circle")
             }
             .font(.caption.weight(.semibold))
-            .foregroundStyle(remaining > 120 ? Color.secondary : (remaining > 0 ? Color.orange : Color.red))
+            .foregroundStyle(remaining > 120 ? Color.secondary : (remaining > 0 ? Lune.warning : Lune.danger))
             .accessibilityLabel(Text(remaining > 0 ? "Price valid for \(remaining / 60) minutes" : "Price check expired"))
         }
     }
@@ -484,6 +507,8 @@ private struct ValidityCountdown: View {
 struct PassengerForm: Identifiable, Equatable {
     let id = UUID()
     var passengerID: String?
+    /// Hotel lead guest: no passport fields (title, birth date, gender) are asked or sent.
+    var isGuest = false
     var title = "mr"
     var givenName = ""
     var familyName = ""
@@ -500,16 +525,18 @@ struct PassengerForm: Identifiable, Equatable {
     var emailValid: Bool { email.contains("@") && email.contains(".") && email.count <= 200 }
     var phoneValid: Bool { (7...16).contains(normalizedPhone.count) }
     var birthValid: Bool { bornOn < .now }
-    var isValid: Bool { nameValid && emailValid && phoneValid && birthValid }
+    var isValid: Bool { nameValid && emailValid && phoneValid && (isGuest || birthValid) }
 
     /// Backend `PassengerBody`.
     var json: JSON {
         var o: [String: JSON] = [
             "given_name": .string(givenName.trimmingCharacters(in: .whitespaces)),
             "family_name": .string(familyName.trimmingCharacters(in: .whitespaces)),
-            "born_on": .string(ISO8601.day(bornOn)), "gender": .string(gender), "title": .string(title),
             "email": .string(email.trimmingCharacters(in: .whitespaces)), "phone_number": .string(normalizedPhone),
         ]
+        if !isGuest {
+            o["born_on"] = .string(ISO8601.day(bornOn)); o["gender"] = .string(gender); o["title"] = .string(title)
+        }
         if let passengerID { o["id"] = .string(passengerID) }
         return .object(o)
     }
@@ -524,17 +551,21 @@ private struct PassengerFormView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if total > 1 { Text("Passenger \(index + 1)").font(.subheadline.weight(.semibold)) }
-            Picker("Title", selection: $form.title) {
-                Text("Mr").tag("mr"); Text("Ms").tag("ms"); Text("Mrs").tag("mrs"); Text("Miss").tag("miss"); Text("Dr").tag("dr")
+            if !form.isGuest {
+                Picker("Title", selection: $form.title) {
+                    Text("Mr").tag("mr"); Text("Ms").tag("ms"); Text("Mrs").tag("mrs"); Text("Miss").tag("miss"); Text("Dr").tag("dr")
+                }
+                .pickerStyle(.segmented)
             }
-            .pickerStyle(.segmented)
             field("Given names", text: $form.givenName, invalid: showErrors && form.givenName.trimmingCharacters(in: .whitespaces).isEmpty)
                 .textContentType(.givenName)
             field("Surname", text: $form.familyName, invalid: showErrors && form.familyName.trimmingCharacters(in: .whitespaces).isEmpty)
                 .textContentType(.familyName)
-            DatePicker("Date of birth", selection: $form.bornOn, in: ...Date.now, displayedComponents: .date)
-            Picker("Gender on passport", selection: $form.gender) {
-                Text("Female").tag("f"); Text("Male").tag("m")
+            if !form.isGuest {
+                DatePicker("Date of birth", selection: $form.bornOn, in: ...Date.now, displayedComponents: .date)
+                Picker("Gender on passport", selection: $form.gender) {
+                    Text("Female").tag("f"); Text("Male").tag("m")
+                }
             }
             field("Email", text: $form.email, invalid: showErrors && !form.emailValid)
                 .textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never)
@@ -550,7 +581,7 @@ private struct PassengerFormView: View {
             .autocorrectionDisabled()
             .padding(12)
             .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(invalid ? Color.red : .clear))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(invalid ? Lune.danger : .clear))
             .accessibilityValue(invalid ? Text("Needs attention") : Text(""))
     }
 }

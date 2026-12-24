@@ -190,7 +190,7 @@ struct CollabPollEditor: View {
                 Toggle("Close automatically", isOn: $hasDeadline)
                 if hasDeadline { DatePicker("Closes", selection: $deadline, in: Date.now...) }
             }
-            if let error { Section { Text(error).foregroundStyle(.orange) } }
+            if let error { Section { Text(error).foregroundStyle(Lune.warning) } }
         }
         .navigationTitle("New poll")
         .navigationBarTitleDisplayMode(.inline)

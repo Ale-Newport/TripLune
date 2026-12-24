@@ -23,13 +23,21 @@ MESSAGES: dict[str, dict[str, str]] = {
         "es": "{country} es un país: dime qué ciudades quieres visitar.",
     },
     "over_budget": {
-        "en": "The best verified combination is {gap:.0f} {currency} over budget. Try other dates, fewer nights or a cheaper area.",
-        "es": "La mejor combinación verificada supera el presupuesto en {gap:.0f} {currency}. Prueba otras fechas, menos "
+        "en": "The best priced combination is {gap:.0f} {currency} over budget. Try other dates, fewer nights or a cheaper area.",
+        "es": "La mejor combinación con precio supera el presupuesto en {gap:.0f} {currency}. Prueba otras fechas, menos "
               "noches o una zona más económica.",
     },
+    "budget_pending": {
+        "en": "The priced part fits the budget, but {count} item(s) still have no checked price or may add taxes, so the "
+              "full cost isn't known yet.",
+        "es": "La parte con precio cabe en el presupuesto, pero {count} partida(s) aún no tienen precio comprobado o pueden "
+              "sumar impuestos, así que el coste total todavía no se conoce.",
+    },
     "budget_note": {
-        "en": "Totals include only verified prices; activities, food and local transport are not included.",
-        "es": "Los totales sólo incluyen precios verificados; no incluyen actividades, comida ni transporte local.",
+        "en": "Only prices checked with a provider or seen on a seller's page are added; nothing is estimated. Activities, "
+              "food and local transport are not included.",
+        "es": "Sólo se suman precios comprobados con un proveedor o vistos en la web del vendedor; nada es estimado. No "
+              "incluye actividades, comida ni transporte local.",
     },
     "no_flight_prices": {
         "en": "No flight fares API returned prices{why}. Tap a site below to see its live fares inside TripLune and "
@@ -56,6 +64,12 @@ MESSAGES: dict[str, dict[str, str]] = {
               "prices. Use “Check live prices” to read prices on the booking site.",
         "es": "No encontré precios de hotel en vivo para este lugar y fechas; se muestran alojamientos reales de "
               "OpenStreetMap sin precio. Usa «Ver precios en vivo» para leerlos en la web de reservas.",
+    },
+    "sandbox_offers": {
+        "en": "Results marked “Test price” come from {source}'s test environment: their prices and availability are not "
+              "real, they never count in the budget and booking them creates a test booking only.",
+        "es": "Los resultados marcados «Precio de prueba» vienen del entorno de pruebas de {source}: sus precios y "
+              "disponibilidad no son reales, nunca cuentan en el presupuesto y reservarlos solo crea una reserva de prueba.",
     },
     "flight_prices_live": {
         "en": "Flight fares are live from {source}, checked {time} UTC; the airline or agency confirms the final price.",

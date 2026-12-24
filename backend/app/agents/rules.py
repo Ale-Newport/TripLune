@@ -48,6 +48,21 @@ INTEREST_WORDS = {
 CURRENCY = {"€": "EUR", "eur": "EUR", "euro": "EUR", "euros": "EUR", "£": "GBP", "gbp": "GBP", "libras": "GBP",
             "pounds": "GBP", "$": "USD", "usd": "USD", "dolares": "USD", "dollars": "USD", "¥": "JPY", "yen": "JPY"}
 STOP_WORDS = {"the", "a", "an", "el", "la", "los", "las", "un", "una"}
+# A fragment starting with one of these is an activity ("esquiar dos días"), not a place name.
+ACTIVITY_VERBS = {
+    "esquiar", "esquiando", "ski", "skiing", "snowboard", "snowboarding", "surf", "surfear", "surfing", "bucear",
+    "diving", "dive", "hiking", "hike", "senderismo", "caminar", "andar", "ver", "see", "comer", "eat", "hacer", "do",
+    "alojarnos", "alojarme", "dormir", "stay", "staying", "quedarnos", "descansar", "relax", "relajarnos", "disfrutar",
+    "enjoy", "probar", "try", "conocer", "explore", "explorar", "pasear", "walk",
+}
+_PLACE = r"((?:[A-ZÁÉÍÓÚÑ][\w\u00c0-\u024f'\-]+)(?:\s+(?:de\s+|del\s+)?[A-ZÁÉÍÓÚÑ][\w\u00c0-\u024f'\-]+)*)"
+_ACTIVITY = r"(?:esquiar|esquiando|ski|skiing|snowboard(?:ing)?|surf(?:ear|ing)?|bucear|diving|hiking|hacer senderismo)"
+_COUNT = r"(\d+|[a-záéíóúñ]+)"
+# "esquiar dos días en Laax", "ski 3 days in St Anton", "two days skiing in Laax" (place keeps its capitals)
+ACTIVITY_AT = [
+    re.compile(rf"(?i:\b{_ACTIVITY}\s+(?:{_COUNT}\s+(?:d[ií]as?|days?|noches?|nights?)\s+)?(?:en|in|at)\s+){_PLACE}"),
+    re.compile(rf"(?i:\b{_COUNT}\s+(?:d[ií]as?|days?)\s+(?:of\s+|de\s+)?{_ACTIVITY}\s+(?:en|in|at)\s+){_PLACE}"),
+]
 STOP_AT = re.compile(
     r"\s+(?:in|en|for|para|durante|during|from|desde|with|con|under|por menos|menos|gastando|spending|on|el|this|next|"
     r"este|esta|proximo|the|de|del|and|y|avoiding|evitando|without|sin|organi[sz]ing|organizando|visiting|visitando|"
@@ -105,6 +120,8 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
         for match in re.finditer(pattern, t):
             chunk = match.group(1)
             for part in re.split(r",|\s+and\s+|\s+y\s+", chunk):
+                if (part.split() or [""])[0] in ACTIVITY_VERBS:
+                    continue
                 place = _clean_place(_restore(text, part))
                 if place and fold(place) not in MONTHS and not re.fullmatch(r"(march|marzo|weekend|fin de semana|summer|verano|winter|invierno|coche|car|tren|train)", fold(place)):
                     if fold(place) not in {fold(d) for d in dests} and fold(place) != fold(req.origin or ""):
@@ -120,6 +137,15 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
     colon = re.search(r":\s*([^.]+)$", text)
     if colon and "," in colon.group(1):
         dests = [p for p in (_clean_place(x) for x in re.split(r",|\s+and\s+|\s+y\s+", colon.group(1))) if p]
+    for pattern in ACTIVITY_AT:
+        for match in pattern.finditer(text):
+            place = _clean_place(match.group(2))
+            if not place or fold(place) == fold(req.origin or ""):
+                continue
+            if fold(place) not in {fold(d) for d in dests}:
+                dests.append(place)
+            if match.group(1) and (n := _num(match.group(1))):
+                req.stop_nights[place] = n
     req.destinations = dests[:8]
 
     # Duration
@@ -142,7 +168,30 @@ def parse_trip_request(text: str, *, today: date | None = None, default_origin: 
         if re.search(rf"\b{name}\b", t):
             req.month = number
             break
-    if m := re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", t):
+    months = "|".join(MONTHS)
+    day = r"(\d{1,2})(?:st|nd|rd|th)?"
+    sep = r"\s*(?:-|–|al|a|to|until|till|hasta(?:\s+el)?|and|y)\s*(?:el\s+)?"
+    day_first = re.search(rf"\b(?:del?\s+|from\s+|between\s+|entre\s+(?:el\s+)?)?{day}\s*(?:(?:de\s+|of\s+)?({months})\s*)?"
+                          rf"{sep}{day}\s+(?:de\s+|of\s+)?({months})\b", t)
+    month_first = re.search(rf"\b({months})\s+{day}{sep}{day}\b", t)
+    if day_first or month_first:
+        if day_first:
+            d1, m1, d2, m2 = day_first.group(1), day_first.group(2) or day_first.group(4), day_first.group(3), day_first.group(4)
+        else:
+            m1 = m2 = month_first.group(1)
+            d1, d2 = month_first.group(2), month_first.group(3)
+        try:
+            sm, em = MONTHS[m1], MONTHS[m2]
+            year = today.year if (sm, int(d1)) >= (today.month, today.day) else today.year + 1
+            start = date(year, sm, int(d1))
+            end = date(year if (em, int(d2)) >= (sm, int(d1)) else year + 1, em, int(d2))
+        except ValueError:
+            start = end = None
+        if start and end and end > start:
+            req.start_date, req.end_date, req.nights, req.month = start, end, (end - start).days, sm
+    if req.start_date:
+        pass  # an explicit range wins over single dates and durations
+    elif m := re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", t):
         req.start_date = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
     elif m := re.search(r"\b(\d{1,2})\s+(?:de\s+)?(" + "|".join(MONTHS) + r")\b", t):
         month = MONTHS[m.group(2)]
@@ -229,6 +278,10 @@ def classify(text: str, *, has_trip: bool) -> str:
         return "check_trip"
     if re.search(r"(visa|visado|pasaporte|passport|entry requirement|requisitos de entrada|travel advice)", t):
         return "advice"
+    if re.search(r"(any weekend|cualquier fin de semana|algun fin de semana|flexible dates?|fechas flexibles|cheapest "
+                 r"(dates?|weekend|week|day)|(fin de semana|semana|dia|fechas?) mas barat[oa]s?|cuando es mas barato|"
+                 r"when is (it )?cheapest|any time in|en cualquier momento de)", t):
+        return "flexible_flights"
     if re.search(r"(convert|convierte|cambio de moneda|how much is|cuanto es)\b", t) and re.search(r"\d", t):
         return "convert"
     if re.search(r"\b(weather|tiempo|clima|forecast|prevision|llover|lluvia)\b", t):
@@ -253,6 +306,24 @@ def classify(text: str, *, has_trip: bool) -> str:
     return "plan_trip"
 
 
+def flexible_window(req: TripRequest, text: str, today: date | None = None) -> dict[str, Any]:
+    """Window, length and weekday filter for a flexible-dates request ("any weekend in March", "cheapest week")."""
+    today = today or date.today()
+    t = fold(text)
+    if req.month:
+        year = req.year or (today.year if req.month >= today.month else today.year + 1)
+        start = date(year, req.month, 1)
+        end = (date(year + (req.month == 12), req.month % 12 + 1, 1) - timedelta(days=1))
+    else:
+        start, end = today + timedelta(days=14), today + timedelta(days=14 + 60)
+    start = max(start, today + timedelta(days=1))
+    weekend = bool(re.search(r"\b(weekend|fin de semana|finde)\b", t))
+    week = bool(re.search(r"\b(week|semana)\b", t)) and not weekend
+    nights = req.nights or (2 if weekend else 7 if week else 3)
+    return {"window_start": start.isoformat(), "window_end": end.isoformat(), "nights": nights,
+            "depart_weekdays": [4, 5] if weekend else [], "max_price": req.budget_total}
+
+
 def parse_conversion(text: str) -> dict[str, Any] | None:
     t = fold(text)
     m = re.search(r"(\d[\d.,]*)\s*([€£$¥]|[a-z]{3}|euros?|libras|pounds|dolares|dollars|yen)\b.*?\b(?:to|a|en|in)\s+([€£$¥]|[a-z]{3}|euros?|libras|pounds|dolares|dollars|yen)\b", t)
@@ -268,7 +339,10 @@ MESSAGES = {
     "en": {
         "plan": "Here's a researched plan for {title}. Prices marked live were checked just now; everything else is labelled.",
         "plan_empty": "I couldn't identify a destination. Try “3 days in Lisbon from London in March for two”.",
-        "flights": "Flight options {route}, ranked by value with total cost including estimated airport transfers.",
+        "flights": "Flight options {route}, ranked by value. Time to reach each airport is shown apart and never added to the fare.",
+        "flexible": "I compared fares from {origin} to {count} destination(s) across your dates. Cheapest: {place} from "
+                    "{amount:.0f} {currency} for everyone, leaving {date}. Re-check a date before booking.",
+        "flexible_none": "No fares matched those dates and that price cap. Try a wider window or a higher cap.",
         "stays": "Places to stay in {place}.",
         "experiences": "Things to do in {place}.",
         "food": "Places to eat near {place} (from OpenStreetMap; check opening hours).",
@@ -287,7 +361,10 @@ MESSAGES = {
     "es": {
         "plan": "Este es un plan investigado para {title}. Los precios «en directo» se acaban de comprobar; el resto va etiquetado.",
         "plan_empty": "No he podido identificar un destino. Prueba con «3 días en Lisboa desde Londres en marzo para dos».",
-        "flights": "Opciones de vuelo {route}, ordenadas por relación calidad-precio con el coste total incluyendo traslados estimados.",
+        "flights": "Opciones de vuelo {route}, ordenadas por relación calidad-precio. El tiempo hasta cada aeropuerto se muestra aparte y nunca se suma a la tarifa.",
+        "flexible": "He comparado tarifas desde {origin} a {count} destino(s) en esas fechas. La más barata: {place} desde "
+                    "{amount:.0f} {currency} para todos, saliendo el {date}. Vuelve a comprobar la fecha antes de reservar.",
+        "flexible_none": "Ninguna tarifa encaja con esas fechas y ese precio máximo. Prueba un periodo más amplio o un tope mayor.",
         "stays": "Alojamientos en {place}.",
         "experiences": "Qué hacer en {place}.",
         "food": "Sitios para comer cerca de {place} (OpenStreetMap; revisa los horarios).",

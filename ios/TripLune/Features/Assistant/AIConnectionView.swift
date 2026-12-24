@@ -58,7 +58,7 @@ struct AIConnectionView: View {
                 Text("Every AI mode uses your TripLune account: research tools, live prices and trip sync run on the TripLune server. Connect a server and sign in to choose how the assistant thinks.")
                     .font(.subheadline).foregroundStyle(.secondary)
                 if appState.tab != .profile {
-                    Button("Open Profile") { appState.tab = .profile }.buttonStyle(.glassProminent)
+                    Button("Open Profile") { appState.tab = .profile }.buttonStyle(.luneProminent)
                 }
             }
             .padding(.vertical, 4)
@@ -83,14 +83,14 @@ struct AIConnectionView: View {
                             .monospacedDigit().foregroundStyle(.secondary)
                     }
                     if let budget, budget > 0 {
-                        ProgressView(value: min(spend, budget), total: budget).tint(spend >= budget ? .orange : Lune.accent)
+                        ProgressView(value: min(spend, budget), total: budget).tint(spend >= budget ? Lune.warning : Lune.accent)
                     }
                     Text("When the monthly allowance is used up, the assistant switches to manual mode until next month.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             if let message { Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(Lune.lagoon).font(.footnote) }
-            if let errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).font(.footnote) }
+            if let errorText { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Lune.warning).font(.footnote) }
         } header: {
             Text("Current mode")
         }
@@ -186,7 +186,7 @@ struct AIConnectionView: View {
                     if let email = auth.accountEmail, auth.accountName != nil { Text(email).font(.caption).foregroundStyle(.secondary) }
                     if !auth.planUsageAllowed {
                         Text("Signed in, but plan usage wasn't granted. Sign in again and allow TripLune to use your plan, or pick another mode.")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.caption).foregroundStyle(Lune.warning)
                     }
                 }
                 if !auth.availableModels.isEmpty {
@@ -209,7 +209,7 @@ struct AIConnectionView: View {
                 }
                 .disabled(auth.isWorking)
             }
-            if let err = auth.lastError { Text(err).font(.caption).foregroundStyle(.orange) }
+            if let err = auth.lastError { Text(err).font(.caption).foregroundStyle(Lune.warning) }
         } header: {
             HStack {
                 Text("ChatGPT plan")

@@ -167,7 +167,7 @@ struct ToolsCallButton: View {
     let label: LocalizedStringKey
     let number: String
     let symbol: String
-    var tint: Color = .red
+    var tint: Color = Lune.danger
     var prominent = false
 
     var body: some View {

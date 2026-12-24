@@ -225,7 +225,7 @@ struct ChecklistView: View {
                 if let due = item.dueDate {
                     Label(due.formatted(date: .abbreviated, time: .shortened), systemImage: "calendar")
                         .font(.caption2)
-                        .foregroundStyle(!item.isDone && due < .now ? .red : .secondary)
+                        .foregroundStyle(!item.isDone && due < .now ? Lune.danger : .secondary)
                 }
             }
             .contentShape(Rectangle())

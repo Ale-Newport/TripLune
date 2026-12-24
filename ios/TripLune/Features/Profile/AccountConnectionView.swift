@@ -80,7 +80,7 @@ struct AccountConnectionView: View {
             .disabled(checking || serverDraft.trimmingCharacters(in: .whitespaces).isEmpty)
             if let health {
                 Label(health.message, systemImage: health.ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                    .foregroundStyle(health.ok ? Lune.lagoon : .orange).font(.subheadline)
+                    .foregroundStyle(health.ok ? Lune.lagoon : Lune.warning).font(.subheadline)
             }
             if let bundled = Self.bundledURL, bundled != api.baseURL?.absoluteString {
                 Button("Use the default server") { serverDraft = bundled; Task { await checkAndSave() } }
@@ -168,7 +168,7 @@ struct AccountConnectionView: View {
             }
             if auth.isWorking { ProgressView() }
             if let error = auth.lastError, !api.isSignedIn {
-                Text(error).font(.footnote).foregroundStyle(.orange)
+                Text(error).font(.footnote).foregroundStyle(Lune.warning)
             }
         } header: {
             Text("Account")
@@ -195,12 +195,12 @@ struct AccountConnectionView: View {
                     else { Text("Not synced yet") }
                 } icon: {
                     Image(systemName: sync.lastError == nil ? "checkmark.icloud.fill" : "exclamationmark.icloud.fill")
-                        .foregroundStyle(sync.lastError == nil ? Lune.lagoon : .orange)
+                        .foregroundStyle(sync.lastError == nil ? Lune.lagoon : Lune.warning)
                 }
                 Spacer()
                 if sync.isSyncing { ProgressView() }
             }
-            if let error = sync.lastError { Text(error).font(.footnote).foregroundStyle(.orange) }
+            if let error = sync.lastError { Text(error).font(.footnote).foregroundStyle(Lune.warning) }
             if !Connectivity.shared.isOnline {
                 Label("You're offline. Changes sync when you're back online.", systemImage: "wifi.slash").font(.footnote)
             }
@@ -210,7 +210,7 @@ struct AccountConnectionView: View {
                 SyncConflictsView()
             } label: {
                 LabeledContent("Changes to review") {
-                    Text("\(sync.conflicts.count)").foregroundStyle(sync.conflicts.isEmpty ? Color.secondary : Color.orange)
+                    Text("\(sync.conflicts.count)").foregroundStyle(sync.conflicts.isEmpty ? Color.secondary : Lune.warning)
                 }
             }
         } header: {

@@ -41,6 +41,11 @@ targets:
         SUPPORTS_MACCATALYST: NO
         ENABLE_PREVIEWS: YES
         TRIPLUNE_API_BASE_URL: "http:/$()/127.0.0.1:8000"
+      configs:
+        # Release/TestFlight: pass the hosted API on the archive command line
+        # (xcodebuild archive … TRIPLUNE_API_BASE_URL=https://<service>.onrender.com). Empty = set it in the app.
+        Release:
+          TRIPLUNE_API_BASE_URL: ""
     dependencies:
       - target: TripLuneWidgets
         embed: true

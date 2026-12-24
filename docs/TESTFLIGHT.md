@@ -48,9 +48,10 @@ xcodegen generate
 # Incrementa el build en cada subida
 agvtool new-version -all $(($(agvtool what-version -terse) + 1)) 2>/dev/null || sed -i '' 's/CURRENT_PROJECT_VERSION: "[0-9]*"/CURRENT_PROJECT_VERSION: "2"/' project.yml
 
+# TRIPLUNE_API_BASE_URL: URL del backend alojado (Release no lleva ninguna por defecto; Debug usa 127.0.0.1)
 xcodebuild -project TripLune.xcodeproj -scheme TripLune -configuration Release \
   -destination 'generic/platform=iOS' -archivePath build/TripLune.xcarchive \
-  -allowProvisioningUpdates archive
+  -allowProvisioningUpdates archive TRIPLUNE_API_BASE_URL=https://<servicio>.onrender.com
 
 # Opción A: exportar .ipa y subir con Transporter (app gratuita de Apple)
 xcodebuild -exportArchive -archivePath build/TripLune.xcarchive \
@@ -74,9 +75,10 @@ Alternativa gráfica: Xcode → *Product → Archive* → *Distribute App* → *
 ## 3. Lista de comprobación antes de subir
 
 - [ ] Backend de producción con HTTPS y `TRIPLUNE_ENV=production` (desactiva `/docs` y el login de desarrollo).
-- [ ] `TRIPLUNE_API_BASE_URL` apuntando a producción.
+- [ ] `TRIPLUNE_API_BASE_URL` apuntando a producción (argumento del `archive`; ver 2.2).
 - [ ] `aps-environment` → `production` en `TripLune/TripLune.entitlements` para builds de distribución (Xcode lo
       ajusta al exportar con firma automática) y clave APNs en el backend.
 - [ ] Textos de permisos revisados (Info.plist) y traducciones ES/EN.
 - [ ] Capturas de pantalla (6,9" y 6,3") y descripción en App Store Connect.
 - [ ] Clave de proveedores comerciales en modo producción sólo cuando haya acuerdos firmados.
+- [ ] Ficha de la App Store: textos, política de privacidad y capturas en [app-store/](app-store/LISTING.md).

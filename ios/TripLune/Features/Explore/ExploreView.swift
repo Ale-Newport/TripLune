@@ -253,12 +253,12 @@ struct DestinationDetailView: View {
             Button { appState.ask(String(localized: "Plan 4 days in \(route.name) for me, with the best way to get there")) } label: {
                 Image(systemName: "sparkles").frame(width: 52, height: 52)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.luneQuiet)
             .accessibilityLabel("Ask the assistant to plan \(route.name)")
             Button { toggleWishlist() } label: {
                 Image(systemName: saved ? "heart.fill" : "heart").frame(width: 52, height: 52).foregroundStyle(saved ? Lune.coral : .primary)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.luneQuiet)
             .sensoryFeedback(.success, trigger: saved)
             .accessibilityLabel(saved ? "Remove from wishlist" : "Save to wishlist")
         }
@@ -277,7 +277,7 @@ struct DestinationDetailView: View {
                             Text(d.tempMax.map { "\(Int($0.rounded()))°" } ?? "–").font(.headline)
                             Text(d.tempMin.map { "\(Int($0.rounded()))°" } ?? "").font(.caption).foregroundStyle(.secondary)
                             if let p = d.precipitationProbability, p >= 30 {
-                                Text("\(p)%").font(.caption2).foregroundStyle(.blue)
+                                Text("\(p)%").font(.caption2).foregroundStyle(Lune.info)
                             }
                         }
                         .frame(width: 56)
@@ -351,7 +351,7 @@ struct DestinationDetailView: View {
                 .font(.caption).foregroundStyle(.secondary)
             if let alerts = adv["alert_status"]?.array, !alerts.isEmpty {
                 Text(alerts.compactMap(\.string).joined(separator: ", ").replacingOccurrences(of: "_", with: " "))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(.orange)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Lune.warning)
             }
             if let entryPart = adv["parts"]?.array.first(where: { $0["slug"]?.string == "entry-requirements" }) {
                 Text(String((entryPart["text"]?.string ?? "").prefix(420)) + "…").font(.subheadline)
@@ -530,7 +530,7 @@ struct InspirationImportSheet: View {
                 } footer: {
                     Text("Screenshots are read on this iPhone. Only the recognised text is sent to the assistant.")
                 }
-                if let error { Text(error).foregroundStyle(.red) }
+                if let error { Text(error).foregroundStyle(Lune.danger) }
             }
             .navigationTitle("Find places")
             .navigationBarTitleDisplayMode(.inline)

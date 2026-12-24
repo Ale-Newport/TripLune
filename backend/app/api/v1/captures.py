@@ -16,7 +16,7 @@ from app.i18n import t
 from app.models import Offer
 from app.security import ratelimit
 from app.security.auth import CurrentUser, DBSession
-from app.services import capture, scoring
+from app.services import capture, evidence, scoring
 from app.services import offers as offer_svc
 from app.services.access import require_trip
 from app.services.serialize import jsonable
@@ -103,12 +103,15 @@ async def create_capture(body: CaptureBody, user: CurrentUser, session: DBSessio
             inclusions=offer.inclusions, data=jsonable(offer.data), images=[img.model_dump() for img in offer.images],
             score={k: item[k] for k in ("score", "criteria", "badges", "pros", "cons")},
         )
+        offer.valid_until = row.valid_until
+        row.evidence = evidence.stored(offer, search_parameters=q.model_dump(mode="json", exclude_none=True))
         session.add(row)
         await session.flush()
         data = offer.model_dump(mode="json")
         data.update(kind="offer", offer_id=str(row.id), score=item["score"], badges=item["badges"], pros=item["pros"],
                     cons=item["cons"], criteria=item["criteria"], freshness=offer_svc.freshness(offer),
-                    provider_label=label, valid_until=row.valid_until.isoformat())
+                    provider_label=label, valid_until=row.valid_until.isoformat(),
+                    evidence=evidence.from_stored(row.evidence).public())
         ref = f"offer:{i + 1}"
         artifacts[ref] = data
         refs.append(ref)

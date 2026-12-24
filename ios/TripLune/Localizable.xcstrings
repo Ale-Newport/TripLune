@@ -10967,6 +10967,16 @@
         }
       }
     },
+    "Lead guest": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huésped principal"
+          }
+        }
+      }
+    },
     "Leave by %@": {
       "localizations": {
         "es": {
@@ -12185,6 +12195,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nombre (opcional, p. ej., Vuelo a Lisboa)"
+          }
+        }
+      }
+    },
+    "Name and contact for the reservation. Sent only to the hotel's booking system.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre y contacto para la reserva. Solo se envían al sistema de reservas del hotel."
           }
         }
       }
@@ -15505,6 +15525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "La comprobación del precio ha caducado"
+          }
+        }
+      }
+    },
+    "Price checked": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio comprobado"
           }
         }
       }
@@ -19199,6 +19229,16 @@
         }
       }
     },
+    "Test booking in LiteAPI's sandbox.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserva de prueba en el entorno de pruebas de LiteAPI."
+          }
+        }
+      }
+    },
     "Test booking through Duffel's sandbox.": {
       "localizations": {
         "es": {
@@ -19225,6 +19265,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modo de prueba — esto crea una reserva de prueba. No se emite ningún billete ni se cobra nada."
+          }
+        }
+      }
+    },
+    "Test mode — this creates a test booking. The hotel isn't reserved and nothing is charged.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modo prueba: se crea una reserva de prueba. El hotel no queda reservado y no se cobra nada."
+          }
+        }
+      }
+    },
+    "Test price": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio de prueba"
           }
         }
       }
@@ -22643,6 +22703,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estás reservando directamente con la aerolínea a través de Duffel. TripLune nunca guarda los datos de tu tarjeta."
+          }
+        }
+      }
+    },
+    "You're booking the hotel through LiteAPI. TripLune never stores card details.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reservas el hotel a través de LiteAPI. TripLune nunca guarda datos de tarjetas."
           }
         }
       }

@@ -143,7 +143,7 @@ struct ExpenseEditorView: View {
             if needsFX { fxRows }
         } footer: {
             if let message = validationMessage, loaded, amount != nil {
-                Text(message).foregroundStyle(.orange)
+                Text(message).foregroundStyle(Lune.warning)
             }
         }
     }
@@ -158,7 +158,7 @@ struct ExpenseEditorView: View {
             case .unavailable where !useManualRate:
                 Label("No rate available offline. It'll be converted to \(tripCurrency) when a rate is available, or enter your own.",
                       systemImage: "wifi.slash")
-                    .font(.footnote).foregroundStyle(.orange)
+                    .font(.footnote).foregroundStyle(Lune.warning)
             default:
                 EmptyView()
             }
@@ -220,7 +220,7 @@ struct ExpenseEditorView: View {
                 if let amount {
                     let left = amount - exact.filter { participants.contains($0.key) }.values.reduce(0, +)
                     Text(abs(left) < 0.005 ? "Every cent is assigned." : "\(MoneyFormat.string(left, currency)) left to assign.")
-                        .foregroundStyle(abs(left) < 0.005 ? Color.secondary : Color.orange)
+                        .foregroundStyle(abs(left) < 0.005 ? Color.secondary : Lune.warning)
                 }
             case .shares: Text("For example 2 shares for a couple and 1 for a solo traveller.")
             }
@@ -526,7 +526,7 @@ struct BudgetEditorView: View {
                 let sum = perCategory.values.reduce(0, +)
                 if let total, sum > total {
                     Text("Category budgets add up to \(MoneyFormat.string(sum, trip.currency)), more than the trip budget.")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Lune.warning)
                 } else {
                     Text("You'll see a warning when a category goes over its budget.")
                 }

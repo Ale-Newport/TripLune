@@ -44,7 +44,7 @@ struct TripMapView: View {
         var total: Double { Double(max(coords.count, 1)) * segment }
     }
 
-    private var tint: Color { TripsUI.tint(hue: trip.themeHue) }
+    private var tint: Color { trip.theme.accentFill }
     private var stops: [Stop] { trip.liveStops.filter { TripsUI.coordinate($0) != nil } }
 
     private var visibleEvents: [TripEvent] {

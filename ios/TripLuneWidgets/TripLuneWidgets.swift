@@ -53,9 +53,9 @@ nonisolated struct SnapshotProvider: TimelineProvider {
 enum WidgetPalette {
     static func trip(_ hue: Double) -> Color { Color(hue: hue, saturation: 0.62, brightness: 0.86) }
     static func deep(_ hue: Double) -> Color { Color(hue: hue, saturation: 0.78, brightness: 0.30) }
-    static let night = Color(red: 0.13, green: 0.10, blue: 0.33)
-    static let violet = Color(red: 0.42, green: 0.36, blue: 0.91)
-    static let coral = Color(red: 1.0, green: 0.48, blue: 0.35)
+    static let night = Color(red: 0.12, green: 0.23, blue: 0.37)
+    static let violet = Color(red: 0.64, green: 0.27, blue: 0.16)
+    static let coral = Color(red: 0.71, green: 0.33, blue: 0.18)
 
     static func gradient(_ hue: Double) -> LinearGradient {
         LinearGradient(colors: [trip(hue), deep(hue)], startPoint: .topLeading, endPoint: .bottomTrailing)

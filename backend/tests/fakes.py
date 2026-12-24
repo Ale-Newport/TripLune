@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from datetime import date, timedelta
 
@@ -204,6 +205,13 @@ def ignav_segment(carrier: str, number: str, dep: str, arr: str, day: str, dep_t
             "arrival_time_utc": None, "duration_minutes": minutes, "aircraft": "Airbus A320"}
 
 
+def _recent() -> str:
+    """Ignav reports when it observed each fare; fakes use 'two minutes ago' so evidence is still valid."""
+    from datetime import UTC, datetime
+
+    return (datetime.now(UTC) - timedelta(minutes=2)).isoformat().replace("+00:00", "Z")
+
+
 def ignav(request: httpx.Request) -> httpx.Response:
     import json as _json
 
@@ -219,6 +227,23 @@ def ignav(request: httpx.Request) -> httpx.Response:
                 {"provider_name": "eDreams", "provider_type": "agency", "specificity": "itinerary", "fare_name": None,
                  "price": {"amount": 91.5, "currency": "EUR", "status": "verified"}, "url": "https://www.edreams.com/x"},
             ]}]})
+    if path.endswith("/cheapest-dates"):
+        from datetime import date as _date
+        from datetime import timedelta as _td
+
+        rng = body["departure_date_range"]
+        start, end = _date.fromisoformat(rng["start"]), _date.fromisoformat(rng["end"])
+        base = {"LIS": 70.0, "BCN": 55.0, "FCO": 120.0, "ROM": 110.0}.get(body["destination"], 150.0)
+        dates = []
+        d = start
+        while d <= end:
+            amount = base + (d.day % 7) * 9 + (25 if d.weekday() in (4, 5) else 0)
+            dates.append({"departure_date": d.isoformat(), "return_date": (d + _td(days=body.get("stay_days") or 2)).isoformat(),
+                          "price": {"amount": round(amount * body["adults"], 2), "currency": "GBP"},
+                          "status": "verified" if d.day % 3 else "unverified"})
+            d += _td(days=1)
+        return httpx.Response(200, json={"origin": body["origin"], "destination": body["destination"], "dates": dates,
+                                         "observed_at": _recent()})
     day = body["departure_date"]
     its = [
         {"price": {"amount": 182.4, "currency": "EUR", "status": "verified"},
@@ -234,7 +259,37 @@ def ignav(request: httpx.Request) -> httpx.Response:
     ]
     return httpx.Response(200, json={"origin": body["origin"], "destination": body["destination"], "departure_date": day,
                                      "return_date": body.get("return_date"), "itineraries": its,
-                                     "observed_at": "2026-12-08T10:00:00Z"})
+                                     "observed_at": _recent()})
+
+
+# LiteAPI shapes as returned by the sandbox on 2026-12-23 (rate ids really are this long).
+LITEAPI_OFFER_ID = "AwJ2MQAAAABr" + "x" * 1100
+LITEAPI_BOOK_REQUESTS: list[dict] = []
+
+
+def install_liteapi(mock: respx.MockRouter, *, prebook_price: float = 171.50, sandbox: bool = True) -> None:
+    LITEAPI_BOOK_REQUESTS.clear()
+    mock.get(url__regex=r"https://api\.liteapi\.travel/v3\.0/data/hotels.*").mock(return_value=httpx.Response(200, json={
+        "data": [{"id": "lp8b986", "name": "Hotel Sandbox Roma", "latitude": 41.9, "longitude": 12.5, "stars": 3,
+                  "rating": 8.1, "reviewCount": 120, "address": "Via di Prova 1"}]}))
+    mock.post("https://api.liteapi.travel/v3.0/hotels/rates").mock(return_value=httpx.Response(200, json={
+        "data": [{"hotelId": "lp8b986", "roomTypes": [{"offerId": LITEAPI_OFFER_ID, "rates": [{
+            "name": "Twin Room", "boardName": "Room Only", "retailRate": {"total": [{"amount": 169.28, "currency": "EUR"}]},
+            "cancellationPolicies": {"refundableTag": "NRFN", "cancelPolicyInfos": []}}]}]}],
+        "sandbox": sandbox}))
+    mock.post("https://book.liteapi.travel/v3.0/rates/prebook").mock(return_value=httpx.Response(200, json={
+        "data": {"prebookId": "pb_1", "offerId": LITEAPI_OFFER_ID, "hotelId": "lp8b986", "currency": "EUR",
+                 "price": prebook_price, "priceDifferencePercent": 1.3, "cancellationChanged": False, "boardChanged": False},
+        "sandbox": sandbox}))
+
+    def book(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        LITEAPI_BOOK_REQUESTS.append(body)
+        return httpx.Response(200, json={"data": {"bookingId": "bk_1", "status": "CONFIRMED", "hotelConfirmationCode": None,
+                                                  "price": prebook_price, "currency": "EUR", "checkin": "2027-03-01",
+                                                  "checkout": "2027-03-03"}})
+
+    mock.post("https://book.liteapi.travel/v3.0/rates/book").mock(side_effect=book)
 
 
 def install(mock: respx.MockRouter, *, overpass_ok: bool = False, duffel: bool = False) -> None:

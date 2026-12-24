@@ -274,7 +274,7 @@ struct TripMoneyView: View {
                     if !ledger.unconvertedExpenses.isEmpty {
                         Label("\(ledger.unconvertedExpenses.count) expense(s) in other currencies aren't included until a rate is available.",
                               systemImage: "exclamationmark.triangle")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.caption).foregroundStyle(Lune.warning)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -421,9 +421,9 @@ struct MoneyOverviewCard: View {
                 .font(.subheadline)
                 if summary.overBudget, let remaining = summary.remaining {
                     Label("Over budget by \(MoneyFormat.string(-remaining, currency))", systemImage: "exclamationmark.triangle.fill")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(.red)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Lune.danger)
                         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(.red.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.s))
+                        .background(Lune.danger.opacity(0.1), in: .rect(cornerRadius: Lune.Radius.s))
                 }
             } else if canEdit {
                 Button(action: editBudget) {
@@ -477,13 +477,13 @@ struct MoneyBudgetRing: View {
                     .rotationEffect(.degrees(-90))
             }
             if summary.overBudget {
-                Circle().stroke(Color.red.opacity(0.8), style: StrokeStyle(lineWidth: 4, dash: [3, 4])).padding(-12)
+                Circle().stroke(Lune.danger.opacity(0.8), style: StrokeStyle(lineWidth: 4, dash: [3, 4])).padding(-12)
             }
             VStack(spacing: 2) {
                 if let remaining = summary.remaining {
                     Text(MoneyFormat.string(abs(remaining), currency)).font(.display(20)).monospacedDigit()
                         .minimumScaleFactor(0.5).lineLimit(1)
-                        .foregroundStyle(remaining < 0 ? .red : .primary)
+                        .foregroundStyle(remaining < 0 ? Lune.danger : .primary)
                         .contentTransition(.numericText())
                     Text(remaining < 0 ? "over" : "left").font(.caption).foregroundStyle(.secondary)
                 } else {
@@ -528,7 +528,7 @@ struct MoneyCategoryRow: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(category.label).font(.subheadline.weight(.semibold))
                     if row.overBudget {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red).font(.caption)
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Lune.danger).font(.caption)
                             .accessibilityLabel(Text("Over budget"))
                     }
                     Spacer()
@@ -550,14 +550,14 @@ struct MoneyCategoryRow: View {
                     .clipShape(.capsule)
                     .overlay(alignment: .leading) {
                         if let budget, committed > budget {
-                            Rectangle().fill(.red).frame(width: 2, height: 12)
+                            Rectangle().fill(Lune.danger).frame(width: 2, height: 12)
                                 .offset(x: geo.size.width * budget / scale - 1)
                         }
                     }
                 }
                 .frame(height: 6)
                 if row.overBudget, let budget {
-                    Text("Over by \(MoneyFormat.string(committed - budget, currency))").font(.caption).foregroundStyle(.red)
+                    Text("Over by \(MoneyFormat.string(committed - budget, currency))").font(.caption).foregroundStyle(Lune.danger)
                 }
             }
         }
@@ -656,7 +656,7 @@ struct MoneyExpenseRow: View {
                         Text("≈ \(MoneyFormat.string(converted, ledger.currency, cents: true))").font(.caption).foregroundStyle(.secondary)
                             .monospacedDigit()
                     } else {
-                        Text("No rate yet").font(.caption).foregroundStyle(.orange)
+                        Text("No rate yet").font(.caption).foregroundStyle(Lune.warning)
                     }
                 }
             }

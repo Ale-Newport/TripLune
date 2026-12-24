@@ -72,7 +72,7 @@ struct TripMemoriesView: View {
                     .font(.headline)
                     .padding(.horizontal, 20).padding(.vertical, 14)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.luneProminent)
             .tint(Lune.accent)
             .padding(.trailing, Lune.Space.l)
             .padding(.bottom, Lune.Space.l)
@@ -177,7 +177,7 @@ struct MemoryHeader: View {
                 } else if let url = trip.cover?.url.flatMap(URL.init(string:)) {
                     RemoteImage(url: url)
                 } else {
-                    LinearGradient(colors: [Lune.tripColor(hue: trip.themeHue), Color(red: 0.13, green: 0.10, blue: 0.33)],
+                    LinearGradient(colors: [trip.theme.accentFill, Color(red: 0.12, green: 0.23, blue: 0.37)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                 }
             }
@@ -339,7 +339,7 @@ struct MemoryTimelineSection: View {
             let dayStops = stops(on: date, cal: cal)
             if !dayStops.isEmpty {
                 FlowLayout(spacing: 6) {
-                    ForEach(dayStops) { Pill(text: "\($0.name)", systemImage: "mappin.and.ellipse", tint: Lune.tripColor(hue: trip.themeHue)) }
+                    ForEach(dayStops) { Pill(text: "\($0.name)", systemImage: "mappin.and.ellipse", tint: trip.theme.accentFill) }
                 }
             }
             if items.isEmpty {

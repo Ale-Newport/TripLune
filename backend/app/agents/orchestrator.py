@@ -15,7 +15,7 @@ import time
 from datetime import date
 from typing import Any
 
-from app.agents import components, rules, safety, tools
+from app.agents import components, research, rules, safety, tools
 from app.agents.context import JobContext
 from app.agents.llm import LLMError, LLMProvider, Usage
 
@@ -169,6 +169,24 @@ async def answer_with_rules(
         await tools.execute(ctx, "get_weather", {"place": place, "start_date": req.start_date.isoformat() if req.start_date else None,
                                                  "end_date": None})
         msg = rules.message(lang, "weather", place=place)
+    elif intent == "flexible_flights" and req.origin:
+        window = rules.flexible_window(req, user_text)
+        dests = list(req.destinations)
+        if not dests and (home := await research.resolve_city(req.origin, lang)):
+            dests = [d["name"] for d in research.short_haul_ideas(home.lat, home.lon, req.month, limit=6)]
+        out = await tools.execute(ctx, "find_cheapest_dates", {
+            "origin": req.origin, "destinations": dests, "adults": req.adults, **window})
+        if "error" in out:
+            msg = out["error"]
+        elif not out["refs"]:
+            msg = rules.message(lang, "flexible_none")
+        else:
+            best = out["results"][0]
+            msg = rules.message(lang, "flexible", origin=req.origin, count=len(out["refs"]), place=best["destination"],
+                                amount=best["cheapest"]["amount"], currency=best["cheapest"].get("currency") or "",
+                                date=best["cheapest"]["departure_date"])
+            suggestions = [f"Flights {req.origin} → {r['destination']} on {r['cheapest']['departure_date']}"
+                           for r in out["results"][:3]]
     elif intent == "flights" and place and req.origin:
         from app.agents.research import resolve_dates
 

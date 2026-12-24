@@ -8,6 +8,8 @@ enum APIError: LocalizedError, Equatable {
     case unauthorized
     case notFound
     case conflict(String)
+    /// The provider didn't answer a booking request: it may or may not exist. Never retried automatically.
+    case bookingUnresolved(String)
     case server(Int, String)
     case decoding(String)
     case transport(String)
@@ -19,6 +21,7 @@ enum APIError: LocalizedError, Equatable {
         case .unauthorized: String(localized: "Your session expired. Please sign in again.")
         case .notFound: String(localized: "Not found.")
         case .conflict(let m): m
+        case .bookingUnresolved(let m): m
         case .server(_, let m): m
         case .decoding(let m): String(localized: "Unexpected response from the server (\(m)).")
         case .transport(let m): m
@@ -156,6 +159,7 @@ final class APIClient {
         switch status {
         case 401: return .unauthorized
         case 404: return .notFound
+        case 409 where ["uncertain", "processing"].contains(detail?["status"]?.string ?? ""): return .bookingUnresolved(message)
         case 409: return .conflict(message)
         default: return .server(status, message)
         }

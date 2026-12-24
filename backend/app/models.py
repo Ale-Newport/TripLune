@@ -361,7 +361,7 @@ class Offer(Base):
     supersedes: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("offers.id", ondelete="SET NULL"))
     category: Mapped[str] = mapped_column(String(24))  # flight | stay | experience | transport | car | restaurant
     provider: Mapped[str] = mapped_column(String(40))
-    external_id: Mapped[str | None] = mapped_column(String(255))
+    external_id: Mapped[str | None] = mapped_column(Text)  # LiteAPI rate ids are over 1,000 characters
     title: Mapped[str] = mapped_column(String(300))
     url: Mapped[str | None] = mapped_column(Text)
     price_total: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
@@ -378,6 +378,7 @@ class Offer(Base):
     data: Mapped[dict] = mapped_column(JSONType, default=dict)  # normalised category-specific fields
     images: Mapped[list] = mapped_column(JSONType, default=list)  # only images supplied by the provider for this item
     score: Mapped[dict | None] = mapped_column(JSONType)
+    evidence: Mapped[dict | None] = mapped_column(JSONType)  # Travel Evidence Protocol record (app/services/evidence.py)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -402,6 +403,48 @@ class Booking(Versioned, Timestamped, Base):
     offer_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("offers.id", ondelete="SET NULL"))
     dedupe_key: Mapped[str | None] = mapped_column(String(128), index=True)
     manage_url: Mapped[str | None] = mapped_column(Text)
+
+
+class AttemptState(enum.StrEnum):
+    started = "started"  # provider call in flight
+    succeeded = "succeeded"  # provider confirmed; booking row exists
+    rejected = "rejected"  # provider refused before creating anything (safe to try again with a new key)
+    uncertain = "uncertain"  # no answer (timeout/network): may or may not exist at the provider — never replayed
+
+
+class BookingAttempt(Timestamped, Base):
+    """One request to book one quote. The idempotency key makes retries return the first outcome instead of booking
+    (and charging) twice; an uncertain outcome waits for the user/reconciliation and is never replayed automatically.
+    Stores no passenger or payment details — only a fingerprint of what was confirmed."""
+
+    __tablename__ = "booking_attempts"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    trip_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    quote_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("offers.id", ondelete="CASCADE"), index=True)
+    checkout_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("checkout_sessions.id", ondelete="SET NULL"), index=True)
+    provider: Mapped[str] = mapped_column(String(40))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    state: Mapped[AttemptState] = mapped_column(Enum(AttemptState, native_enum=False), default=AttemptState.started)
+    provider_reference: Mapped[str | None] = mapped_column(String(120))
+    booking_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("bookings.id", ondelete="SET NULL"))
+    error: Mapped[str | None] = mapped_column(String(300))
+    response: Mapped[dict | None] = mapped_column(JSONType)
+
+
+class CheckoutSession(Timestamped, Base):
+    """Several items of one trip booked as a sequence (riskiest first), with per-item state and partial-failure options.
+    Items are never assumed atomic: a confirmed item stays confirmed if a later one fails."""
+
+    __tablename__ = "checkout_sessions"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    trip_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    items: Mapped[list] = mapped_column(JSONType, default=list)
+    status: Mapped[str] = mapped_column(String(24), default="open")  # open | partial | completed | cancelled
 
 
 class Document(Timestamped, Base):
