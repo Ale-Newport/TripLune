@@ -1,0 +1,213 @@
+import Foundation
+import SwiftUI
+
+nonisolated enum EventKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case flight, stay, train, bus, ferry, cruise, car_rental, transfer, drive, activity, tour, restaurant, nightlife,
+         shopping, rest, insurance, note, other
+    var id: String { rawValue }
+
+    var label: LocalizedStringKey {
+        switch self {
+        case .flight: "Flight"; case .stay: "Stay"; case .train: "Train"; case .bus: "Bus"; case .ferry: "Ferry"
+        case .cruise: "Cruise"; case .car_rental: "Car rental"; case .transfer: "Transfer"; case .drive: "Drive"
+        case .activity: "Activity"; case .tour: "Tour"; case .restaurant: "Food & drink"; case .nightlife: "Nightlife"
+        case .shopping: "Shopping"; case .rest: "Free time"; case .insurance: "Insurance"; case .note: "Note"
+        case .other: "Other"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .flight: "airplane"; case .stay: "bed.double.fill"; case .train: "tram.fill"; case .bus: "bus.fill"
+        case .ferry, .cruise: "ferry.fill"; case .car_rental, .drive: "car.fill"; case .transfer: "car.side.fill"
+        case .activity: "star.fill"; case .tour: "figure.walk"; case .restaurant: "fork.knife"
+        case .nightlife: "music.note"; case .shopping: "bag.fill"; case .rest: "cup.and.saucer.fill"
+        case .insurance: "cross.case.fill"; case .note: "note.text"; case .other: "mappin"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .flight: Color(red: 0.23, green: 0.51, blue: 0.96)
+        case .stay: Color(red: 0.39, green: 0.40, blue: 0.95)
+        case .train, .bus, .ferry, .cruise, .transfer, .car_rental, .drive: Color(red: 0.08, green: 0.72, blue: 0.65)
+        case .activity, .tour: Color(red: 0.98, green: 0.45, blue: 0.09)
+        case .restaurant: Color(red: 0.96, green: 0.25, blue: 0.37)
+        case .nightlife: Color(red: 0.66, green: 0.33, blue: 0.97)
+        case .shopping: Color(red: 0.93, green: 0.28, blue: 0.60)
+        case .rest: Color(red: 0.55, green: 0.47, blue: 0.40)
+        case .insurance, .note, .other: .gray
+        }
+    }
+
+    var isTransport: Bool { [.flight, .train, .bus, .ferry, .cruise, .transfer, .drive, .car_rental].contains(self) }
+    var budgetCategory: BudgetCategory {
+        switch self {
+        case .flight, .train, .bus, .ferry, .cruise, .car_rental, .transfer, .drive: .transport
+        case .stay: .accommodation
+        case .restaurant: .food
+        case .activity, .tour, .nightlife: .activities
+        case .shopping: .shopping
+        default: .other
+        }
+    }
+}
+
+nonisolated enum BookingStatus: String, Codable, CaseIterable, Identifiable, Sendable {
+    case proposal, selected, pending, in_progress, confirmed, cancelled
+    var id: String { rawValue }
+    var label: LocalizedStringKey {
+        switch self {
+        case .proposal: "Idea"; case .selected: "Selected"; case .pending: "To book"; case .in_progress: "Booking…"
+        case .confirmed: "Confirmed"; case .cancelled: "Cancelled"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .proposal: "lightbulb"; case .selected: "hand.thumbsup"; case .pending: "clock"
+        case .in_progress: "arrow.triangle.2.circlepath"; case .confirmed: "checkmark.seal.fill"; case .cancelled: "xmark.circle"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .proposal: .secondary; case .selected: Lune.accent; case .pending: Lune.gold; case .in_progress: .orange
+        case .confirmed: Lune.lagoon; case .cancelled: .red
+        }
+    }
+}
+
+nonisolated enum Verification: String, Codable, Sendable {
+    /// `observed`: read from the provider's page the user opened in the app ("Check live prices"), at the time shown.
+    case live, cached, observed, estimate, unverified
+    var label: LocalizedStringKey {
+        switch self {
+        case .live: "Live price"; case .cached: "Recent price"; case .observed: "Seen on site"; case .estimate: "Estimate"
+        case .unverified: "Check on site"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .live: "bolt.fill"; case .cached: "clock.arrow.circlepath"; case .observed: "eye.fill"; case .estimate: "function"
+        case .unverified: "arrow.up.right.square"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .live: Lune.lagoon; case .cached: Lune.accent; case .observed: .teal; case .estimate: Lune.gold; case .unverified: .secondary
+        }
+    }
+}
+
+nonisolated enum Flexibility: String, Codable, CaseIterable, Sendable {
+    case fixed, flexible, optional
+    var label: LocalizedStringKey {
+        switch self { case .fixed: "Fixed time"; case .flexible: "Flexible"; case .optional: "Optional" }
+    }
+}
+
+nonisolated enum TripStatus: String, Codable, CaseIterable, Sendable {
+    case idea, planning, booked, active, completed, archived
+}
+
+nonisolated enum BudgetCategory: String, Codable, CaseIterable, Identifiable, Sendable {
+    case transport, accommodation, food, activities, shopping, other
+    var id: String { rawValue }
+    var label: LocalizedStringKey {
+        switch self {
+        case .transport: "Transport"; case .accommodation: "Accommodation"; case .food: "Food & drink"
+        case .activities: "Activities"; case .shopping: "Shopping"; case .other: "Other"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .transport: "airplane"; case .accommodation: "bed.double.fill"; case .food: "fork.knife"
+        case .activities: "ticket.fill"; case .shopping: "bag.fill"; case .other: "ellipsis.circle.fill"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .transport: EventKind.flight.color; case .accommodation: EventKind.stay.color; case .food: EventKind.restaurant.color
+        case .activities: EventKind.activity.color; case .shopping: EventKind.shopping.color; case .other: .gray
+        }
+    }
+}
+
+nonisolated enum Pace: String, Codable, CaseIterable, Identifiable, Sendable {
+    case relaxed, balanced, intense
+    var id: String { rawValue }
+    var label: LocalizedStringKey {
+        switch self { case .relaxed: "Relaxed"; case .balanced: "Balanced"; case .intense: "Packed" }
+    }
+    var symbol: String {
+        switch self { case .relaxed: "tortoise.fill"; case .balanced: "figure.walk"; case .intense: "hare.fill" }
+    }
+}
+
+/// A photo or illustration with provenance. `kind == "illustration"` is always labelled in the UI.
+nonisolated struct ImageInfo: Codable, Hashable, Sendable {
+    var url: String?
+    var thumbURL: String?
+    var kind: String = "photo"
+    var subject: String?
+    var attribution: String?
+    var license: String?
+    var sourceURL: String?
+
+    enum CodingKeys: String, CodingKey {
+        case url, kind, subject, attribution, license
+        case thumbURL = "thumb_url"
+        case sourceURL = "source_url"
+    }
+
+    var creditLine: String? {
+        if kind == "illustration" { return String(localized: "Illustration") }
+        let parts = [attribution, license].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+nonisolated struct PlaceRef: Codable, Hashable, Sendable {
+    var name: String
+    var address: String?
+    var lat: Double?
+    var lon: Double?
+    var source: String?
+    var sourceID: String?
+    var openingHours: String?
+    var website: String?
+    var iata: String?
+
+    enum CodingKeys: String, CodingKey {
+        case name, address, lat, lon, source, website, iata
+        case sourceID = "source_id"
+        case openingHours = "opening_hours"
+    }
+
+    var hasCoordinate: Bool { lat != nil && lon != nil }
+}
+
+nonisolated struct LinkRef: Codable, Hashable, Sendable, Identifiable {
+    var title: String
+    var url: String
+    var id: String { url }
+}
+
+nonisolated struct TravelLeg: Codable, Hashable, Sendable {
+    var mode: String  // walk | transit | drive | ...
+    var minutes: Int
+    var meters: Double?
+    var source: String?  // mapkit | triplune_estimate
+}
+
+nonisolated struct AlternativeRef: Codable, Hashable, Sendable {
+    var title: String
+    var location: PlaceRef?
+    var kind: String?
+}
+
+nonisolated struct CompanionRef: Codable, Hashable, Sendable, Identifiable {
+    var id = UUID()
+    var name: String
+    var emoji: String = "🙂"
+    var isChild = false
+}

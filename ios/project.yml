@@ -1,0 +1,103 @@
+name: TripLune
+options:
+  bundleIdPrefix: com.alejandronewport
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  xcodeVersion: "27.2"
+  groupSortPosition: top
+settings:
+  base:
+    DEVELOPMENT_TEAM: SM3MGV3PY8
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  TripLune:
+    type: application
+    platform: iOS
+    sources:
+      - path: TripLune
+      - path: Shared
+    resources: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alejandronewport.triplune
+        PRODUCT_NAME: TripLune
+        INFOPLIST_FILE: TripLune/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TripLune/TripLune.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        ENABLE_PREVIEWS: YES
+        TRIPLUNE_API_BASE_URL: "http:/$()/127.0.0.1:8000"
+    dependencies:
+      - target: TripLuneWidgets
+        embed: true
+  TripLuneWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: TripLuneWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alejandronewport.triplune.widgets
+        INFOPLIST_FILE: TripLuneWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TripLuneWidgets/TripLuneWidgets.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+  TripLuneTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: TripLuneTests
+    dependencies:
+      - target: TripLune
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alejandronewport.triplune.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/TripLune.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TripLune"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+  TripLuneUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: TripLuneUITests
+    dependencies:
+      - target: TripLune
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alejandronewport.triplune.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        TEST_TARGET_NAME: TripLune
+schemes:
+  TripLune:
+    build:
+      targets:
+        TripLune: all
+        TripLuneWidgets: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      language: en
+      region: GB
+      targets:
+        - TripLuneTests
+        - TripLuneUITests
+    archive:
+      config: Release

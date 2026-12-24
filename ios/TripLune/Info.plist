@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>TripLune</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.alejandronewport.triplune</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>triplune</string>
+			</array>
+		</dict>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>TripLune adds your itinerary items to your calendar when you ask it to.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan tickets, boarding passes and receipts to add them to your trip.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Unlock sensitive travel documents such as passport and insurance copies.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to your TripLune development server and complete Sign in with ChatGPT on this device.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Show where you are on your trip map, suggest nearby places and estimate when to leave for your next plan.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Talk to your travel assistant and record voice notes for your journal.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose trip photos to build your journal, route map and recap video. Photos stay on your device unless you share them.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your trip recap videos and share cards to your library.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turn what you say into requests for your travel assistant, on device when possible.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.alejandronewport.triplune.refresh</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>TripLuneAPIBaseURL</key>
+	<string>$(TRIPLUNE_API_BASE_URL)</string>
+</dict>
+</plist>
